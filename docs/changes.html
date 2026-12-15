@@ -211,7 +211,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     "model": {
         "api": "openai",
         "model": "gpt-6-luna",
-        "params": { "base_url_env": "EEIC_API_BASE", "api_key_env": "EEIC_LUNA_API_KEY" }
+        "params": { "base_url_env": "EEIC_API_BASE", "api_key_env": "EEIC_LUNA_API_KEY", "reasoning_effort": "medium" }
     },
     "embedding": "none"
 }</code></pre>
@@ -222,7 +222,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tbody>
         <tr><td>名前 <code>name</code></td><td>andy</td><td>andy (同じ)</td><td>名前はプロンプトに入る (「You are an AI Minecraft bot named andy …」) ので、全プロファイルで本家と同じ andy に固定する</td></tr>
         <tr><td>行動を決めるモデル <code>model</code></td><td>gpt-5.4-mini (OpenAI 公式 API、Responses API)</td><td class="new">gpt-6-luna (講義の API、chat completions)</td><td>応答では <code>gpt-6-luna-2026-09-22</code> が使われている (トークン使用量の記録の <code>served_model</code>)。URL とキーは <code>~/.config/eeic-llm/keys.env</code> の <code>EEIC_API_BASE</code> と <code>EEIC_LUNA_API_KEY</code> から読む</td></tr>
-        <tr><td>埋め込み <code>embedding</code></td><td>text-embedding-3-small</td><td class="new">none (使わない)</td><td><b>動作が変わる唯一の項目。</b>毎回のプロンプトに入れる会話例 (26 件から 2 件) を、本家は意味の近さで選ぶが、ここでは単語の重なりで選ぶ。講義のキーが gpt-6-luna 専用で、埋め込みモデルを使えないため</td></tr>
+        <tr><td>推論の深さ <code>reasoning_effort</code></td><td>指定しない (gpt-5.4-mini の既定は <b>none</b> = 推論しない)</td><td class="new">medium を明示 (gpt-6-luna の既定と同じ値)</td><td>本家の既定の構成は推論なしで動き、baseline-luna は中程度の推論をして動く。これはモデルの選択に伴う違い (Mindcraft はどちらでも何も指定しない)。medium は指定しないときの値と同じなので、明示しても動作は変わらない。講義側や API 側で既定値が変わっても条件が変わらないように、明示している</td></tr>
+        <tr><td>埋め込み <code>embedding</code></td><td>text-embedding-3-small</td><td class="new">none (使わない)</td><td><b>Mindcraft 側の動作が変わる唯一の項目。</b>毎回のプロンプトに入れる会話例 (26 件から 2 件) を、本家は意味の近さで選ぶが、ここでは単語の重なりで選ぶ。講義のキーが gpt-6-luna 専用で、埋め込みモデルを使えないため</td></tr>
         <tr><td>コード生成用のモデル <code>code_model</code></td><td>指定なし (行動のモデルを使う)</td><td>指定なし (同じ)</td><td>コードを書く機能 (<code>!newAction</code>) は本家の既定で無効なので、使われない</td></tr>
         <tr><td>画像を説明するモデル <code>vision_model</code></td><td>指定なし (行動のモデルを使う)</td><td>指定なし (同じ)</td><td>視覚入力 (<code>!lookAt</code>) でも gpt-6-luna が画像を説明する</td></tr>
         <tr><td>プロンプト・会話例・反射動作</td><td colspan="2">本家の既定 (<code>profiles/defaults/_default.json</code> に、共通設定の <code>survival</code> を重ねたもの)</td><td>プロンプトの文面、会話例 26 件、コード例 6 件は本家のまま</td></tr>
@@ -253,7 +254,9 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <li>記憶に残す会話は直近 30 件 (<code>max_messages</code>)。それより古いものは要約して記憶に書き込む。</li>
       <li>モデルの呼び出しは最短 3 秒おき (プロファイルの <code>cooldown</code>)。自律モードは、コマンドが終わるたびに 2 秒待って次を呼ぶ。</li>
       <li>ボットの応答と自動の行動 (「Picking up item!」など) はゲーム内のチャットに流れる (<code>chat_ingame</code>、<code>narrate_behavior</code>)。</li>
-      <li>推論の深さ (<code>reasoning_effort</code>) と出力トークンの上限は、どちらも送っていない (プロファイルに書いたときだけ送る作り)。つまり API 側の既定値で動く。本家も何も送らないので、この点は本家と同じ。実測では 1 回あたりの出力は約 130 トークンで、そのうち約 6 割が推論。既定の推論の深さは、OpenAI の推論モデルでは通常 medium だが、gpt-6-luna については公開情報で確認できていない。</li>
+      <li>出力トークンの上限は送っていない (本家と同じ。プロファイルに <code>max_tokens</code> を書いたときだけ送る作り)。</li>
+      <li>推論の深さの既定値: gpt-5.4-mini (本家の既定) は none、gpt-6-luna は medium (どちらも OpenAI の公式ページ)。gpt-6-luna は講義の API でも実測で確認した: 指定しないときの推論トークンは、考える必要のある問題 3 回で平均約 4,800 (medium を指定すると約 5,000、low だと約 1,300)。プロファイルに書いた値が Mindcraft を通して API に届くことも確認した (none を送ると推論 0)。</li>
+      <li>実際のプレイ中は、1 回あたりの出力は約 130 トークンで、そのうち推論は約 80。Mindcraft の 1 回ごとの判断 (次にどのコマンドを使うか) は単純なため、medium でも深く考える場面が少ない。</li>
       <li>コードを書く機能 (<code>!newAction</code>) は無効。ただしコマンドの説明には載ったままなので、モデルが使おうとして「無効」と返されることがある。</li>
     </ul>
 
