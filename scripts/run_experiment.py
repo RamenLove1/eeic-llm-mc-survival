@@ -94,6 +94,27 @@ def make_server(sdir, bench):
         items_datapack.build(sdir / 'world', goal_items=bench.get('goal_items', []))
 
 
+# What Mindcraft prints when the bot stops working on its goal: it ran !endGoal, or it gave up after
+# three replies without a command.
+GOAL_STOPPED = ('Agent executed: !endGoal', 'Stopping auto-prompting.')
+
+
+# Put in front of the goal when it is given again, so the bot knows it is not finished. The self-prompter repeats
+# the goal text in every prompt, so the note stays from then on.
+REISSUE_NOTE = {
+    'fixed-target': '[The goal has not been reached yet, so it has been given to you again. Keep working on it.] ',
+    'fixed-budget': '[Time is not up yet, so the goal has been given to you again. Keep working on it.] ',
+}
+
+
+def give_goal_again(bench):
+    """Run !goal on the bot as ADMIN through the MindServer (its own run-command API)."""
+    goal = REISSUE_NOTE.get(bench.get('kind'), '') + bench['goal']
+    r = subprocess.run(['node', str(ROOT / 'scripts' / 'mindserver_cmd.mjs'), str(MINDSERVER_PORT), BOT, '!goal',
+                        json.dumps({'prompt': goal})], capture_output=True, text=True, timeout=30)
+    return r.returncode == 0
+
+
 def stop_group(proc, grace):
     if proc is None or proc.poll() is not None:
         return
@@ -154,10 +175,23 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         server_log = sdir / 'logs' / 'latest.log'
         end = time.time() + bench['duration_s']
         reached = False
+        # Benches with reissue_goal: if the bot stops working on its goal before the goal is reached (or, without a
+        # goal to reach, before time is up), give it the same goal again and count it.
+        reissue = bench.get('reissue_goal', False)
+        stops_seen, reissued = 0, 0
+        console_log = trial_dir / 'console.log'
         while time.time() < end and bot.poll() is None:
             if finish_text and f'{BOT} {finish_text}' in server_log.read_text(errors='replace'):
                 reached = True
                 break
+            if reissue:
+                text = console_log.read_text(errors='replace')
+                stops = sum(text.count(s) for s in GOAL_STOPPED)
+                if stops > stops_seen:
+                    stops_seen = stops
+                    if end - time.time() > 5 and give_goal_again(bench):
+                        reissued += 1
+                        log(f'  the bot stopped working on its goal; goal given again ({reissued})')
             time.sleep(1)
         if reached:
             bot_exit = 'goal reached'
@@ -175,7 +209,7 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         stop_group(server, 30)
 
     metrics = {'bench': bench_name, 'profile': profile_path.stem, 'bot_exit': bot_exit,
-               'joined_at': join.isoformat(timespec='seconds'),
+               'joined_at': join.isoformat(timespec='seconds'), 'goal_reissued': reissued,
                **collect_metrics.collect(trial_dir, bench, join, stopped)}
     goal = bench.get('finish_on', {}).get('milestone')
     if goal:  # fixed-target bench: did it reach the goal, and how long did it take

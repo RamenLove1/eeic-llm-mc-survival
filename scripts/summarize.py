@@ -27,6 +27,7 @@ NUMERIC = [
     ('bot.lookAt', '!lookAt (視覚) の使用'),
     ('bot.api_errors', 'API エラー'),
     ('bot.self_prompt_gave_up', '自律モードが止まった回数 (3 回続けてコマンドなし)'),
+    ('goal_reissued', '目標を与え直した回数'),
 ]
 
 
