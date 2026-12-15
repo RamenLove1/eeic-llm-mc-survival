@@ -78,6 +78,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" id="t4" data-p="r-cake">cake</button>
     <button role="tab" id="t2" data-p="r-items">items-20min</button>
     <button role="tab" id="t3" data-p="r-survival">survival-basic (参考)</button>
+    <button role="tab" id="t5" data-p="r-design">設計のための計測</button>
   </div>
 </nav>
 
@@ -207,6 +208,52 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>ダイヤを探すとき、<code>!describeBlocks</code> で地中のダイヤモンド鉱石の位置を直接見つけ、そこへ向かって掘った (壁越しの知覚)。</li>
     <li>全段階を達成すると地上に戻り、<code>!endGoal</code> で自律モードを終えて待機した。</li>
     <li>入力のキャッシュは 0%。1 回あたり入力 約 4,600、出力 約 130 トークン。</li>
+  </ul>
+</section>
+
+<section id="r-design" role="tabpanel" aria-labelledby="t5" hidden>
+  <h2>設計のための計測 <span class="hint">ベンチマークではなく、設計を決めるための個別の計測</span></h2>
+
+  <h3>計測 1: 推論の深さ (none / medium) とプロンプトの並び替え (キャッシュ用) <span class="hint">2026-12-15</span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>種別</td><td>参考 (設計のための計測。比較実験ではない)</td></tr>
+      <tr><td>目的</td><td>gpt-6-luna で推論の深さを none にした場合と medium (今の基準条件) の場合、およびプロンプトの固定部分を先頭に並べ替えて入力のキャッシュを効かせた場合に、応答時間・トークン・判断がどう変わるか</td></tr>
+      <tr><td>方法</td><td>smoke (2 分、baseline-luna) を Mindcraft のプロンプト記録 (<code>LOG_ALL=true</code>) をオンにして 1 回実行し、実際に送られた会話の呼び出し 15 回分を記録した。それを 4 つの条件で、同じ順に 1 回ずつ API へ送り直した (会話履歴は全条件で同じ)。並べ替えは送り直す側で行い、Mindcraft のコードは変えていない</td></tr>
+      <tr><td>コミット</td><td>記録の試行: 親 <code>48c7f1d</code> ／ mindcraft <code>5b05db2</code> (未コミットの変更なし)。送り直しのスクリプトは git の管理外</td></tr>
+      <tr><td>生データ</td><td><code>runs/smoke-20261215-234010/</code>、プロンプトの記録 <code>mindcraft/bots/andy/logs/</code> (どちらもこのPCのみ)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>結果 (15 回ずつ。最後の行は 8 回)</h4>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>条件</th><th>応答時間の中央値</th><th>最初の文字までの中央値</th><th>推論トークンの平均</th><th>キャッシュされた入力</th><th>実際の試行と同じコマンドを選んだ回数</th></tr></thead>
+    <tbody>
+      <tr><td>並び替えなし・none</td><td>1,631 ms</td><td>299 ms</td><td>0</td><td>0%</td><td>11/15</td></tr>
+      <tr><td>並び替えなし・medium (今の基準条件)</td><td>2,750 ms</td><td>481 ms</td><td>61</td><td>16% (直前の条件でまったく同じプロンプトを送っていた 3 回だけ)</td><td>9/15</td></tr>
+      <tr><td>並び替えあり・none</td><td>1,949 ms</td><td>623 ms</td><td>0</td><td>0%</td><td>9/15</td></tr>
+      <tr><td>並び替えあり・medium</td><td>2,560 ms</td><td>421 ms</td><td>46</td><td>0%</td><td>10/15</td></tr>
+      <tr><td>固定部分 (自己紹介・目標・コマンドの説明) を独立した system のメッセージにする・none</td><td>約 1,600 ms</td><td>2 回目以降 370〜730 ms (1 回目 1,967 ms)</td><td>0</td><td>2 回目以降 毎回 3,049 トークン (入力の約 6 割)</td><td>―</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>分かったこと</h4>
+  <ul class="facts">
+    <li>none は medium より 1 回あたり約 1.1 秒速い (応答時間が約 4 割短い)。推論 (約 60 トークン) と出力が減るため。</li>
+    <li>並び替えただけではキャッシュは効かない。Mindcraft は説明文と会話の最初の部分を 1 つのメッセージにまとめて送るため。固定部分を独立したメッセージにすると、2 回目以降は入力の約 6 割がキャッシュされた。この API ではメッセージの区切りの単位でしかキャッシュが効かない、と推測している (公式の説明では未確認。この試験では「メッセージを分けた」ことと「役割を system にした」ことを同時に変えている)。</li>
+    <li>キャッシュは料金には効くが、速さには目立った効果が無かった (入力が約 5,000 トークンと小さく、読み込みの時間がもともと短いため)。</li>
+    <li>判断への影響はこの計測では判断できない。同じ条件を 2 回送ったときの一致率 (ばらつきの基準) を測っていないため。</li>
+    <li><b>キャッシュされた分は、講義の予算 (Token Limiter の USED TOKENS) に数えられない</b> (計測 2 で確認)。キャッシュを効かせれば、入力の約 6 割が予算から引かれなくなる。</li>
+    <li>15 回分は序盤 2 分間 (クラフト中心) の場面。条件ごとに送った時刻が違うので、応答時間には時間帯による揺れも含まれる。</li>
+  </ul>
+
+  <h3>計測 2: キャッシュされた分は講義の予算に数えられるか <span class="hint">2026-12-15 23:53</span></h3>
+  <ul class="facts">
+    <li>方法: 固定部分 (自己紹介・目標・コマンドの説明) を system のメッセージにした同じ要求を、gpt-6-luna (推論 none) に 6 回送り、送る前後の Token Limiter の表示を比べた。</li>
+    <li>送った数: 入力 18,366 (うちキャッシュ分 18,339、キャッシュなし 27)、出力 24。</li>
+    <li>Token Limiter: USED TOKENS が 1,533,673 → 1,533,724 (<b>+51</b> = キャッシュなしの入力 27 + 出力 24)。CACHED TOKENS が 33,889 → 52,228 (<b>+18,339</b> = キャッシュ分)。</li>
+    <li>結論: <b>キャッシュされた入力は予算の上限に数えられず、別に記録される</b>。1 回あたり約 4,600 トークンの入力のうち約 3,000 がキャッシュできれば、予算の減り方は約 3 分の 1 になる計算。</li>
   </ul>
 </section>
 
