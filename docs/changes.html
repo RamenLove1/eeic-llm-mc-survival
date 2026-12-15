@@ -126,7 +126,6 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>ゲームモード<br><code>gamemode</code></td><td>サバイバル</td><td>サバイバル</td><td>人間の通常のプレイに近い条件</td></tr>
       <tr><td>ゲームモードの強制<br><code>force-gamemode</code></td><td>しない</td><td class="new">する</td><td>接続のたびにサバイバルに戻す。観戦するプレイヤーも、入り直すたびに <code>/gamemode spectator</code> が必要</td></tr>
       <tr><td>難易度・シード<br><code>difficulty</code> / <code>level-seed</code></td><td>Easy・ランダム</td><td class="new">ベンチマークで指定 (開発用サーバーは Normal・20261215)</td><td>地形と難しさを固定</td></tr>
-      <tr><td>描画・処理距離<br><code>view-distance</code> / <code>simulation-distance</code></td><td>10・10 チャンク</td><td class="new">8・8 チャンク</td><td>ボットが受け取る周囲の範囲。サーバーの負荷を抑える</td></tr>
       <tr><td>スポーン保護<br><code>spawn-protection</code></td><td>16 ブロック</td><td class="new">なし (0)</td><td>スポーン付近でも掘ったり置いたりできるように</td></tr>
       <tr><td>飛行の判定<br><code>allow-flight</code></td><td>飛行と判定したらキック</td><td class="new">キックしない</td><td>ボットの不自然な移動 (段差の乗り越えなど) で接続が切られないように。ゲーム内で飛べるようになるわけではない</td></tr>
       <tr><td>接続<br><code>server-ip</code> / <code>online-mode</code></td><td>全アドレス・正規認証</td><td class="new">localhost のみ・オフライン認証</td><td>ボットはアカウント不要で接続。学内ネットワークには公開しない</td></tr>
@@ -274,10 +273,11 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <!-- ---------- survival-basic ---------- -->
   <div class="sub" id="s-survival-basic" role="tabpanel" hidden>
     <h3>survival-basic <span class="hint">ベンチマーク ／ <code>benches/survival-basic.json</code> ／ 基本の評価</span></h3>
-    <p>素手・持ち物なしで、知らない土地に一人で置かれたところから始めて、<b>20 分の間にどこまで進めるか</b>と、<b>生き延びられるか</b>を測ります。20 分はゲーム内のほぼ 1 日にあたり、夜 (敵が多く湧く時間) を必ず含みます。</p>
+    <p>素手・持ち物なしで、知らない土地に一人で置かれたところから始めて、<b>死なないことを最優先に、目標で示した段階を 20 分の間にどこまで進めるか</b>と、<b>生き延びられるか</b>を測ります。20 分はゲーム内のほぼ 1 日にあたり、夜 (敵が多く湧く時間) を必ず含みます。</p>
+    <p class="hint">目標に書く段階と、採点に使う到達段階 (下の表) は同じものにしている。ボットに頼んでいないことで採点しないため。家づくりなどの寄り道は禁止しておらず、段階を進めるのに役立つかどうかの判断も性能の一部として測る。</p>
 
     <h4>ボットに与える目標 <span class="hint">(開始と同時に自律モードに入る。2 ページ目の <code>init_goal</code>)</span></h4>
-    <div class="box">You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.<br><small>(訳: あなたは一人でサバイバルをしている。できるだけ長く生き延び、先に進め: 木を集め、道具を作り、食料を見つけ、夜までに拠点を作れ)</small></div>
+    <div class="box">You are playing Minecraft survival alone. Staying alive comes first: avoid dying. While staying alive, progress as far as you can through these steps in order: get wood, a crafting table, a wooden pickaxe, cobblestone, a stone pickaxe, smelt iron, an iron pickaxe, and a diamond. Get food and shelter when needed, for example before night.<br><small>(訳: あなたは一人でサバイバルをしている。生き延びることが最優先で、死なないようにせよ。生き延びながら、次の段階を順にできるだけ先まで進め: 原木、作業台、木のツルハシ、丸石、石のツルハシ、鉄の精錬、鉄のツルハシ、ダイヤモンド。必要なときには食料と拠点を確保せよ (たとえば夜の前に))</small></div>
     <p class="hint">これとは別の「最初の指示」は送らない。ボットは自律モードで「次は何をする？」と自分に問いかけ続ける。3 回続けてコマンドを出さないと自律モードは止まる (本家の仕組み)。止まった回数も記録する。</p>
 
     <h4>ゲームの条件</h4>
@@ -339,7 +339,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <tr><td>目標・ゲームの条件・到達段階・記録する指標</td><td>同じ</td></tr>
       </tbody>
     </table></div>
-    <p class="hint">参考: 自律モードを入れた後の動作確認 (baseline-luna、1 回) では、2 分で API 呼び出し 11 回、石のツルハシ (5 段階目) まで到達、死亡なし、約 4.8 万トークンだった。</p>
+    <p class="hint">参考: 段階を明示した目標での動作確認 (baseline-luna、1 回) では、2 分で API 呼び出し 12 回、84 秒で石のツルハシ (5 段階目) まで到達、死亡なし、約 5.7 万トークンだった。</p>
   </div>
 
   <!-- ---------- plans ---------- -->
