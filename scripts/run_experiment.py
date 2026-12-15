@@ -68,6 +68,12 @@ def wait_for(path, text, timeout, proc=None):
 def make_server(sdir, bench):
     """A fresh server directory from the tracked template; the big shared files are symlinked."""
     sdir.mkdir(parents=True)
+    if not (TEMPLATE / JAR).exists():
+        raise FileNotFoundError(f'{TEMPLATE / JAR} is missing; run server/download-paper.sh first')
+    for name in ('cache', 'libraries', 'versions'):
+        # Paper fills these on its first start. They are not in git, so after a fresh clone they may not
+        # exist yet: create them so the first trial's server populates the shared copy.
+        (TEMPLATE / name).mkdir(exist_ok=True)
     for name in (JAR, 'cache', 'libraries', 'versions'):
         (sdir / name).symlink_to(TEMPLATE / name)
     for name in ('eula.txt', 'bukkit.yml', 'spigot.yml'):
