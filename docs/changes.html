@@ -198,7 +198,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 
   <h3>再現性</h3>
   <ul class="facts">
-    <li>依存パッケージの正確なバージョンを記録した <code>package-lock.json</code> は、本家が git の管理外にしているため<b>この PC にしかない</b>。他の環境で入れ直すと、細かいバージョンがずれる可能性がある。</li>
+    <li>依存パッケージの正確なバージョンを記録した <code>package-lock.json</code> は、本家が git の管理外にしているため、親リポジトリの <code>deps/mindcraft-package-lock.json</code> に保存している。<code>scripts/install-mindcraft.sh</code> で同じバージョンを入れ直せる。</li>
     <li>Node.js は 22 が必要 (本家の説明は 18/20 推奨だが、mineflayer 4.39.0 などが 22 以上を要求する)。Java は 21。</li>
     <li>API のキーと URL は <code>~/.config/eeic-llm/keys.env</code> にあり、リポジトリには含まれない。</li>
   </ul>
