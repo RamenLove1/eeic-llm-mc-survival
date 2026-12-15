@@ -1,15 +1,16 @@
 {
     "kind": "fixed-target",
-    "description": "目標固定・コスト比較のベンチ。素手・空の持ち物から、ネザーに入るまでにかかった時間・死亡数・トークンを比べる。手順は示さない (黒曜石の入手、火打石と打ち金、ポータルの枠と着火をボットが自分で考える)。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。",
-    "goal": "You are playing Minecraft survival alone, starting with nothing. Your goal is to enter the Nether as quickly as possible. Avoid dying: deaths count against you.",
+    "description": "目標固定・コスト比較のベンチ。素手・空の持ち物から、ネザーに入るまでにかかった時間・死亡数・トークンを比べる。手順は示さない (黒曜石の入手、火打石と打ち金、ポータルの枠と着火をボットが自分で考える)。計画を立てる力を測るため、戦闘の偶然に左右されないようピースフル (敵対モブが湧かない)。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。基準条件では到達が難しい (試し打ちで約 19 分で断念) ので、方針を決める層の効果を見る課題として残す。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to enter the Nether.",
     "duration_s": 1800,
+    "reissue_goal": true,
     "finish_on": {
         "milestone": "enter_nether",
         "log": "has made the advancement [We Need to Go Deeper]"
     },
     "world": {
         "seed": "20261215",
-        "difficulty": "normal",
+        "difficulty": "peaceful",
         "time": 1000,
         "weather": "clear",
         "gamerules": {

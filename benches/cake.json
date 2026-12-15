@@ -1,0 +1,58 @@
+{
+    "kind": "fixed-target",
+    "description": "目標固定・コスト比較のベンチ。素手・空の持ち物から、ケーキを作る (持ち物に入れる) までにかかった時間・死亡数・トークンを比べる。手順は示さない。材料 (牛乳入りバケツ 3、砂糖 2、卵 1、小麦 3) はそれぞれ入手の経路が違い (牛とバケツ、サトウキビ、ニワトリ、畑や村)、どこで何をどの順で集めるかをボットが自分で考える。計画を立てる力を測るため、戦闘の偶然に左右されないようピースフル。30 分は安全のための上限で、ボットには伝えない。ケーキを手に入れた時点で試行を終える。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to make a cake.",
+    "duration_s": 1800,
+    "reissue_goal": true,
+    "track_items": true,
+    "goal_items": [
+        "cake"
+    ],
+    "finish_on": {
+        "milestone": "cake",
+        "log": "has made the advancement [Goal reached: cake]"
+    },
+    "world": {
+        "seed": "20261215",
+        "difficulty": "peaceful",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false
+        }
+    },
+    "inventory": [],
+    "milestones": [
+        {
+            "id": "bucket",
+            "label": "バケツを手に入れる (途中経過、ボットには伝えない)",
+            "advancement": "eeic_items:bucket"
+        },
+        {
+            "id": "milk_bucket",
+            "label": "牛乳入りバケツを手に入れる (途中経過)",
+            "advancement": "eeic_items:milk_bucket"
+        },
+        {
+            "id": "sugar",
+            "label": "砂糖を手に入れる (途中経過)",
+            "advancement": "eeic_items:sugar"
+        },
+        {
+            "id": "egg",
+            "label": "卵を手に入れる (途中経過)",
+            "advancement": "eeic_items:egg"
+        },
+        {
+            "id": "wheat",
+            "label": "小麦を手に入れる (途中経過)",
+            "advancement": "eeic_items:wheat"
+        },
+        {
+            "id": "cake",
+            "label": "ケーキを手に入れる (目標)",
+            "advancement": "eeic_goal:cake"
+        }
+    ]
+}

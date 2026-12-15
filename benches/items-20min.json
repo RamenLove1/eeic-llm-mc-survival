@@ -1,0 +1,22 @@
+{
+    "kind": "fixed-budget",
+    "description": "時間固定・成果比較のベンチ。素手・空の持ち物から、20 分の間に得たアイテムの種類数を比べる。最後まで持っている必要はなく、一度でも持ち物に入れば数える。何を目指すかはボットが自分で決める。制限時間はボットに伝える。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. The game is on Normal difficulty. You have 20 minutes. Obtain as many different kinds of items as you can. An item counts once it has been in your inventory, even if you later use, drop or lose it.",
+    "duration_s": 1200,
+    "reissue_goal": true,
+    "score": {
+        "type": "distinct_items"
+    },
+    "world": {
+        "seed": "20261215",
+        "difficulty": "normal",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false
+        }
+    },
+    "inventory": [],
+    "milestones": []
+}
