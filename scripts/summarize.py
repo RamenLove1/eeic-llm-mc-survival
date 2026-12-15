@@ -11,6 +11,7 @@ from pathlib import Path
 
 NUMERIC = [
     ('goal.t_s', '目標に到達するまでの秒数 (到達した試行のみ。目標固定のベンチ)'),
+    ('items.count', '得たアイテムの種類数 (アイテム収集のベンチ)'),
     ('milestones_reached', '到達した段階の数'),
     ('deaths', '死亡回数'),
     ('first_death_s', '最初の死亡までの秒数 (死ななかった試行は除く)'),

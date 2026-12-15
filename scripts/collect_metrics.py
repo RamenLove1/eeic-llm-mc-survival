@@ -66,6 +66,17 @@ def death_events(log_path, join):
     return events
 
 
+def items_obtained(adv, join, namespace='eeic_items'):
+    """Distinct items obtained, from the hidden per-item advancements (scripts/items_datapack.py)."""
+    got = []
+    for key, a in adv.items():
+        if key.startswith(namespace + ':') and isinstance(a, dict) and a.get('done'):
+            t = min(datetime.strptime(v, '%Y-%m-%d %H:%M:%S %z') for v in a['criteria'].values())
+            got.append((_seconds_since(join, t), key.split(':', 1)[1]))
+    got.sort()
+    return {'count': len(got), 'timeline': [{'t_s': t, 'item': n} for t, n in got]}
+
+
 def token_usage(path):
     rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
     if not rows:
@@ -113,6 +124,7 @@ def collect(trial_dir, bench, join, stopped=None):
             'blocks_mined': sum(stats.get('minecraft:mined', {}).values()),
             'items_crafted': sum(stats.get('minecraft:crafted', {}).values()),
         },
+        'items': items_obtained(adv, join) if bench.get('score', {}).get('type') == 'distinct_items' else None,
         'tokens': token_usage(trial_dir / 'usage.jsonl'),
         'bot': bot_activity(trial_dir / 'console.log'),
     }

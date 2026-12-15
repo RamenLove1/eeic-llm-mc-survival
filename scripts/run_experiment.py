@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import collect_metrics  # noqa: E402
+import items_datapack  # noqa: E402
 import summarize  # noqa: E402
 
 TEMPLATE = ROOT / 'server'
@@ -88,6 +89,9 @@ def make_server(sdir, bench):
         lines.append(f'{key}={override.pop(key)}' if key in override else line)
     lines += [f'{k}={v}' for k, v in override.items()]
     (sdir / 'server.properties').write_text('\n'.join(lines) + '\n')
+    if bench.get('score', {}).get('type') == 'distinct_items' or bench.get('track_items'):
+        # hidden advancements that record every item obtained (+ an announced one per goal item)
+        items_datapack.build(sdir / 'world', goal_items=bench.get('goal_items', []))
 
 
 def stop_group(proc, grace):
