@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindcraft 実験記録</title>
+<meta name="claude:search" content="Mindcraft を基盤にした Minecraft 自律サバイバル実験の試行記録。ベンチマークごとのタブに、正式・参考の別、日時、条件、コミット、到達段階の時刻、トークン、死亡数、観察を表で残す。">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1c1512);--band:light-dark(#ffe3dc,#2a1d18);--ink:light-dark(#1a1817,#f3ece8);
+  --muted:light-dark(#5e5753,#b9ada6);--line:light-dark(#ecdcd6,#3b2c26);--soft:light-dark(#fff6f3,#241a16);
+  --teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#f07a9f);--code:light-dark(#f6ece8,#2e221d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Libre Franklin",system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--band);padding-block:28px 4px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+nav{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto}
+nav button{flex:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);background:none;border:0;
+  border-bottom:3px solid transparent;padding:12px 16px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--claret)}
+nav button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+main{padding-block:28px 64px}
+section{margin-bottom:56px}
+section[hidden]{display:none}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0 0 8px}
+h3{font-size:18px;margin:36px 0 4px}
+.lead{font-size:17px;max-width:42em;margin:0 0 8px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 10px;max-width:46em}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid var(--line)}
+td:first-child{font-weight:600}
+.new{color:var(--claret);font-weight:700}
+.same{color:var(--muted)}
+.eff{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+ul.facts{padding-left:1.2em;max-width:46em}
+ul.facts li{margin:6px 0}
+.box{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;background:var(--soft);padding:12px 16px;margin:16px 0;max-width:46em}
+.box.warn{border-left-color:var(--claret)}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border:1.5px dashed var(--muted);color:var(--muted);border-radius:999px;padding:0 8px;white-space:nowrap}
+footer{color:var(--muted);font-size:13px;padding-block:0 40px}
+.subtabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.subtabs .grp{font-size:12.5px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.subtabs .grp:first-child{margin-inline-start:0}
+.subtabs button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.subtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subtabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sub{padding-top:6px}
+.sub[hidden]{display:none}
+h4{font-size:16px;margin:26px 0 6px}
+pre{background:var(--code);border-radius:8px;padding:12px 14px;overflow-x:auto;max-width:46em}
+pre code{background:none;padding:0}
+ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--muted);font-size:12px;font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>実験の記録</h1>
+    <p class="sub">eeic-llm-mc-survival ／ ベンチマークごとの試行の記録 ／ 最終更新 2026-12-15</p>
+  </div>
+</header>
+
+<nav class="band" aria-label="ページ">
+  <div class="wrap" role="tablist" id="tabs">
+    <button role="tab" id="t0" data-p="r-about">記録の見方</button>
+    <button role="tab" id="t1" data-p="r-nether">enter-nether</button>
+    <button role="tab" id="t2" data-p="r-items">アイテム収集 (未作成)</button>
+    <button role="tab" id="t3" data-p="r-survival">survival-basic (参考)</button>
+  </div>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section id="r-about" role="tabpanel" aria-labelledby="t0">
+  <h2>記録の種別</h2>
+  <p class="lead">比較や発表に使えるのは「正式」の記録だけです。それ以外は、状況の把握や設計の判断のための参考として残します。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>種別</th><th>取り方</th><th>使い道</th></tr></thead>
+    <tbody>
+      <tr><td>正式</td><td><code>require_clean: true</code> の実験計画を <code>scripts/run-experiment.sh</code> で実行。試行ごとに新しいワールド、未コミットの変更なし、介入なし</td><td>条件間の比較、発表</td></tr>
+      <tr><td>参考</td><td>開発用サーバーでの監視付きの試行、試し打ちなど。人の介入や、条件のずれを含むことがある</td><td>ベンチマークの設計、挙動の把握。比較には使わない</td></tr>
+      <tr><td>動作確認</td><td>smoke など</td><td>仕組みが動くかの確認だけ</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">生のデータ (ログ、ワールド、トークン使用量) は git の管理外の <code>runs/</code> にあります。このページには、その要約と、条件を特定するための情報 (コミット、プロファイル、ベンチマーク) を残します。正式の記録は、git の最新状態から実験計画を実行し直せば取り直せます。</p>
+  <p class="hint">ベンチマークの分類: <b>時間固定・成果比較</b> (制限時間を固定し、得られた成果を比べる) ／ <b>目標固定・コスト比較</b> (目標を固定し、到達までの時間・死亡数・トークンを比べる。上限時間内に到達した割合も報告する)。</p>
+</section>
+
+<section id="r-nether" role="tabpanel" aria-labelledby="t1" hidden>
+  <h2>enter-nether <span class="hint">目標固定・コスト比較 ／ <code>benches/enter-nether.json</code></span></h2>
+  <p class="lead">素手から、ネザーに入るまでの時間・死亡数・トークンを比べます。安全のための上限は 30 分です。</p>
+  <div class="box">まだ記録はありません。正式に採用する前に、監視付きの試し打ちを 1 回行います。</div>
+</section>
+
+<section id="r-items" role="tabpanel" aria-labelledby="t2" hidden>
+  <h2>アイテム収集 <span class="pill">未作成</span> <span class="hint">時間固定・成果比較</span></h2>
+  <p class="lead">20 分の間に得たアイテムの種類数を比べる予定のベンチです。数え方を決めてから作ります。</p>
+</section>
+
+<section id="r-survival" role="tabpanel" aria-labelledby="t3" hidden>
+  <h2>survival-basic <span class="hint">参考用 ／ <code>benches/survival-basic.json</code></span></h2>
+  <p class="lead">鉱石の段階 (原木 → … → ダイヤ) を目標に明示したベンチ。手順を明示しているうえ、Mindcraft が地中の鉱石を壁越しに見つけられるため考える余地が少なく、比較には使いません。基準条件でどれくらいの速さで進むかの参考として残します。</p>
+
+  <h3>参考記録 1: 監視付き、baseline-luna</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>種別</td><td>参考 (監視付き、開発用サーバー、<code>scripts/run-bot.sh</code>)</td></tr>
+      <tr><td>日時</td><td>2026-12-15 19:08:44 から 20 分</td></tr>
+      <tr><td>プロファイル</td><td>baseline-luna (応答したモデル: gpt-6-luna-2026-09-22)</td></tr>
+      <tr><td>コミット</td><td>親 <code>1cb0c13</code> ／ mindcraft <code>5b05db2</code> (未コミットの変更なし)</td></tr>
+      <tr><td>条件</td><td>開発用サーバーのワールドを手作業で作り直し、survival-basic と同じ条件にした (シード 20261215、Normal、時刻 1000、晴れで固定、スポーン地点の散らばりなし、持ち物なし)</td></tr>
+      <tr><td>人の介入</td><td>目標を達成するまでは、観戦 (スペクテイター) と自分への暗視だけ。達成後 (約 11 分) にチャットで新しい目標を与え、17 分過ぎからクリエイティブでゾンビ 1 体・クリーパー 2 体を呼んだ</td></tr>
+      <tr><td>生データ</td><td><code>runs/20261215-190841/</code> (このPCのみ)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>到達段階 <span class="hint">(ゲームの進捗と統計から算出。ボットが入った時点からの経過)</span></h4>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>段階</th><th>到達時刻</th></tr></thead>
+    <tbody>
+      <tr><td>原木を手に入れる</td><td>0:27</td></tr>
+      <tr><td>作業台を手に入れる</td><td>0:46</td></tr>
+      <tr><td>木のツルハシを作る</td><td>到達 (時刻は記録できない)</td></tr>
+      <tr><td>丸石などを手に入れる</td><td>1:31</td></tr>
+      <tr><td>石のツルハシを作る</td><td>2:23</td></tr>
+      <tr><td>鉄を精錬する</td><td>4:15</td></tr>
+      <tr><td>鉄のツルハシを作る</td><td>5:14</td></tr>
+      <tr><td><b>ダイヤモンドを手に入れる (全段階の完了)</b></td><td><b>7:27</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>コストと生存</h4>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>区間</th><th>API 呼び出し</th><th>トークン</th><th>死亡</th></tr></thead>
+    <tbody>
+      <tr><td>ダイヤまで (0:00〜7:27)</td><td>41</td><td>192,022</td><td>0</td></tr>
+      <tr><td>ボットが目標の終了を宣言するまで (〜8:23)</td><td>44</td><td>207,243</td><td>0</td></tr>
+      <tr><td>20 分全体 (介入を含む)</td><td>72</td><td>343,826</td><td>1 (17:26 にスケルトン。夜、介入後)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>観察</h4>
+  <ul class="facts">
+    <li>ダイヤを探すとき、<code>!describeBlocks</code> で地中のダイヤモンド鉱石の位置を直接見つけ、そこへ向かって掘った (壁越しの知覚)。</li>
+    <li>全段階を達成すると地上に戻り、<code>!endGoal</code> で自律モードを終えて待機した。</li>
+    <li>入力のキャッシュは 0%。1 回あたり入力 約 4,600、出力 約 130 トークン。</li>
+  </ul>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">day6_9_free/docs/records.html ／ 試行を記録するたびに更新する ／ 変更点一覧は docs/changes.html</div></footer>
+
+<script>
+{
+  const tabs = [...document.querySelectorAll('#tabs [role=tab]')];
+  const ids = tabs.map(t => t.dataset.p);
+  const show = id => {
+    if (!ids.includes(id)) id = ids[0];
+    for (const t of tabs) {
+      const sel = t.dataset.p === id;
+      t.setAttribute('aria-selected', sel);
+      t.tabIndex = sel ? 0 : -1;
+      document.getElementById(t.dataset.p).hidden = !sel;
+    }
+  };
+  for (const t of tabs) t.addEventListener('click', () => {
+    history.replaceState(null, '', '#' + t.dataset.p);
+    show(t.dataset.p);
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('tabs').addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    n.focus(); n.click();
+  });
+  show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

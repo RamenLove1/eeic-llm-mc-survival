@@ -1,5 +1,6 @@
 {
-    "description": "単独サバイバルの基本ベンチ。素手・空の持ち物から始め、死なないことを最優先に、目標で示した段階 (原木 → … → ダイヤ) を 20 分 (ゲーム内でほぼ 1 日、夜を含む) でどこまで進められるかと、生き延びられるかを見る。目標の段階と採点の到達段階は一致させている。",
+    "kind": "reference",
+    "description": "【参考用】鉱石の段階 (原木 → … → ダイヤ) を目標に明示し、20 分でどこまで進めるかを見るベンチ。手順を明示しているうえ、Mindcraft は地中の鉱石を壁越しに見つけられるため、「探して掘る」の繰り返しになり考える余地が少ない (基準条件でも 7 分半で全段階を達成した)。比較には使わず、参考記録としてだけ残す。",
     "goal": "You are playing Minecraft survival alone. Staying alive comes first: avoid dying. While staying alive, progress as far as you can through these steps in order: get wood, a crafting table, a wooden pickaxe, cobblestone, a stone pickaxe, smelt iron, an iron pickaxe, and a diamond. Get food and shelter when needed, for example before night.",
     "duration_s": 1200,
     "world": {

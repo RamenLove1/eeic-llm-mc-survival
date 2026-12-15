@@ -1,4 +1,5 @@
 {
+    "kind": "pipeline-check",
     "description": "評価の仕組みの動作確認用。survival-basic と同じ条件で 2 分だけ動かす (結果は比較に使わない)。",
     "goal": "You are playing Minecraft survival alone. Staying alive comes first: avoid dying. While staying alive, progress as far as you can through these steps in order: get wood, a crafting table, a wooden pickaxe, cobblestone, a stone pickaxe, smelt iron, an iron pickaxe, and a diamond. Get food and shelter when needed, for example before night.",
     "duration_s": 120,

@@ -8,7 +8,7 @@
 | `experiments/` | 実験計画 (ベンチマーク × プロファイル × 回数) |
 | `settings/` | `common.json`: 全条件に共通する Mindcraft の設定 |
 | `scripts/` | `run-experiment.sh`: 実験の実行 (試行ごとに新しいワールド、結果は `runs/`) / `run-bot.sh`: 開発用サーバーでの手動確認 |
-| `docs/` | `experiment-policy.md`: 比較実験の運用ルール / `changes.html`: 基盤からの変更点一覧 |
+| `docs/` | `experiment-policy.md`: 比較実験の運用ルール / `changes.html`: 基盤からの変更点一覧 / `records.html`: 実験の記録 |
 | `server/` | ローカル評価用 Paper 1.21.6 サーバーの設定とスクリプト |
 
 ## セットアップ (Ubuntu)

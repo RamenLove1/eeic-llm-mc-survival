@@ -1,0 +1,41 @@
+{
+    "kind": "fixed-target",
+    "description": "目標固定・コスト比較のベンチ。素手・空の持ち物から、ネザーに入るまでにかかった時間・死亡数・トークンを比べる。手順は示さない (黒曜石の入手、火打石と打ち金、ポータルの枠と着火をボットが自分で考える)。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. Your goal is to enter the Nether as quickly as possible. Avoid dying: deaths count against you.",
+    "duration_s": 1800,
+    "finish_on": {
+        "milestone": "enter_nether",
+        "log": "has made the advancement [We Need to Go Deeper]"
+    },
+    "world": {
+        "seed": "20261215",
+        "difficulty": "normal",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false
+        }
+    },
+    "inventory": [],
+    "milestones": [
+        {
+            "id": "obsidian",
+            "label": "黒曜石を手に入れる (途中経過、ボットには伝えない)",
+            "advancement": "minecraft:story/form_obsidian"
+        },
+        {
+            "id": "flint_and_steel",
+            "label": "火打石と打ち金を作る (途中経過、ボットには伝えない)",
+            "stat": {
+                "type": "minecraft:crafted",
+                "match": "^minecraft:flint_and_steel$"
+            }
+        },
+        {
+            "id": "enter_nether",
+            "label": "ネザーに入る (目標)",
+            "advancement": "minecraft:story/enter_the_nether"
+        }
+    ]
+}

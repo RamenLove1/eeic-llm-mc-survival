@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 NUMERIC = [
+    ('goal.t_s', '目標に到達するまでの秒数 (到達した試行のみ。目標固定のベンチ)'),
     ('milestones_reached', '到達した段階の数'),
     ('deaths', '死亡回数'),
     ('first_death_s', '最初の死亡までの秒数 (死ななかった試行は除く)'),
@@ -62,7 +63,9 @@ def write(exp_dir):
     for (bench, profile), ms in sorted(groups.items()):
         bench_def = json.loads((exp_dir / f'{ms[0]["bench"]}__{ms[0]["profile"]}__r1' / 'bench.json').read_text()) \
             if (exp_dir / f'{bench}__{profile}__r1' / 'bench.json').exists() else {'milestones': []}
+        goal_trials = [m for m in ms if 'goal' in m]
         row = {'bench': bench, 'profile': profile, 'trials': len(ms),
+               'goal_reached': (sum(bool(m['goal'].get('reached')) for m in goal_trials), len(goal_trials)) if goal_trials else None,
                'models': sorted({x for m in ms for x in m['tokens'].get('models', [])})}
         for key, _ in NUMERIC:
             row[key] = describe([get(m, key) for m in ms])
@@ -86,8 +89,10 @@ def write(exp_dir):
     if failed:
         md += [f'失敗した試行: {", ".join(failed)}', '']
     for r in rows:
-        md += [f'## {r["bench"]} × {r["profile"]} ({r["trials"]} 試行、モデル: {", ".join(r["models"]) or "—"})', '',
-               '| 指標 | 平均 ± 標準偏差 |', '|---|---|']
+        md += [f'## {r["bench"]} × {r["profile"]} ({r["trials"]} 試行、モデル: {", ".join(r["models"]) or "—"})', '']
+        if r['goal_reached']:
+            md += [f'目標に到達した試行: {r["goal_reached"][0]}/{r["goal_reached"][1]}', '']
+        md += ['| 指標 | 平均 ± 標準偏差 |', '|---|---|']
         md += [f'| {label} | {fmt(r[key])} |' for key, label in NUMERIC]
         md += ['', '| 段階 | 到達した試行 | 到達までの秒数 (中央値) |', '|---|---|---|']
         for mid, s in r['milestones'].items():

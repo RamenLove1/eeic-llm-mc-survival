@@ -145,10 +145,21 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         for item in bench.get('inventory', []):
             console(f'give {BOT} {item["item"]} {item.get("count", 1)}')
 
+        # A fixed-target bench ends as soon as the game logs that the goal was reached (bench['finish_on']['log']).
+        finish_text = bench.get('finish_on', {}).get('log')
+        server_log = sdir / 'logs' / 'latest.log'
         end = time.time() + bench['duration_s']
+        reached = False
         while time.time() < end and bot.poll() is None:
+            if finish_text and f'{BOT} {finish_text}' in server_log.read_text(errors='replace'):
+                reached = True
+                break
             time.sleep(1)
-        bot_exit = 'ran to the end' if bot.poll() is None else f'exited early (code {bot.returncode})'
+        if reached:
+            bot_exit = 'goal reached'
+            log('  goal reached, ending the trial')
+        else:
+            bot_exit = 'ran to the time limit' if bot.poll() is None else f'exited early (code {bot.returncode})'
         stopped = datetime.now().astimezone()
         stop_group(bot, 10)
         time.sleep(2)  # let the server save the player's stats and advancements on disconnect
@@ -162,6 +173,9 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
     metrics = {'bench': bench_name, 'profile': profile_path.stem, 'bot_exit': bot_exit,
                'joined_at': join.isoformat(timespec='seconds'),
                **collect_metrics.collect(trial_dir, bench, join, stopped)}
+    goal = bench.get('finish_on', {}).get('milestone')
+    if goal:  # fixed-target bench: did it reach the goal, and how long did it take
+        metrics['goal'] = {'milestone': goal, **metrics['milestones'][goal]}
     (trial_dir / 'metrics.json').write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + '\n')
     return metrics
 
