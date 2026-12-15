@@ -1,0 +1,7 @@
+{
+    "description": "基準条件の性能を測る。",
+    "benches": ["survival-basic"],
+    "profiles": ["baseline-luna"],
+    "repeats": 3,
+    "require_clean": true
+}

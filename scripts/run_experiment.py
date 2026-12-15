@@ -1,0 +1,219 @@
+"""Run an experiment plan: every bench x profile, `repeats` times, each trial on a fresh world.
+
+Use scripts/run-experiment.sh (it loads the API keys and Node 22), e.g.
+    scripts/run-experiment.sh experiments/baseline.json
+    scripts/run-experiment.sh --bench smoke --profile baseline-luna --repeats 1 --allow-dirty
+
+Each trial gets its own Paper server in runs/<experiment>-<time>/<bench>__<profile>__r<k>/server/,
+built from the tracked template in server/ with the bench's seed and difficulty, so no trial sees
+what an earlier one did to the world. The trial server uses its own ports, so the development
+server (server/start.sh, port 25565) can keep running.
+"""
+import argparse
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+import collect_metrics  # noqa: E402
+import summarize  # noqa: E402
+
+TEMPLATE = ROOT / 'server'
+JAR = 'paper-1.21.6-48.jar'
+SERVER_PORT = 25590
+MINDSERVER_PORT = 8090
+BOT = collect_metrics.BOT
+
+
+def log(msg):
+    print(f'[{datetime.now():%H:%M:%S}] {msg}', flush=True)
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def port_in_use(port):
+    with socket.socket() as s:
+        return s.connect_ex(('127.0.0.1', port)) == 0
+
+
+def dirty_repos():
+    out = []
+    for repo in (ROOT, ROOT / 'mindcraft'):
+        if subprocess.run(['git', 'status', '--porcelain'], cwd=repo, capture_output=True, text=True).stdout.strip():
+            out.append(repo.name)
+    return out
+
+
+def wait_for(path, text, timeout, proc=None):
+    end = time.time() + timeout
+    while time.time() < end:
+        if path.exists() and text in path.read_text(errors='replace'):
+            return True
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError(f'process exited while waiting for "{text}" in {path.name}')
+        time.sleep(0.5)
+    raise TimeoutError(f'"{text}" did not appear in {path.name} within {timeout}s')
+
+
+def make_server(sdir, bench):
+    """A fresh server directory from the tracked template; the big shared files are symlinked."""
+    sdir.mkdir(parents=True)
+    for name in (JAR, 'cache', 'libraries', 'versions'):
+        (sdir / name).symlink_to(TEMPLATE / name)
+    for name in ('eula.txt', 'bukkit.yml', 'spigot.yml'):
+        shutil.copy2(TEMPLATE / name, sdir / name)
+    shutil.copytree(TEMPLATE / 'config', sdir / 'config')
+    w = bench['world']
+    override = {'server-port': str(SERVER_PORT), 'level-seed': str(w['seed']),
+                'difficulty': w['difficulty'], 'level-name': 'world'}
+    lines = []
+    for line in (TEMPLATE / 'server.properties').read_text().splitlines():
+        key = line.split('=', 1)[0]
+        lines.append(f'{key}={override.pop(key)}' if key in override else line)
+    lines += [f'{k}={v}' for k, v in override.items()]
+    (sdir / 'server.properties').write_text('\n'.join(lines) + '\n')
+
+
+def stop_group(proc, grace):
+    if proc is None or proc.poll() is not None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGINT)
+        proc.wait(grace)
+    except (subprocess.TimeoutExpired, ProcessLookupError):
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+
+
+def run_trial(trial_dir, bench_name, bench, profile_path, common):
+    sdir = trial_dir / 'server'
+    make_server(sdir, bench)
+    settings = {**common, 'port': SERVER_PORT, 'init_message': bench['init_message']}
+    settings.pop('_comment', None)
+    env = {**os.environ, 'SETTINGS_JSON': json.dumps(settings), 'USAGE_LOG': str(trial_dir / 'usage.jsonl'),
+           'MINDSERVER_PORT': str(MINDSERVER_PORT), 'DURATION': str(bench['duration_s'])}
+    subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'snapshot_run.py'), str(ROOT), str(trial_dir),
+                    str(profile_path)], env=env, check=True)
+    shutil.copy2(ROOT / 'benches' / f'{bench_name}.json', trial_dir / 'bench.json')
+
+    server = bot = None
+    try:
+        log('  starting a fresh server')
+        server = subprocess.Popen(['java', '-Xms2G', '-Xmx6G', '-jar', JAR, '--nogui'], cwd=sdir,
+                                  stdin=subprocess.PIPE, stdout=open(sdir / 'console.out', 'w'),
+                                  stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        wait_for(sdir / 'console.out', 'Done (', 240, server)
+
+        def console(cmd):
+            server.stdin.write(cmd + '\n')
+            server.stdin.flush()
+
+        w = bench['world']
+        for rule, value in w.get('gamerules', {}).items():
+            console(f'gamerule {rule} {str(value).lower()}')
+        console(f'time set {w["time"]}')
+        console(f'weather {w["weather"]}')
+        time.sleep(1)
+
+        log(f'  starting the bot ({profile_path.name}), {bench["duration_s"]}s')
+        bot = subprocess.Popen(['node', 'main.js', '--profiles', str(profile_path)], cwd=ROOT / 'mindcraft', env=env,
+                               stdout=open(trial_dir / 'console.log', 'w'), stderr=subprocess.STDOUT,
+                               start_new_session=True)
+        wait_for(sdir / 'logs' / 'latest.log', f'{BOT} joined the game', 120, bot)
+        join = datetime.now().astimezone()
+        for item in bench.get('inventory', []):
+            console(f'give {BOT} {item["item"]} {item.get("count", 1)}')
+
+        end = time.time() + bench['duration_s']
+        while time.time() < end and bot.poll() is None:
+            time.sleep(1)
+        bot_exit = 'ran to the end' if bot.poll() is None else f'exited early (code {bot.returncode})'
+        stopped = datetime.now().astimezone()
+        stop_group(bot, 10)
+        time.sleep(2)  # let the server save the player's stats and advancements on disconnect
+        console('save-all')
+        console('stop')
+        server.wait(120)
+    finally:
+        stop_group(bot, 10)
+        stop_group(server, 30)
+
+    metrics = {'bench': bench_name, 'profile': profile_path.stem, 'bot_exit': bot_exit,
+               'joined_at': join.isoformat(timespec='seconds'),
+               **collect_metrics.collect(trial_dir, bench, join, stopped)}
+    (trial_dir / 'metrics.json').write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + '\n')
+    return metrics
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('plan', nargs='?', help='experiments/<name>.json')
+    ap.add_argument('--bench', action='append', help='bench name (instead of a plan; repeatable)')
+    ap.add_argument('--profile', action='append', help='profile name (instead of a plan; repeatable)')
+    ap.add_argument('--repeats', type=int, default=1)
+    ap.add_argument('--allow-dirty', action='store_true', help='run even with uncommitted changes')
+    args = ap.parse_args()
+
+    if args.plan:
+        plan = load(args.plan)
+        name = Path(args.plan).stem
+    elif args.bench and args.profile:
+        plan = {'benches': args.bench, 'profiles': args.profile, 'repeats': args.repeats, 'require_clean': False}
+        name = 'adhoc'
+    else:
+        ap.error('give a plan file, or --bench and --profile')
+
+    dirty = dirty_repos()
+    if dirty and plan.get('require_clean', True) and not args.allow_dirty:
+        sys.exit(f'Uncommitted changes in {", ".join(dirty)}. Commit first so the results can be traced '
+                 f'to a commit (or pass --allow-dirty for a test run).')
+    for port in (SERVER_PORT, MINDSERVER_PORT):
+        if port_in_use(port):
+            sys.exit(f'Port {port} is already in use (another experiment running?).')
+
+    common = load(ROOT / 'settings' / 'common.json')
+    benches = {b: load(ROOT / 'benches' / f'{b}.json') for b in plan['benches']}
+    profiles = {p: ROOT / 'profiles' / f'{p}.json' for p in plan['profiles']}
+    for p, path in profiles.items():
+        if not path.exists():
+            sys.exit(f'No such profile: {path}')
+
+    exp_dir = ROOT / 'runs' / f'{name}-{datetime.now():%Y%m%d-%H%M%S}'
+    exp_dir.mkdir(parents=True)
+    (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty},
+                                                  ensure_ascii=False, indent=2) + '\n')
+    log(f'experiment dir: {exp_dir}')
+
+    # Interleave conditions (repeat-major) so slow drifts, e.g. API latency over the day, hit every condition alike.
+    trials = [(r, b, p) for r in range(1, plan['repeats'] + 1) for b in plan['benches'] for p in plan['profiles']]
+    for i, (r, b, p) in enumerate(trials, 1):
+        trial_dir = exp_dir / f'{b}__{p}__r{r}'
+        trial_dir.mkdir()
+        log(f'trial {i}/{len(trials)}: bench={b} profile={p} repeat={r}')
+        try:
+            m = run_trial(trial_dir, b, benches[b], profiles[p], common)
+            log(f'  done: deaths={m["deaths"]} milestones={m["milestones_reached"]}/{len(benches[b]["milestones"])} '
+                f'tokens={m["tokens"].get("total", 0)}')
+        except Exception as e:  # keep going; the failure is recorded and shows up in the summary
+            (trial_dir / 'error.txt').write_text(f'{type(e).__name__}: {e}\n')
+            log(f'  FAILED: {type(e).__name__}: {e}')
+
+    summarize.write(exp_dir)
+    log(f'summary: {exp_dir / "summary.md"}')
+
+
+if __name__ == '__main__':
+    main()

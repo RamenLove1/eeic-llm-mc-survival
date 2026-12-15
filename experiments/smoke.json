@@ -1,0 +1,7 @@
+{
+    "description": "評価の仕組みの動作確認。比較には使わない。",
+    "benches": ["smoke"],
+    "profiles": ["baseline-luna"],
+    "repeats": 1,
+    "require_clean": false
+}

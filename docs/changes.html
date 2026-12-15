@@ -63,7 +63,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <div class="wrap" role="tablist" id="tabs">
     <button role="tab" id="t1" data-p="p-common">1. 共通の変更</button>
     <button role="tab" id="t2" data-p="p-added">2. 共通の追加機能</button>
-    <button role="tab" id="t3" data-p="p-profiles">3. プロファイルごと</button>
+    <button role="tab" id="t3" data-p="p-profiles">3. プロファイル・ベンチマーク</button>
     <button role="tab" id="t4" data-p="p-other">4. その他知っておくこと</button>
   </div>
 </nav>
@@ -80,10 +80,10 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <div class="scroll"><table class="stack">
     <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>このプロジェクト</th><th>何が変わるか</th></tr></thead>
     <tbody>
-      <tr><td>反射動作の基本設定<br><code>base_profile</code></td><td>assistant</td><td class="new">survival</td>
+      <tr><td>反射動作の基本設定<br><code>base_profile</code><br><small><code>settings/common.json</code></small></td><td>assistant</td><td class="new">survival</td>
         <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
       <tr><td>最初の指示<br><code>init_message</code></td><td>Respond with hello world and your name</td>
-        <td class="new">You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
+        <td class="new">ベンチマークごとに定義 (3 ページ)。survival-basic では: You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
         <td>ボットに単独サバイバルの目標を最初に与える</td></tr>
     </tbody>
   </table></div>
@@ -101,23 +101,23 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>画像の送り方<br><code>src/models/gpt.js</code></td><td>Responses API の形式で送る (URL を指定すると、画像が文字列に変換されて届かない)</td>
         <td class="new">URL を指定したときは chat completions の形式 (<code>image_url</code>) で送る</td>
         <td>本家の視覚入力 (<code>!lookAt</code> で撮影した画像をモデルが説明する) を講義の API で動かすため。公式 API の経路は本家のまま</td></tr>
-      <tr><td>接続先ポート<br><code>port</code></td><td>55916</td><td class="new">25565</td><td>ローカルの Paper サーバーに接続するため</td></tr>
+      <tr><td>接続先ポート<br><code>port</code></td><td>55916</td><td class="new">開発用サーバー 25565 ／ 実験用サーバー 25590</td><td>ローカルの Paper サーバーに接続するため</td></tr>
     </tbody>
   </table></div>
 
   <h3>Mindcraft の外側: ゲームの条件 (サーバー設定)</h3>
-  <p class="hint">Mindcraft 自体の変更ではないが、全プロファイルで同じゲーム条件になる。<code>server/server.properties</code>、Paper 1.21.6 build 48。Paper 独自の設定ファイル (<code>bukkit.yml</code>、<code>spigot.yml</code>、<code>config/paper-global.yml</code>、<code>config/paper-world-defaults.yml</code>) は Paper の既定値のままで、変更が追跡できるよう git で管理している。</p>
+  <p class="hint">Mindcraft 自体の変更ではないが、全プロファイルで同じゲーム条件になる。実験では試行ごとに、この設定を雛形にして新しいサーバーとワールドを作り、シード・難易度・時刻・天候・ゲームルールはベンチマークの指定で上書きする (3 ページ)。<code>server/server.properties</code>、Paper 1.21.6 build 48。Paper 独自の設定ファイル (<code>bukkit.yml</code>、<code>spigot.yml</code>、<code>config/paper-global.yml</code>、<code>config/paper-world-defaults.yml</code>) は Paper の既定値のままで、変更が追跡できるよう git で管理している。</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>項目</th><th>値</th><th>意図</th></tr></thead>
     <tbody>
-      <tr><td>ゲームモード・難易度</td><td>サバイバル・Normal</td><td>人間の通常のプレイに近い条件</td></tr>
-      <tr><td>シード</td><td>20261215</td><td>地形を固定</td></tr>
+      <tr><td>ゲームモード</td><td>サバイバル</td><td>人間の通常のプレイに近い条件</td></tr>
+      <tr><td>難易度・シード</td><td>ベンチマークで指定 (開発用サーバーは Normal・20261215)</td><td>地形と難しさを固定</td></tr>
       <tr><td>描画・処理距離</td><td>8 チャンク・8 チャンク</td><td>ボットが受け取る周囲の範囲</td></tr>
       <tr><td>スポーン保護</td><td>なし</td><td>スポーン付近でも掘ったり置いたりできるように</td></tr>
       <tr><td>接続</td><td>localhost のみ・オフライン認証</td><td>ボットはアカウント不要で接続。学内ネットワークには公開しない</td></tr>
     </tbody>
   </table></div>
-  <div class="box warn"><b>まだ揃っていない:</b> 試行ごとのワールドのリセットと、時刻・天候・スポーン地点の固定。今はサーバー起動からの経過時間で昼夜が変わる。</div>
+  <div class="box"><b>試行ごとに揃えている条件:</b> 毎回シードから新しいワールドを作るので、前の試行の影響は残らない。開始時刻・天候・スポーン地点の散らばり (<code>spawnRadius</code>) はベンチマークで固定する。開発用サーバー (<code>server/start.sh</code>) は動作確認用で、ワールドを使い回す。</div>
 </section>
 
 <!-- ================= 2 ================= -->
@@ -144,8 +144,13 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <div class="scroll"><table class="stack">
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>ボットの起動</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
-        <td>キーを読み込み、1 ページ目の共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
+      <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で止めて指標を集める。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code></td></tr>
+      <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンドから、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る</td></tr>
+      <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定 (1 ページ目の <code>base_profile</code> など)。実験の実行とボットの起動の両方がここから読む</td></tr>
+      <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
+        <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
       <tr><td>サーバーの操作</td><td><code>server/start.sh</code>、<code>stop.sh</code>、<code>cmd.sh "コマンド"</code></td>
         <td>バックグラウンドで起動・停止。コンソールにコマンドを送る。Paper が起動のたびに書き換える <code>server.properties</code> 先頭の日時コメントは、それだけが変化した場合に元に戻す (実際の設定の変更は戻さない)</td></tr>
       <tr><td>サーバー本体の取得</td><td><code>server/download-paper.sh</code></td><td>同じ Paper (build 48) をチェックサム照合付きで取得</td></tr>
@@ -155,8 +160,8 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 
 <!-- ================= 3 ================= -->
 <section id="p-profiles" role="tabpanel" aria-labelledby="t3" hidden>
-  <h2>3. プロファイルごとの変更点</h2>
-  <p class="lead">プロファイル (<code>profiles/*.json</code>) で決まる差分。1・2 ページの内容はすべてのプロファイルに入ったうえで、ここが加わります。</p>
+  <h2>3. プロファイル・ベンチマークごとの設定</h2>
+  <p class="lead">実験の条件は「プロファイル (どのモデル構成で動かすか)」と「ベンチマーク (どんな課題を与えるか)」の組み合わせで決まります。1・2 ページの内容はすべてに共通で入ったうえで、ここが加わります。</p>
 
   <h3>baseline-luna (基準条件) <span class="hint"><code>profiles/baseline-luna.json</code></span></h3>
   <p class="hint">比較の基準。Mindcraft の既定のプロファイル (<code>andy.json</code>) との違いは次の 2 点だけで、それ以外の項目はすべて Mindcraft の既定のまま。ボットの名前はプロンプトに入るため、全プロファイルで本家と同じ <code>andy</code> に固定している。</p>
@@ -179,6 +184,28 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す (人間と同等の条件)</td></tr>
     </tbody>
   </table></div>
+
+  <h3>ベンチマーク <span class="hint"><code>benches/*.json</code></span></h3>
+  <p class="hint">本家 Mindcraft には無い、このプロジェクト独自の課題定義。どのプロファイルとも組み合わせられる。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>ベンチマーク</th><th>最初の指示</th><th>ゲームの条件</th><th>制限時間</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>survival-basic</td><td>単独で生き延び、木・道具・食料・夜までの拠点を目指す</td>
+        <td>シード 20261215、Normal、開始時刻 1000 (朝)、晴れで固定 (天候の変化なし)、スポーン地点の散らばりなし、持ち物なし</td>
+        <td>20 分 (ゲーム内でほぼ 1 日、夜を含む)</td><td>基本の評価</td></tr>
+      <tr><td>smoke</td><td>survival-basic と同じ</td><td>survival-basic と同じ</td><td>2 分</td><td>仕組みの動作確認 (比較に使わない)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">到達段階 (survival-basic): 原木 → 作業台 → 木のツルハシ → 丸石など → 石のツルハシ → 鉄の精錬 → 鉄のツルハシ → ダイヤモンド。判定はゲーム本体の進捗 (advancement) と統計で行い、ボットの自己申告は使わない。進捗で判定する段階は達成時刻も記録する (木のツルハシは統計で判定するため時刻なし)。</p>
+
+  <h3>実験計画 <span class="hint"><code>experiments/*.json</code></span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>計画</th><th>ベンチマーク × プロファイル</th><th>回数</th><th>未コミットの変更</th></tr></thead>
+    <tbody>
+      <tr><td>baseline</td><td>survival-basic × baseline-luna</td><td>3</td><td>あれば実行しない</td></tr>
+      <tr><td>smoke</td><td>smoke × baseline-luna</td><td>1</td><td>許可 (動作確認用)</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <!-- ================= 4 ================= -->
@@ -193,7 +220,8 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <ul class="facts">
     <li><b>記憶は引き継がれない。</b>本家の既定 (<code>load_memory: false</code>) のままなので、毎回まっさらな状態から始まる。</li>
     <li>ボットの記憶・会話履歴は <code>mindcraft/bots/&lt;名前&gt;/</code> に溜まる (git の管理外)。試行ごとの記録は別に <code>runs/&lt;日時&gt;/</code> に残る。</li>
-    <li>ゲームの世界 (地形の変化、置いたブロック、時刻) は試行をまたいで残っている。リセットの仕組みはまだ無い。</li>
+    <li>実験 (<code>run-experiment.sh</code>) では、試行ごとに新しいワールドを作るので、ゲームの世界は引き継がれない。ワールドとサーバーのログは各試行のフォルダ (<code>runs/…/server/</code>、1 試行あたり約 10 MB) に残る。開発用サーバーのワールドは使い回す。</li>
+    <li><b>同じ条件でも結果は毎回変わる。</b>LLM の応答もモブの湧き方もランダムなので、取り直して再現できるのは「同じ条件で、統計的に同等の結果」。各組み合わせを複数回実行し、平均とばらつきで比べる。</li>
   </ul>
 
   <h3>再現性</h3>

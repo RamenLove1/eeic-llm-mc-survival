@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run Mindcraft bot(s) against the local Paper server.
+# Run Mindcraft bot(s) against the development server (server/start.sh) for manual checks.
+# For measurements use scripts/run-experiment.sh (fresh world per trial, benches, repeats).
 #   scripts/run-bot.sh profiles/baseline-luna.json [more profiles...]
 # Env:
 #   DURATION=<seconds>  stop automatically after this many seconds (default: run until Ctrl-C)
@@ -19,7 +20,8 @@ RUN_DIR="$ROOT/runs/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN_DIR"
 export USAGE_LOG="$RUN_DIR/usage.jsonl"
 INIT_MESSAGE="${INIT_MESSAGE:-You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.}"
-export SETTINGS_JSON="$(python3 -I -c 'import json,sys; print(json.dumps({"port":25565,"base_profile":"survival","render_bot_view":True,"init_message":sys.argv[1]}))' "$INIT_MESSAGE")"
+# Common settings live in settings/common.json (shared with the experiment runner); add the port and first message.
+export SETTINGS_JSON="$(python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); s.pop("_comment",None); s.update(port=25565, init_message=sys.argv[2]); print(json.dumps(s))' "$ROOT/settings/common.json" "$INIT_MESSAGE")"
 # Record the exact conditions: commits and uncommitted changes of both repos, profiles, settings,
 # runtime versions, server config checksums (see scripts/snapshot_run.py).
 python3 -I "$ROOT/scripts/snapshot_run.py" "$ROOT" "$RUN_DIR" "${PROFILES[@]}"

@@ -1,0 +1,5 @@
+{
+    "_comment": "Mindcraft settings applied to every run and every profile (overrides mindcraft/settings.js). The port and init_message are added per run.",
+    "base_profile": "survival",
+    "render_bot_view": true
+}

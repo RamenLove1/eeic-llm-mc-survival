@@ -1,0 +1,61 @@
+{
+    "description": "評価の仕組みの動作確認用。survival-basic と同じ条件で 2 分だけ動かす (結果は比較に使わない)。",
+    "init_message": "You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.",
+    "duration_s": 120,
+    "world": {
+        "seed": "20261215",
+        "difficulty": "normal",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false
+        }
+    },
+    "inventory": [],
+    "milestones": [
+        {
+            "id": "wood",
+            "label": "原木を手に入れる",
+            "advancement_match": "^minecraft:recipes/building_blocks/.*_planks$"
+        },
+        {
+            "id": "crafting_table",
+            "label": "作業台を手に入れる",
+            "advancement": "minecraft:story/root"
+        },
+        {
+            "id": "wooden_pickaxe",
+            "label": "木のツルハシを作る",
+            "stat": {
+                "type": "minecraft:crafted",
+                "match": "^minecraft:wooden_pickaxe$"
+            }
+        },
+        {
+            "id": "stone",
+            "label": "丸石などを手に入れる",
+            "advancement": "minecraft:story/mine_stone"
+        },
+        {
+            "id": "stone_pickaxe",
+            "label": "石のツルハシを作る",
+            "advancement": "minecraft:story/upgrade_tools"
+        },
+        {
+            "id": "iron_ingot",
+            "label": "鉄を精錬する",
+            "advancement": "minecraft:story/smelt_iron"
+        },
+        {
+            "id": "iron_pickaxe",
+            "label": "鉄のツルハシを作る",
+            "advancement": "minecraft:story/iron_tools"
+        },
+        {
+            "id": "diamond",
+            "label": "ダイヤモンドを手に入れる",
+            "advancement": "minecraft:story/mine_diamond"
+        }
+    ]
+}
