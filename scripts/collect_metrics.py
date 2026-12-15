@@ -82,7 +82,10 @@ def bot_activity(path):
     return {'commands': len(cmds),
             'commands_by_name': {c: cmds.count(c) for c in sorted(set(cmds))},
             'lookAt': cmds.count('!lookAt'),
-            'api_errors': text.count('My brain disconnected') + text.count('Vision request failed')}
+            'api_errors': text.count('My brain disconnected') + text.count('Vision request failed'),
+            # self-prompting (autonomous mode) stops after 3 replies without a command
+            'self_prompt_started': text.count('Self-prompting started.'),
+            'self_prompt_gave_up': text.count('Stopping auto-prompting.')}
 
 
 def collect(trial_dir, bench, join, stopped=None):

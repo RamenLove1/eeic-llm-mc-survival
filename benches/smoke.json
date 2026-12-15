@@ -1,6 +1,6 @@
 {
     "description": "評価の仕組みの動作確認用。survival-basic と同じ条件で 2 分だけ動かす (結果は比較に使わない)。",
-    "init_message": "You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.",
+    "goal": "You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.",
     "duration_s": 120,
     "world": {
         "seed": "20261215",

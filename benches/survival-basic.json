@@ -1,6 +1,6 @@
 {
     "description": "単独サバイバルの基本ベンチ。素手・空の持ち物から始め、20 分 (ゲーム内でほぼ 1 日、夜を含む) の間にどこまで進めるかと、生き延びられるかを見る。",
-    "init_message": "You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.",
+    "goal": "You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.",
     "duration_s": 1200,
     "world": {
         "seed": "20261215",

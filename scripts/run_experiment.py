@@ -107,7 +107,9 @@ def stop_group(proc, grace):
 def run_trial(trial_dir, bench_name, bench, profile_path, common):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
-    settings = {**common, 'port': SERVER_PORT, 'init_message': bench['init_message']}
+    # goal: start self-prompting toward it on spawn (mindcraft init_goal). init_message: optional extra first message.
+    settings = {**common, 'port': SERVER_PORT, 'init_message': bench.get('init_message', ''),
+                'init_goal': bench.get('goal', '')}
     settings.pop('_comment', None)
     env = {**os.environ, 'SETTINGS_JSON': json.dumps(settings), 'USAGE_LOG': str(trial_dir / 'usage.jsonl'),
            'MINDSERVER_PORT': str(MINDSERVER_PORT), 'DURATION': str(bench['duration_s'])}

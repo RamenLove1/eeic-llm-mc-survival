@@ -55,7 +55,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ffba2af</code> (work ブランチ) ／ 最終更新 2026-12-15</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>5b05db2</code> (work ブランチ) ／ 最終更新 2026-12-15</p>
   </div>
 </header>
 
@@ -82,9 +82,10 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
     <tbody>
       <tr><td>反射動作の基本設定<br><code>base_profile</code><br><small><code>settings/common.json</code></small></td><td>assistant</td><td class="new">survival</td>
         <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
-      <tr><td>最初の指示<br><code>init_message</code></td><td>Respond with hello world and your name</td>
-        <td class="new">ベンチマークごとに定義 (3 ページ)。survival-basic では: You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
-        <td>ボットに単独サバイバルの目標を最初に与える</td></tr>
+      <tr><td>開始時の指示と自律モード<br><code>init_message</code> / <code>init_goal</code></td>
+        <td>最初の指示「Respond with hello world and your name」を 1 回送るだけ。自分で次の行動を考え続ける自律モード (自己プロンプト) に入るのは、モデルが <code>!goal</code> を使ったときだけ</td>
+        <td class="new">最初の指示は送らず、ベンチマークの目標 (3 ページ) で、開始と同時に必ず自律モードに入る</td>
+        <td>ボットは目標に向かって自分に問いかけ続け、止まらずに動く。自律モードの中身は本家の <code>!goal</code> と同じ (3 回続けてコマンドを出さないと止まる点も同じ)<span class="eff">これが無いと、最初の応答のあと待機してしまい、ほとんど動かないボットを測ることになる</span></td></tr>
     </tbody>
   </table></div>
 
@@ -135,6 +136,8 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
         <td>講義のプロキシ URL を公開リポジトリに書かないため</td></tr>
       <tr><td>埋め込みモデルの無効化</td><td>プロファイルに <code>"embedding": "none"</code></td>
         <td>講義のキーでは埋め込みモデルを使えず、本家のままだと起動時に失敗する。指定すると、会話例やスキル説明を「単語の重なり」で選ぶ (本家にもとからある代替方式)</td></tr>
+      <tr><td>開始時に自律モードに入る</td><td>設定 <code>init_goal</code> に目標の文 (空なら OFF。本家の既定どおり)<br><small><code>settings.js</code>、<code>settings_spec.json</code>、<code>src/agent/agent.js</code></small></td>
+        <td>ボットが出現した直後に、その目標で自己プロンプトを開始する (モデルが <code>!goal</code> を使ったのと同じ)。どのモデル構成でも同じ目標・同じ自律モードから始めるため</td></tr>
       <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
         <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない</td></tr>
     </tbody>
@@ -147,7 +150,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
         <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で止めて指標を集める。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code></td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
-        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンドから、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る</td></tr>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定 (1 ページ目の <code>base_profile</code> など)。実験の実行とボットの起動の両方がここから読む</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
@@ -188,9 +191,9 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <h3>ベンチマーク <span class="hint"><code>benches/*.json</code></span></h3>
   <p class="hint">本家 Mindcraft には無い、このプロジェクト独自の課題定義。どのプロファイルとも組み合わせられる。</p>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>ベンチマーク</th><th>最初の指示</th><th>ゲームの条件</th><th>制限時間</th><th>用途</th></tr></thead>
+    <thead><tr><th>ベンチマーク</th><th>目標 (自律モード)</th><th>ゲームの条件</th><th>制限時間</th><th>用途</th></tr></thead>
     <tbody>
-      <tr><td>survival-basic</td><td>単独で生き延び、木・道具・食料・夜までの拠点を目指す</td>
+      <tr><td>survival-basic</td><td>You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
         <td>シード 20261215、Normal、開始時刻 1000 (朝)、晴れで固定 (天候の変化なし)、スポーン地点の散らばりなし、持ち物なし</td>
         <td>20 分 (ゲーム内でほぼ 1 日、夜を含む)</td><td>基本の評価</td></tr>
       <tr><td>smoke</td><td>survival-basic と同じ</td><td>survival-basic と同じ</td><td>2 分</td><td>仕組みの動作確認 (比較に使わない)</td></tr>
@@ -214,7 +217,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> の 3 ファイルだけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code>、<code>agent.js</code> (開始時の自律モード)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加) だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">

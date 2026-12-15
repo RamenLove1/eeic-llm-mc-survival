@@ -4,7 +4,8 @@
 #   scripts/run-bot.sh profiles/baseline-luna.json [more profiles...]
 # Env:
 #   DURATION=<seconds>  stop automatically after this many seconds (default: run until Ctrl-C)
-#   INIT_MESSAGE=...    first message sent to the bots
+#   BENCH=<name>        take the goal / first message from benches/<name>.json (default: survival-basic).
+#                       Only the goal and message are used; the world is the development server's as it is.
 # Logs go to runs/<timestamp>/ (meta.json, console.log, usage.jsonl, profiles/, server.properties, *.diff).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,9 +20,9 @@ for p in "$@"; do PROFILES+=("$(realpath "$p")"); done
 RUN_DIR="$ROOT/runs/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN_DIR"
 export USAGE_LOG="$RUN_DIR/usage.jsonl"
-INIT_MESSAGE="${INIT_MESSAGE:-You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.}"
-# Common settings live in settings/common.json (shared with the experiment runner); add the port and first message.
-export SETTINGS_JSON="$(python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); s.pop("_comment",None); s.update(port=25565, init_message=sys.argv[2]); print(json.dumps(s))' "$ROOT/settings/common.json" "$INIT_MESSAGE")"
+BENCH_FILE="$ROOT/benches/${BENCH:-survival-basic}.json"
+# Common settings live in settings/common.json (shared with the experiment runner); add the port, goal and first message.
+export SETTINGS_JSON="$(python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2])); s.pop("_comment",None); s.update(port=25565, init_message=b.get("init_message",""), init_goal=b.get("goal","")); print(json.dumps(s))' "$ROOT/settings/common.json" "$BENCH_FILE")"
 # Record the exact conditions: commits and uncommitted changes of both repos, profiles, settings,
 # runtime versions, server config checksums (see scripts/snapshot_run.py).
 python3 -I "$ROOT/scripts/snapshot_run.py" "$ROOT" "$RUN_DIR" "${PROFILES[@]}"
