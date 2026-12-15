@@ -1,0 +1,2 @@
+# Minecraft EULA (https://aka.ms/MinecraftEULA) - agreed by the user on 2026-12-15
+eula=true

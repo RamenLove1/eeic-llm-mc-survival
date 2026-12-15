@@ -1,0 +1,30 @@
+# --- secrets (keys live in ~/.config/eeic-llm/keys.env, outside this repo) ---
+*.env
+keys.json
+
+# --- Paper server: keep config + scripts, ignore binaries and runtime state ---
+server/*.jar
+server/cache/
+server/libraries/
+server/versions/
+server/plugins/
+server/logs/
+server/world*/
+server/config/
+server/console.in
+server/server.pid
+server/usercache.json
+server/ops.json
+server/banned-*.json
+server/whitelist.json
+server/version_history.json
+server/bukkit.yml
+server/spigot.yml
+server/commands.yml
+server/help.yml
+server/permissions.yml
+
+# --- misc ---
+node_modules/
+__pycache__/
+.DS_Store
