@@ -10,7 +10,6 @@ server/versions/
 server/plugins/
 server/logs/
 server/world*/
-server/config/
 server/console.in
 server/server.pid
 server/usercache.json
@@ -18,8 +17,6 @@ server/ops.json
 server/banned-*.json
 server/whitelist.json
 server/version_history.json
-server/bukkit.yml
-server/spigot.yml
 server/commands.yml
 server/help.yml
 server/permissions.yml

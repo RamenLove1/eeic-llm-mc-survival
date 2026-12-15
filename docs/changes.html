@@ -55,7 +55,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>bbf42fb</code> (work ブランチ) ／ 最終更新 2026-12-15</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ffba2af</code> (work ブランチ) ／ 最終更新 2026-12-15</p>
   </div>
 </header>
 
@@ -106,7 +106,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   </table></div>
 
   <h3>Mindcraft の外側: ゲームの条件 (サーバー設定)</h3>
-  <p class="hint">Mindcraft 自体の変更ではないが、全プロファイルで同じゲーム条件になる。<code>server/server.properties</code>、Paper 1.21.6 build 48。</p>
+  <p class="hint">Mindcraft 自体の変更ではないが、全プロファイルで同じゲーム条件になる。<code>server/server.properties</code>、Paper 1.21.6 build 48。Paper 独自の設定ファイル (<code>bukkit.yml</code>、<code>spigot.yml</code>、<code>config/paper-global.yml</code>、<code>config/paper-world-defaults.yml</code>) は Paper の既定値のままで、変更が追跡できるよう git で管理している。</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>項目</th><th>値</th><th>意図</th></tr></thead>
     <tbody>
@@ -136,7 +136,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>埋め込みモデルの無効化</td><td>プロファイルに <code>"embedding": "none"</code></td>
         <td>講義のキーでは埋め込みモデルを使えず、本家のままだと起動時に失敗する。指定すると、会話例やスキル説明を「単語の重なり」で選ぶ (本家にもとからある代替方式)</td></tr>
       <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
-        <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数と遅延を 1 行ずつ記録。本家は記録しない</td></tr>
+        <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない</td></tr>
     </tbody>
   </table></div>
 
@@ -147,7 +147,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>ボットの起動</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>キーを読み込み、1 ページ目の共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
       <tr><td>サーバーの操作</td><td><code>server/start.sh</code>、<code>stop.sh</code>、<code>cmd.sh "コマンド"</code></td>
-        <td>バックグラウンドで起動・停止。コンソールにコマンドを送る</td></tr>
+        <td>バックグラウンドで起動・停止。コンソールにコマンドを送る。Paper が起動のたびに書き換える <code>server.properties</code> 先頭の日時コメントは、それだけが変化した場合に元に戻す (実際の設定の変更は戻さない)</td></tr>
       <tr><td>サーバー本体の取得</td><td><code>server/download-paper.sh</code></td><td>同じ Paper (build 48) をチェックサム照合付きで取得</td></tr>
     </tbody>
   </table></div>
@@ -201,6 +201,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
     <li>依存パッケージの正確なバージョンを記録した <code>package-lock.json</code> は、本家が git の管理外にしているため、親リポジトリの <code>deps/mindcraft-package-lock.json</code> に保存している。<code>scripts/install-mindcraft.sh</code> で同じバージョンを入れ直せる。</li>
     <li>Node.js は 22 が必要 (本家の説明は 18/20 推奨だが、mineflayer 4.39.0 などが 22 以上を要求する)。Java は 21。</li>
     <li>API のキーと URL は <code>~/.config/eeic-llm/keys.env</code> にあり、リポジトリには含まれない。</li>
+    <li>本家との差分は git から確実に取り出せる: Mindcraft のコードは <code>git -C mindcraft diff upstream-a678dd2 work</code>、親リポジトリは中身すべてが追加分。git の外にあるもの (未コミットの変更、Node・Java のバージョン、サーバーの設定ファイルの状態) は、試行ごとに <code>runs/&lt;日時&gt;/meta.json</code> に記録される。API 側のモデルの版はトークン使用量の記録に残る。</li>
   </ul>
 
   <h3>未対応の課題</h3>
