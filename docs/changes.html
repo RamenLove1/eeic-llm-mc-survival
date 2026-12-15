@@ -46,6 +46,18 @@ ul.facts li{margin:6px 0}
 .box.warn{border-left-color:var(--claret)}
 .pill{display:inline-block;font-size:12.5px;font-weight:700;border:1.5px dashed var(--muted);color:var(--muted);border-radius:999px;padding:0 8px;white-space:nowrap}
 footer{color:var(--muted);font-size:13px;padding-block:0 40px}
+.subtabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.subtabs .grp{font-size:12.5px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.subtabs .grp:first-child{margin-inline-start:0}
+.subtabs button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.subtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subtabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sub{padding-top:6px}
+.sub[hidden]{display:none}
+h4{font-size:16px;margin:26px 0 6px}
+pre{background:var(--code);border-radius:8px;padding:12px 14px;overflow-x:auto;max-width:46em}
+pre code{background:none;padding:0}
+ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--muted);font-size:12px;font-weight:400}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -168,51 +180,180 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 <!-- ================= 3 ================= -->
 <section id="p-profiles" role="tabpanel" aria-labelledby="t3" hidden>
   <h2>3. プロファイル・ベンチマークごとの設定</h2>
-  <p class="lead">実験の条件は「プロファイル (どのモデル構成で動かすか)」と「ベンチマーク (どんな課題を与えるか)」の組み合わせで決まります。1・2 ページの内容はすべてに共通で入ったうえで、ここが加わります。</p>
+  <p class="lead">実験の条件は「プロファイル (どのモデル構成で動かすか)」と「ベンチマーク (どんな課題を与えるか)」の組み合わせで決まります。1・2 ページの内容はすべてに共通で入ったうえで、ここが加わります。下のタブで 1 つずつ見られます。</p>
 
-  <h3>baseline-luna (基準条件) <span class="hint"><code>profiles/baseline-luna.json</code></span></h3>
-  <p class="hint">比較の基準。Mindcraft の既定のプロファイル (<code>andy.json</code>) との違いは次の 2 点だけで、それ以外の項目はすべて Mindcraft の既定のまま。ボットの名前はプロンプトに入るため、全プロファイルで本家と同じ <code>andy</code> に固定している。</p>
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>baseline-luna</th><th>動作への影響</th></tr></thead>
-    <tbody>
-      <tr><td>行動を決めるモデル</td><td>gpt-5.4-mini (OpenAI 公式 API)</td><td class="new">gpt-6-luna (講義の API。キーと URL は環境変数から)</td><td><b>あり</b>: 判断するモデルそのものが違う</td></tr>
-      <tr><td>埋め込みモデル</td><td>行動のモデルと同じ提供元の既定 (text-embedding-3-small)</td><td class="new">使わない (none)</td><td><b>あり</b>: 会話例・スキル説明の選び方が、意味の近さから単語の重なりに変わる</td></tr>
-    </tbody>
-  </table></div>
+  <div class="subtabs" role="tablist" aria-label="プロファイル・ベンチマーク">
+    <span class="grp">プロファイル</span>
+    <button role="tab" data-sp="s-baseline-luna">baseline-luna</button>
+    <button role="tab" data-sp="s-planned">今後のプロファイル</button>
+    <span class="grp">ベンチマーク</span>
+    <button role="tab" data-sp="s-survival-basic">survival-basic</button>
+    <button role="tab" data-sp="s-smoke">smoke</button>
+    <span class="grp">実行</span>
+    <button role="tab" data-sp="s-plans">実験計画</button>
+  </div>
 
-  <h3>今後追加するプロファイル <span class="pill">未作成</span></h3>
-  <p class="hint">研究上の改善はフラグで ON/OFF でき、既定は OFF。追加しても baseline-luna の動作は変わらない。</p>
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th></tr></thead>
-    <tbody>
-      <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする (高価だが強いモデルによる参照点)</td></tr>
-      <tr><td>luna+sol</td><td>Sol が記憶の整理・死因の振り返り・難しい場面での助言を担う</td></tr>
-      <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td></tr>
-      <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す (人間と同等の条件)</td></tr>
-    </tbody>
-  </table></div>
+  <!-- ---------- baseline-luna ---------- -->
+  <div class="sub" id="s-baseline-luna" role="tabpanel">
+    <h3>baseline-luna <span class="hint">プロファイル ／ <code>profiles/baseline-luna.json</code> ／ 基準条件</span></h3>
+    <p>比較の基準になる条件です。<b>本家 Mindcraft を、講義の API の gpt-6-luna で動かしただけ</b>の状態を表します。研究上の改善はどれも入っていません。今後どんな改善を加えても、このプロファイルを選べば同じ動作に戻せます。</p>
 
-  <h3>ベンチマーク <span class="hint"><code>benches/*.json</code></span></h3>
-  <p class="hint">本家 Mindcraft には無い、このプロジェクト独自の課題定義。どのプロファイルとも組み合わせられる。</p>
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>ベンチマーク</th><th>目標 (自律モード)</th><th>ゲームの条件</th><th>制限時間</th><th>用途</th></tr></thead>
-    <tbody>
-      <tr><td>survival-basic</td><td>You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
-        <td>シード 20261215、Normal、開始時刻 1000 (朝)、晴れで固定 (天候の変化なし)、スポーン地点の散らばりなし、持ち物なし</td>
-        <td>20 分 (ゲーム内でほぼ 1 日、夜を含む)</td><td>基本の評価</td></tr>
-      <tr><td>smoke</td><td>survival-basic と同じ</td><td>survival-basic と同じ</td><td>2 分</td><td>仕組みの動作確認 (比較に使わない)</td></tr>
-    </tbody>
-  </table></div>
-  <p class="hint">到達段階 (survival-basic): 原木 → 作業台 → 木のツルハシ → 丸石など → 石のツルハシ → 鉄の精錬 → 鉄のツルハシ → ダイヤモンド。判定はゲーム本体の進捗 (advancement) と統計で行い、ボットの自己申告は使わない。進捗で判定する段階は達成時刻も記録する (木のツルハシは統計で判定するため時刻なし)。</p>
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    "name": "andy",
+    "model": {
+        "api": "openai",
+        "model": "gpt-6-luna",
+        "params": { "base_url_env": "EEIC_API_BASE", "api_key_env": "EEIC_LUNA_API_KEY" }
+    },
+    "embedding": "none"
+}</code></pre>
 
-  <h3>実験計画 <span class="hint"><code>experiments/*.json</code></span></h3>
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>計画</th><th>ベンチマーク × プロファイル</th><th>回数</th><th>未コミットの変更</th></tr></thead>
-    <tbody>
-      <tr><td>baseline</td><td>survival-basic × baseline-luna</td><td>3</td><td>あれば実行しない</td></tr>
-      <tr><td>smoke</td><td>smoke × baseline-luna</td><td>1</td><td>許可 (動作確認用)</td></tr>
-    </tbody>
-  </table></div>
+    <h4>各項目と、本家の既定プロファイル (<code>andy.json</code>) との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>本家の既定</th><th>baseline-luna</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>名前 <code>name</code></td><td>andy</td><td>andy (同じ)</td><td>名前はプロンプトに入る (「You are an AI Minecraft bot named andy …」) ので、全プロファイルで本家と同じ andy に固定する</td></tr>
+        <tr><td>行動を決めるモデル <code>model</code></td><td>gpt-5.4-mini (OpenAI 公式 API、Responses API)</td><td class="new">gpt-6-luna (講義の API、chat completions)</td><td>応答では <code>gpt-6-luna-2026-09-22</code> が使われている (トークン使用量の記録の <code>served_model</code>)。URL とキーは <code>~/.config/eeic-llm/keys.env</code> の <code>EEIC_API_BASE</code> と <code>EEIC_LUNA_API_KEY</code> から読む</td></tr>
+        <tr><td>埋め込み <code>embedding</code></td><td>text-embedding-3-small</td><td class="new">none (使わない)</td><td><b>動作が変わる唯一の項目。</b>毎回のプロンプトに入れる会話例 (26 件から 2 件) を、本家は意味の近さで選ぶが、ここでは単語の重なりで選ぶ。講義のキーが gpt-6-luna 専用で、埋め込みモデルを使えないため</td></tr>
+        <tr><td>コード生成用のモデル <code>code_model</code></td><td>指定なし (行動のモデルを使う)</td><td>指定なし (同じ)</td><td>コードを書く機能 (<code>!newAction</code>) は本家の既定で無効なので、使われない</td></tr>
+        <tr><td>画像を説明するモデル <code>vision_model</code></td><td>指定なし (行動のモデルを使う)</td><td>指定なし (同じ)</td><td>視覚入力 (<code>!lookAt</code>) でも gpt-6-luna が画像を説明する</td></tr>
+        <tr><td>プロンプト・会話例・反射動作</td><td colspan="2">本家の既定 (<code>profiles/defaults/_default.json</code> に、共通設定の <code>survival</code> を重ねたもの)</td><td>プロンプトの文面、会話例 26 件、コード例 6 件は本家のまま</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>このプロファイルで動くときの反射動作 <span class="hint">(全条件共通。1 ページ目の <code>base_profile: survival</code>)</span></h4>
+    <p class="hint">LLM を呼ばずに、コードが直接行う動作。本家の既定 (assistant) との違いは aggression と hunting だけ。</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>反射動作</th><th>状態</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>self_preservation</td><td>ON</td><td>溺れる・燃える・体力が少ないときの被弾に反応し、危ない敵から離れる。他の行動を中断する</td></tr>
+        <tr><td>unstuck</td><td>ON</td><td>同じ場所にしばらく留まったら抜け出そうとする</td></tr>
+        <tr><td>self_defense</td><td>ON</td><td>その場で、届く敵を叩き、弓があれば撃つ</td></tr>
+        <tr><td>aggression</td><td class="new">ON (本家の既定は OFF)</td><td>近くの敵を自分から攻撃しに行く。他の行動を中断する</td></tr>
+        <tr><td>hunting</td><td class="new">ON (本家の既定は OFF)</td><td>手が空いているとき、近くの動物を狩る</td></tr>
+        <tr><td>item_collecting</td><td>ON</td><td>手が空いているとき、近くに落ちているアイテムを拾う</td></tr>
+        <tr><td>torch_placing</td><td>ON</td><td>手が空いていて周りに松明が無ければ置く</td></tr>
+        <tr><td>door_closing</td><td>ON</td><td>通ったドアやゲートを閉める</td></tr>
+        <tr><td>elbow_room / idle_staring</td><td>ON</td><td>近くのプレイヤーから少し離れる／手が空いているとき周りを見回す (見た目だけ)</td></tr>
+        <tr><td>cowardice</td><td>OFF</td><td>敵から逃げ続ける</td></tr>
+        <tr><td>cheat</td><td>OFF</td><td>コマンドで瞬間移動・設置する (使わない)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>その他、本家の既定のまま効いている設定</h4>
+    <ul class="facts">
+      <li>記憶に残す会話は直近 30 件 (<code>max_messages</code>)。それより古いものは要約して記憶に書き込む。</li>
+      <li>モデルの呼び出しは最短 3 秒おき (プロファイルの <code>cooldown</code>)。自律モードは、コマンドが終わるたびに 2 秒待って次を呼ぶ。</li>
+      <li>ボットの応答と自動の行動 (「Picking up item!」など) はゲーム内のチャットに流れる (<code>chat_ingame</code>、<code>narrate_behavior</code>)。</li>
+      <li>コードを書く機能 (<code>!newAction</code>) は無効。ただしコマンドの説明には載ったままなので、モデルが使おうとして「無効」と返されることがある。</li>
+    </ul>
+
+    <h4>実測 <span class="hint">(開発用サーバーと動作確認の試行。参考値)</span></h4>
+    <ul class="facts">
+      <li>API の呼び出しは毎分 5〜7 回、トークンは 1 時間あたり 140〜160 万 (1 回あたり入力 約 4,700、出力 約 150)。入力のキャッシュは効いていない (0%)。</li>
+      <li>応答時間の中央値は 2.5〜3.5 秒。</li>
+    </ul>
+  </div>
+
+  <!-- ---------- planned ---------- -->
+  <div class="sub" id="s-planned" role="tabpanel" hidden>
+    <h3>今後のプロファイル <span class="pill">未作成</span></h3>
+    <p>研究上の改善を入れた条件です。改善はどれもフラグで ON/OFF でき、既定は OFF です。そのため、追加しても baseline-luna の動作は変わりません。作ったら、それぞれ専用のタブを用意して詳しく説明します。</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th><th>ねらい</th></tr></thead>
+      <tbody>
+        <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする</td><td>高価だが強いモデルによる参照点。安価な構成がどこまで迫れるかを見る。予算 (1,000 万トークン) に注意</td></tr>
+        <tr><td>luna+sol</td><td>Sol が記憶の整理・死因の振り返り・難しい場面での助言を担う</td><td>安価な 2 段構成で性能を上げる</td></tr>
+        <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td><td>呼び出しの遅れを補い、呼び出し回数を減らす</td></tr>
+        <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す</td><td>人間と同等の条件で測る</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- ---------- survival-basic ---------- -->
+  <div class="sub" id="s-survival-basic" role="tabpanel" hidden>
+    <h3>survival-basic <span class="hint">ベンチマーク ／ <code>benches/survival-basic.json</code> ／ 基本の評価</span></h3>
+    <p>素手・持ち物なしで、知らない土地に一人で置かれたところから始めて、<b>20 分の間にどこまで進めるか</b>と、<b>生き延びられるか</b>を測ります。20 分はゲーム内のほぼ 1 日にあたり、夜 (敵が多く湧く時間) を必ず含みます。</p>
+
+    <h4>ボットに与える目標 <span class="hint">(開始と同時に自律モードに入る。2 ページ目の <code>init_goal</code>)</span></h4>
+    <div class="box">You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.<br><small>(訳: あなたは一人でサバイバルをしている。できるだけ長く生き延び、先に進め: 木を集め、道具を作り、食料を見つけ、夜までに拠点を作れ)</small></div>
+    <p class="hint">これとは別の「最初の指示」は送らない。ボットは自律モードで「次は何をする？」と自分に問いかけ続ける。3 回続けてコマンドを出さないと自律モードは止まる (本家の仕組み)。止まった回数も記録する。</p>
+
+    <h4>ゲームの条件</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>値</th><th>意味・ねらい</th></tr></thead>
+      <tbody>
+        <tr><td>ワールド</td><td>試行ごとに新しく作る</td><td>前の試行で掘った穴や置いたブロックが残らない。同じシードなので、地形とスポーン地点は毎回同じ</td></tr>
+        <tr><td>シード</td><td>20261215</td><td>スポーン地点は森と川辺の近く (落ち葉 leaf_litter が多い)</td></tr>
+        <tr><td>難易度</td><td>Normal</td><td>敵が普通に湧き、空腹で体力が減る。人間の通常のプレイに近い条件</td></tr>
+        <tr><td>開始時刻</td><td>1000 (朝)</td><td>ゲーム内の時刻。13000 ごろから夜になり、試行の後半 (開始から約 10 分後) に夜が来る</td></tr>
+        <tr><td>天候</td><td>晴れで固定 (<code>doWeatherCycle: false</code>)</td><td>雨や雷による試行ごとのばらつきをなくす。自然な天候の変化は無い</td></tr>
+        <tr><td>スポーン地点の散らばり</td><td>なし (<code>spawnRadius: 0</code>)</td><td>毎回まったく同じ地点に出現する</td></tr>
+        <tr><td>初期の持ち物</td><td>なし</td><td>素手から始める</td></tr>
+        <tr><td>制限時間</td><td>1200 秒 (20 分)</td><td>ボットがサーバーに入った時点から数える</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>到達段階 <span class="hint">(判定はゲーム本体の記録で行い、ボットの自己申告は使わない)</span></h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>段階</th><th>判定に使う記録</th><th>到達時刻</th></tr></thead>
+      <tbody>
+        <tr><td>1. 原木を手に入れる</td><td>板材のレシピが解放される進捗 (<code>minecraft:recipes/building_blocks/*_planks</code>。原木を持つと解放される)</td><td>記録する</td></tr>
+        <tr><td>2. 作業台を手に入れる</td><td>進捗「Minecraft」(<code>minecraft:story/root</code>)</td><td>記録する</td></tr>
+        <tr><td>3. 木のツルハシを作る</td><td>統計「クラフトした回数」の <code>wooden_pickaxe</code></td><td>記録できない (統計には時刻が無い)</td></tr>
+        <tr><td>4. 丸石などを手に入れる</td><td>進捗「石器時代」(<code>minecraft:story/mine_stone</code>)</td><td>記録する</td></tr>
+        <tr><td>5. 石のツルハシを作る</td><td>進捗「アップグレード」(<code>minecraft:story/upgrade_tools</code>)</td><td>記録する</td></tr>
+        <tr><td>6. 鉄を精錬する</td><td>進捗「金属を手に入れる」(<code>minecraft:story/smelt_iron</code>)</td><td>記録する</td></tr>
+        <tr><td>7. 鉄のツルハシを作る</td><td>進捗「鉄のツルハシで決まり」(<code>minecraft:story/iron_tools</code>)</td><td>記録する</td></tr>
+        <tr><td>8. ダイヤモンドを手に入れる</td><td>進捗「ダイヤモンド！」(<code>minecraft:story/mine_diamond</code>)</td><td>記録する</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>あわせて記録する指標</h4>
+    <ul class="facts">
+      <li><b>生存</b>: 死亡回数、最初に死ぬまでの秒数、死因 (サーバーログの死亡メッセージ)。死んでもリスポーンして試行は続く。</li>
+      <li><b>行動</b>: 倒したモブ (動物を含む)、受けたダメージ、掘ったブロック、クラフトしたアイテム、歩いた距離 (ゲーム本体の統計)。</li>
+      <li><b>コスト</b>: API の呼び出し回数、トークン数 (入力・キャッシュ・出力・推論)、応答時間、実際に応答したモデルの版。</li>
+      <li><b>ボットの動き</b>: 実行したコマンドの種類と回数、<code>!lookAt</code> (視覚) の回数、API エラー、自律モードが止まった回数。</li>
+    </ul>
+
+    <h4>1 回の試行の流れ <span class="hint">(<code>scripts/run-experiment.sh</code>)</span></h4>
+    <ol class="facts">
+      <li>試行専用のサーバーを用意し、シード 20261215・Normal で新しいワールドを作る (ポート 25590。開発用サーバーとは別)。</li>
+      <li>ゲームルール (スポーン地点の散らばりなし、天候の変化なし)、時刻 1000、晴れを設定する。</li>
+      <li>プロファイルでボットを起動する。ボットがサーバーに入った時点を開始とし、目標で自律モードに入る。</li>
+      <li>20 分たったらボットを止め、サーバーにデータを保存させて終了する。</li>
+      <li>統計・進捗・ログ・トークン使用量から <code>metrics.json</code> を作る。</li>
+    </ol>
+  </div>
+
+  <!-- ---------- smoke ---------- -->
+  <div class="sub" id="s-smoke" role="tabpanel" hidden>
+    <h3>smoke <span class="hint">ベンチマーク ／ <code>benches/smoke.json</code> ／ 動作確認用</span></h3>
+    <p>評価の仕組みが最初から最後まで動くかを、短時間で確かめるためのベンチマークです。<b>結果は比較に使いません。</b></p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>survival-basic との違い</th></tr></thead>
+      <tbody>
+        <tr><td>制限時間</td><td class="new">120 秒 (2 分)</td></tr>
+        <tr><td>目標・ゲームの条件・到達段階・記録する指標</td><td>同じ</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">参考: 自律モードを入れた後の動作確認 (baseline-luna、1 回) では、2 分で API 呼び出し 11 回、石のツルハシ (5 段階目) まで到達、死亡なし、約 4.8 万トークンだった。</p>
+  </div>
+
+  <!-- ---------- plans ---------- -->
+  <div class="sub" id="s-plans" role="tabpanel" hidden>
+    <h3>実験計画 <span class="hint"><code>experiments/*.json</code></span></h3>
+    <p>どのベンチマークとプロファイルを何回組み合わせるかを書いたファイルです。<code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code> で全部を実行し、条件ごとの平均・標準偏差と各段階の到達率を <code>summary.md</code> にまとめます。条件の順番は、回数ごとに交互に回します。</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>計画</th><th>ベンチマーク × プロファイル</th><th>回数</th><th>未コミットの変更</th><th>見込み</th></tr></thead>
+      <tbody>
+        <tr><td>baseline</td><td>survival-basic × baseline-luna</td><td>3</td><td>あれば実行しない (比較用)</td><td>約 1 時間強、Luna で約 150 万トークン</td></tr>
+        <tr><td>smoke</td><td>smoke × baseline-luna</td><td>1</td><td>許可 (動作確認用)</td><td>約 3 分、約 5 万トークン</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 </section>
 
 <!-- ================= 4 ================= -->
@@ -278,6 +419,20 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
     n.focus(); n.click();
   });
   show(location.hash.slice(1));
+
+  // sub-tabs inside a page (profiles / benches)
+  for (const bar of document.querySelectorAll('.subtabs')) {
+    const btns = [...bar.querySelectorAll('button')];
+    const pick = id => {
+      for (const b of btns) {
+        const sel = b.dataset.sp === id;
+        b.setAttribute('aria-selected', sel);
+        document.getElementById(b.dataset.sp).hidden = !sel;
+      }
+    };
+    for (const b of btns) b.addEventListener('click', () => pick(b.dataset.sp));
+    pick(btns[0].dataset.sp);
+  }
 }
 </script>
 </body>
