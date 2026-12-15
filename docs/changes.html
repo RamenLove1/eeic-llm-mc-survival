@@ -4,75 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mindcraft 変更点一覧</title>
-<meta name="claude:search" content="Mindcraft を基盤にした Minecraft 自律サバイバル実験で、本家から加えた変更を整理した資料。概要・挙動への影響・コード変更・共通設定・実験条件・環境の6ページをタブで切り替えて読む。挙動を変えるものと変えないものを色分けして示す。">
+<meta name="claude:search" content="Mindcraft を基盤にした Minecraft 自律サバイバル実験で、本家から加えた変更を整理した資料。全プロファイル共通の変更、全プロファイル共通の追加機能、プロファイルごとの変更点、その他知っておくべきことの4ページをタブで切り替えて読む。各表は本家の既定とこのプロジェクトの値を並べて示す。">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#1c1512);--band:light-dark(#ffe3dc,#2a1d18);--ink:light-dark(#1a1817,#f3ece8);
   --muted:light-dark(#5e5753,#b9ada6);--line:light-dark(#ecdcd6,#3b2c26);--soft:light-dark(#fff6f3,#241a16);
-  --teal:light-dark(#0d7680,#5cc3cc);--teal-bg:light-dark(#e1f1f2,#13302f);
-  --claret:light-dark(#990f3d,#f07a9f);--claret-bg:light-dark(#f8e1e8,#3a1724);
-  --code:light-dark(#f6ece8,#2e221d)}
+  --teal:light-dark(#0d7680,#5cc3cc);--claret:light-dark(#990f3d,#f07a9f);--code:light-dark(#f6ece8,#2e221d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Libre Franklin",system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Libre Franklin",system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1040px;margin:0 auto}
-header{background:var(--band);padding-block:32px 0}
-h1{font-size:clamp(28px,4.5vw,42px);line-height:1.1;margin:0 0 8px;font-weight:800}
-.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--band);padding-block:28px 4px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 nav{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav .wrap{display:flex;overflow-x:auto}
 nav button{flex:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);background:none;border:0;
-  border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;cursor:pointer}
+  border-bottom:3px solid transparent;padding:12px 16px;min-height:44px;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--claret)}
 nav button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-main{padding-block:28px 72px}
+main{padding-block:28px 64px}
+section{margin-bottom:56px}
 section[hidden]{display:none}
-h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 6px}
-h3{font-size:18px;margin:32px 0 10px}
-.lead{font-size:17px;max-width:44em;margin:0 0 20px}
-p{max-width:44em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0 0 8px}
+h3{font-size:18px;margin:36px 0 4px}
+.lead{font-size:17px;max-width:42em;margin:0 0 8px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 10px;max-width:46em}
 code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-small,.muted{color:var(--muted)}
-.lbl{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
-.keep{color:var(--teal);background:var(--teal-bg)}
-.chg{color:var(--claret);background:var(--claret-bg)}
-.cond{color:var(--ink);border:1.5px solid var(--ink)}
-.plan{color:var(--muted);border:1.5px dashed var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:8px 0 28px}
-.step{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px}
-.step b{display:block;font-size:16px;margin:6px 0 2px}
-.step .n{font-size:13px;color:var(--muted)}
-.step.base{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.step.base .n{color:inherit;opacity:.75}
-.step.later{background:none;border-style:dashed}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:0 0 28px}
-.fig{border-top:3px solid var(--ink);padding-top:8px}
-.fig .v{font-size:34px;font-weight:800;line-height:1.1}
-.fig.k .v{color:var(--teal)}.fig.c .v{color:var(--claret)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}
-.list{list-style:none;padding:0;margin:0}
-.list li{border-bottom:1px solid var(--line);padding:12px 0}
-.list li b{display:block}
-.box{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--soft)}
-.box h3{margin-top:0}
-.note{border-left:4px solid var(--claret);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:20px 0;max-width:48em}
-.note.ok{border-left-color:var(--teal)}
-.cards{display:grid;gap:12px}
-.card{border:1px solid var(--line);border-radius:10px;padding:14px 18px}
-.card .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
-.card .top b{font-size:16px}
-.card dl{display:grid;grid-template-columns:5.5em 1fr;gap:4px 10px;margin:6px 0 0;font-size:15px}
-.card dt{color:var(--muted)}.card dd{margin:0}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
 th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
-.arrow{white-space:nowrap}
-.on{font-weight:700;color:var(--claret)}.off{color:var(--muted)}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid var(--line)}
+td:first-child{font-weight:600}
+.new{color:var(--claret);font-weight:700}
+.same{color:var(--muted)}
+.eff{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+ul.facts{padding-left:1.2em;max-width:46em}
+ul.facts li{margin:6px 0}
+.box{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;background:var(--soft);padding:12px 16px;margin:16px 0;max-width:46em}
+.box.warn{border-left-color:var(--claret)}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border:1.5px dashed var(--muted);color:var(--muted);border-radius:999px;padding:0 8px;white-space:nowrap}
 footer{color:var(--muted);font-size:13px;padding-block:0 40px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--muted);font-size:12px;font-weight:400}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -81,232 +55,171 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">eeic-llm-mc-survival ／ 本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 最終更新 2026-12-15</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>2f93e1c</code> (タグ <code>baseline-luna</code>) ／ 最終更新 2026-12-15</p>
   </div>
 </header>
 
 <nav class="band" aria-label="ページ">
   <div class="wrap" role="tablist" id="tabs">
-    <button role="tab" id="t-overview" data-p="overview">概要</button>
-    <button role="tab" id="t-impact" data-p="impact">挙動への影響</button>
-    <button role="tab" id="t-code" data-p="code">コード変更</button>
-    <button role="tab" id="t-settings" data-p="settings">共通設定</button>
-    <button role="tab" id="t-conds" data-p="conds">実験条件</button>
-    <button role="tab" id="t-env" data-p="env">環境・未対応</button>
+    <button role="tab" id="t1" data-p="p-common">1. 共通の変更</button>
+    <button role="tab" id="t2" data-p="p-added">2. 共通の追加機能</button>
+    <button role="tab" id="t3" data-p="p-profiles">3. プロファイルごと</button>
+    <button role="tab" id="t4" data-p="p-other">4. その他知っておくこと</button>
   </div>
 </nav>
 
-<main class="band">
-<div class="wrap">
+<main class="band"><div class="wrap">
 
-<!-- ============ 概要 ============ -->
-<section id="overview" role="tabpanel" aria-labelledby="t-overview">
-  <h2>基準条件 baseline-luna は「本家 ＋ Luna で動かすための最小限の対応」</h2>
-  <p class="lead">コードの変更は、どれもエージェントの判断や行動を変えません。本家との挙動の違いは、すべて<b>設定</b>から来ています。研究上の改善はまだ入っていません。</p>
+<!-- ================= 1 ================= -->
+<section id="p-common" role="tabpanel" aria-labelledby="t1">
+  <h2>1. 全プロファイル共通の変更</h2>
+  <p class="lead">Mindcraft にもともとある動作や設定のうち、このプロジェクトで変えたもの。どのプロファイルで動かしても同じく効きます。</p>
 
-  <div class="steps">
-    <div class="step"><span class="n">出発点</span><b>本家 Mindcraft</b><small>a678dd2 (2026-12-14)</small></div>
-    <div class="step"><span class="n">＋ コード変更 6 件</span><b>動かすための対応</b><span class="lbl keep">挙動を変えない</span></div>
-    <div class="step"><span class="n">＋ 設定</span><b>単独サバイバル用の設定</b><span class="lbl chg">挙動を変える</span></div>
-    <div class="step base"><span class="n">＝ 比較の基準</span><b>baseline-luna</b><small style="color:inherit;opacity:.75">mindcraft 2f93e1c</small></div>
-    <div class="step later"><span class="n">＋ 今後</span><b>研究上の改善</b><span class="lbl plan">予定・フラグで ON/OFF</span></div>
-  </div>
-
-  <div class="figs">
-    <div class="fig k"><div class="v">6 件</div>コード変更。すべて挙動を変えない</div>
-    <div class="fig c"><div class="v">5 項目</div>挙動を変える設定 (全条件に共通)</div>
-    <div class="fig"><div class="v">0 件</div>研究上の改善 (予定 4 件)</div>
-  </div>
-
-  <h3>3 つの区分</h3>
+  <h3>エージェントの動作が変わるもの</h3>
+  <p class="hint">比較実験の結果に影響しうる変更。発表で「本家との違い」として説明すべきもの。</p>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>区分</th><th>意味</th><th>どこに適用するか</th></tr></thead>
+    <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>このプロジェクト</th><th>何が変わるか</th></tr></thead>
     <tbody>
-      <tr><td><span class="lbl keep">挙動を変えない</span></td><td>動かすための互換対応や、記録用の機能</td><td>全条件</td></tr>
-      <tr><td><span class="lbl chg">挙動を変える (共通)</span></td><td>実行設定・サーバー設定・基盤のバグ修正</td><td>基準条件を含む全条件。入れた時点を記録し、前後の結果は比べない</td></tr>
-      <tr><td><span class="lbl cond">挙動を変える (条件ごと)</span></td><td>研究上の改善。プロファイルで選ぶ</td><td>その条件だけ。必ずフラグで ON/OFF でき、既定は OFF</td></tr>
+      <tr><td>反射動作の基本設定<br><code>base_profile</code></td><td>assistant</td><td class="new">survival</td>
+        <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
+      <tr><td>画像による視覚入力<br><code>allow_vision</code></td><td>使う (true)</td><td class="new">使わない (false)</td>
+        <td>周囲の把握はテキストの観測だけになる</td></tr>
+      <tr><td>最初の指示<br><code>init_message</code></td><td>Respond with hello world and your name</td>
+        <td class="new">You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
+        <td>ボットに単独サバイバルの目標を最初に与える</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">運用ルールの詳細は <code>docs/experiment-policy.md</code>。</p>
-</section>
 
-<!-- ============ 挙動への影響 ============ -->
-<section id="impact" role="tabpanel" aria-labelledby="t-impact" hidden>
-  <h2>本家と挙動が違うのは、この 5 項目だけ</h2>
-  <p class="lead">基準条件を含むすべての条件に、同じように効いています。発表で「本家との違い」を説明するときは、この一覧を使います。</p>
-  <div class="cols">
-    <div class="box">
-      <h3><span class="lbl chg">挙動を変える</span></h3>
-      <ul class="list" id="impact-chg"></ul>
-    </div>
-    <div class="box">
-      <h3><span class="lbl keep">挙動を変えない</span></h3>
-      <ul class="list" id="impact-keep"></ul>
-    </div>
-  </div>
-</section>
-
-<!-- ============ コード変更 ============ -->
-<section id="code" role="tabpanel" aria-labelledby="t-code" hidden>
-  <h2>コード変更は 3 コミット・6 件で、どれも挙動を変えない</h2>
-  <p class="lead">変更したファイルは <code>package.json</code>、<code>src/models/gpt.js</code>、<code>src/models/prompter.js</code> の 3 つだけです。差分は <code>git -C mindcraft diff upstream-a678dd2 baseline-luna</code> で確認できます。</p>
-  <div class="cards" id="code-cards"></div>
-
-  <h3>mindcraft のタグ</h3>
+  <h3>動作は変わらないもの</h3>
+  <p class="hint">動かすために必要だった変更。エージェントの判断や行動は本家と同じ。</p>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>タグ</th><th>コミット</th><th>意味</th></tr></thead>
+    <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>このプロジェクト</th><th>理由</th></tr></thead>
     <tbody>
-      <tr><td><code>upstream-a678dd2</code></td><td><code>a678dd2</code></td><td>本家そのまま。出典の記録</td></tr>
-      <tr><td><code>upstream-pinned</code></td><td><code>4de0ecd</code></td><td>本家 ＋ mineflayer 固定。出典の記録 (講義の API では動かない)</td></tr>
-      <tr><td><code>baseline-luna</code></td><td><code>2f93e1c</code></td><td><b>基準条件を定義した時点</b></td></tr>
+      <tr><td>mineflayer のバージョン<br><code>package.json</code></td><td>^4.39.0 (実際には 4.39.1 が入る)</td><td class="new">4.39.0 に固定</td>
+        <td>4.39.1 だと、Mindcraft 同梱の修正パッチ (クラフト・採掘・インベントリ) が当たらない。固定で本家が想定する状態に戻る</td></tr>
+      <tr><td>GPT-6 系への要求の送り方<br><code>src/models/gpt.js</code></td><td><code>stop</code> パラメータを送る (名前に「5」を含むモデルを除く)</td>
+        <td class="new">o 系・gpt-5 以降には送らず、応答を停止文字列の位置で手元で切る</td>
+        <td>GPT-6 系は <code>stop</code> を送ると 400 エラーで動かない。切った結果は本家の想定と同じ。gpt-4o などは従来どおり</td></tr>
+      <tr><td>接続先ポート<br><code>port</code></td><td>55916</td><td class="new">25565</td><td>ローカルの Paper サーバーに接続するため</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Mindcraft の外側: ゲームの条件 (サーバー設定)</h3>
+  <p class="hint">Mindcraft 自体の変更ではないが、全プロファイルで同じゲーム条件になる。<code>server/server.properties</code>、Paper 1.21.6 build 48。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>項目</th><th>値</th><th>意図</th></tr></thead>
+    <tbody>
+      <tr><td>ゲームモード・難易度</td><td>サバイバル・Normal</td><td>人間の通常のプレイに近い条件</td></tr>
+      <tr><td>シード</td><td>20261215</td><td>地形を固定</td></tr>
+      <tr><td>描画・処理距離</td><td>8 チャンク・8 チャンク</td><td>ボットが受け取る周囲の範囲</td></tr>
+      <tr><td>スポーン保護</td><td>なし</td><td>スポーン付近でも掘ったり置いたりできるように</td></tr>
+      <tr><td>接続</td><td>localhost のみ・オフライン認証</td><td>ボットはアカウント不要で接続。学内ネットワークには公開しない</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn"><b>まだ揃っていない:</b> 試行ごとのワールドのリセットと、時刻・天候・スポーン地点の固定。今はサーバー起動からの経過時間で昼夜が変わる。</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="p-added" role="tabpanel" aria-labelledby="t2" hidden>
+  <h2>2. 全プロファイル共通の追加機能</h2>
+  <p class="lead">本家に無く、このプロジェクトで新しく足した機能。どのプロファイルからでも使えます。<b>どれも、使わない限り動作を変えません。</b></p>
+
+  <h3>Mindcraft に足した機能 <span class="hint">(mindcraft/)</span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>機能</th><th>使い方</th><th>何のために</th></tr></thead>
+    <tbody>
+      <tr><td>モデルごとの API キー指定</td><td>プロファイルのモデル設定に <code>"api_key_env": "環境変数名"</code></td>
+        <td>講義のキーは Luna 用・Sol 用で別。本家はキーを 1 つ (<code>OPENAI_API_KEY</code>) しか持てない</td></tr>
+      <tr><td>エンドポイント URL を環境変数から読む</td><td><code>"base_url_env": "環境変数名"</code></td>
+        <td>講義のプロキシ URL を公開リポジトリに書かないため</td></tr>
+      <tr><td>埋め込みモデルの無効化</td><td>プロファイルに <code>"embedding": "none"</code></td>
+        <td>講義のキーでは埋め込みモデルを使えず、本家のままだと起動時に失敗する。指定すると、会話例やスキル説明を「単語の重なり」で選ぶ (本家にもとからある代替方式)</td></tr>
+      <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
+        <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数と遅延を 1 行ずつ記録。本家は記録しない</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>プロジェクト側に足した道具 <span class="hint">(day6_9_free/)</span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>ボットの起動</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
+        <td>キーを読み込み、1 ページ目の共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログ・トークン使用量・使ったプロファイル・mindcraft のコミットを保存</td></tr>
+      <tr><td>サーバーの操作</td><td><code>server/start.sh</code>、<code>stop.sh</code>、<code>cmd.sh "コマンド"</code></td>
+        <td>バックグラウンドで起動・停止。コンソールにコマンドを送る</td></tr>
+      <tr><td>サーバー本体の取得</td><td><code>server/download-paper.sh</code></td><td>同じ Paper (build 48) をチェックサム照合付きで取得</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<!-- ============ 共通設定 ============ -->
-<section id="settings" role="tabpanel" aria-labelledby="t-settings" hidden>
-  <h2>全条件に共通する設定</h2>
-  <p class="lead">プロファイルとは別に、すべての条件に同じく効く設定です。本家の既定値と並べて示します。</p>
+<!-- ================= 3 ================= -->
+<section id="p-profiles" role="tabpanel" aria-labelledby="t3" hidden>
+  <h2>3. プロファイルごとの変更点</h2>
+  <p class="lead">プロファイル (<code>profiles/*.json</code>) で決まる差分。1・2 ページの内容はすべてのプロファイルに入ったうえで、ここが加わります。</p>
 
-  <h3>実行設定 <small>(<code>scripts/run-bot.sh</code> が上書き)</small></h3>
-  <div class="scroll"><table class="stack" id="run-table">
-    <thead><tr><th>設定</th><th>本家の既定</th><th>このプロジェクト</th><th>影響</th><th>区分</th></tr></thead>
-    <tbody></tbody>
+  <h3>baseline-luna (基準条件) <span class="hint"><code>profiles/baseline-luna.json</code></span></h3>
+  <p class="hint">比較の基準。Mindcraft の既定のプロファイル (<code>andy.json</code>) との違いは次の 3 点だけで、それ以外の項目はすべて Mindcraft の既定のまま。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>baseline-luna</th><th>動作への影響</th></tr></thead>
+    <tbody>
+      <tr><td>ボットの名前</td><td>andy</td><td class="new">luna</td><td class="same">なし</td></tr>
+      <tr><td>行動を決めるモデル</td><td>gpt-5.4-mini (OpenAI 公式 API)</td><td class="new">gpt-6-luna (講義の API。キーと URL は環境変数から)</td><td><b>あり</b>: 判断するモデルそのものが違う</td></tr>
+      <tr><td>埋め込みモデル</td><td>行動のモデルと同じ提供元の既定 (text-embedding-3-small)</td><td class="new">使わない (none)</td><td><b>あり</b>: 会話例・スキル説明の選び方が、意味の近さから単語の重なりに変わる</td></tr>
+    </tbody>
   </table></div>
 
-  <h3>サーバー設定 <small>(<code>server/server.properties</code>、Paper 1.21.6 build 48)</small></h3>
-  <div class="scroll"><table class="stack" id="srv-table">
-    <thead><tr><th>設定</th><th>値</th><th>意図</th><th>区分</th></tr></thead>
-    <tbody></tbody>
+  <h3>今後追加するプロファイル <span class="pill">未作成</span></h3>
+  <p class="hint">研究上の改善はフラグで ON/OFF でき、既定は OFF。追加しても baseline-luna の動作は変わらない。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th></tr></thead>
+    <tbody>
+      <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする (高価だが強いモデルによる参照点)</td></tr>
+      <tr><td>luna+sol</td><td>Sol が記憶の整理・死因の振り返り・難しい場面での助言を担う</td></tr>
+      <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td></tr>
+      <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す (人間と同等の条件)</td></tr>
+    </tbody>
   </table></div>
-
-  <div class="note"><b>まだ揃っていない条件：</b>試行ごとのワールドのリセットと、時刻・天候・スポーン地点の固定はまだありません。今はサーバーを起動してからの経過時間で昼夜が変わります。評価環境を作るときに対応します。</div>
 </section>
 
-<!-- ============ 実験条件 ============ -->
-<section id="conds" role="tabpanel" aria-labelledby="t-conds" hidden>
-  <h2>実装済みの条件は baseline-luna だけ</h2>
-  <p class="lead">条件はプロファイル (<code>profiles/*.json</code>) で選びます。研究上の改善は、どれもフラグで ON/OFF でき、既定は OFF です。そのため、改善を追加しても基準条件の挙動は変わりません。</p>
-  <div class="scroll"><table class="stack" id="cond-table">
-    <thead><tr><th>条件</th><th>状態</th><th>行動を決めるモデル</th><th>Sol の助言</th><th>Decision 判定</th><th>公平な知覚</th></tr></thead>
-    <tbody></tbody>
-  </table></div>
-  <div class="note ok"><b>baseline-luna が本家と違う点 (条件側)：</b>埋め込みモデルを使わないこと (<code>"embedding": "none"</code>) だけです。本家は会話例とスキル文書を埋め込みの類似度で選びますが、ここでは単語の重なりで選びます。講義のキーが Luna 専用で埋め込みモデルを使えないため、避けられない変更です。</div>
+<!-- ================= 4 ================= -->
+<section id="p-other" role="tabpanel" aria-labelledby="t4" hidden>
+  <h2>4. その他知っておくこと</h2>
+  <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
+
+  <h3>変えていないもの</h3>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> の 3 ファイルだけです (<code>git -C mindcraft diff upstream-a678dd2 baseline-luna</code> で確認できる)。</div>
+
+  <h3>試行と試行の間で</h3>
+  <ul class="facts">
+    <li><b>記憶は引き継がれない。</b>本家の既定 (<code>load_memory: false</code>) のままなので、毎回まっさらな状態から始まる。</li>
+    <li>ボットの記憶・会話履歴は <code>mindcraft/bots/&lt;名前&gt;/</code> に溜まる (git の管理外)。試行ごとの記録は別に <code>runs/&lt;日時&gt;/</code> に残る。</li>
+    <li>ゲームの世界 (地形の変化、置いたブロック、時刻) は試行をまたいで残っている。リセットの仕組みはまだ無い。</li>
+  </ul>
+
+  <h3>再現性</h3>
+  <ul class="facts">
+    <li>依存パッケージの正確なバージョンを記録した <code>package-lock.json</code> は、本家が git の管理外にしているため<b>この PC にしかない</b>。他の環境で入れ直すと、細かいバージョンがずれる可能性がある。</li>
+    <li>Node.js は 22 が必要 (本家の説明は 18/20 推奨だが、mineflayer 4.39.0 などが 22 以上を要求する)。Java は 21。</li>
+    <li>API のキーと URL は <code>~/.config/eeic-llm/keys.env</code> にあり、リポジトリには含まれない。</li>
+  </ul>
+
+  <h3>未対応の課題</h3>
+  <ul class="facts">
+    <li><b>本家の未マージの修正</b> (PR #868–875): 長時間動かしたときのクラッシュ・ハング、auto-eat の設定が上書きされて食料があるのに餓死する、エンダーマンを攻撃してしまう、など 15 件。取り込むなら 1 ページ目の「共通の変更」として全プロファイルに入れる。</li>
+    <li><b>壁越しの知覚</b>: Mindcraft はブロックやモブを、視線が通るかどうかに関係なく見つけられる (人間とは違う)。+fair-perception で対応予定。</li>
+    <li><b>入力のキャッシュが効いていない</b>: 初回の 3 分間の試行でキャッシュ利用率 0%。プロンプトの先頭を毎回同じにできれば、コストを下げられる可能性がある。</li>
+  </ul>
 </section>
 
-<!-- ============ 環境・未対応 ============ -->
-<section id="env" role="tabpanel" aria-labelledby="t-env" hidden>
-  <h2>実行環境と、まだ手を付けていないこと</h2>
-  <h3>実行環境 <small>(リポジトリの外)</small></h3>
-  <div class="scroll"><table class="stack" id="env-table">
-    <thead><tr><th>項目</th><th>値</th></tr></thead>
-    <tbody></tbody>
-  </table></div>
-  <h3>未対応の事項</h3>
-  <ul class="list" id="todo-list"></ul>
-</section>
-
-</div>
-</main>
-<footer class="band"><div class="wrap">day6_9_free/docs/changes.html ／ 変更を加えるたびに更新する</div></footer>
+</div></main>
+<footer class="band"><div class="wrap">day6_9_free/docs/changes.html ／ 変更を加えるたびに更新する ／ 運用ルールは docs/experiment-policy.md</div></footer>
 
 <script>
 {
-  const L = {
-    keep: '<span class="lbl keep">挙動を変えない</span>',
-    chg: '<span class="lbl chg">挙動を変える (共通)</span>',
-    cond: '<span class="lbl cond">挙動を変える (条件ごと)</span>',
-    plan: '<span class="lbl plan">予定</span>'
-  };
-
-  const impactChg = [
-    ['反射動作の基本設定が survival', '本家の既定 assistant に比べ、aggression (近くの敵を自分から攻撃) と hunting (動物を狩る) が ON。初回の試行で採集が中断されたのはこれ'],
-    ['画像による視覚入力を使わない', 'allow_vision を true から false に。観測はテキストだけ'],
-    ['最初の指示が単独サバイバル', '本家の「hello world と名乗る」から、生き延びて木・道具・食料・夜までの拠点を目指す指示に'],
-    ['埋め込みモデルを使わない', '会話例・スキル文書の選び方が、埋め込みの類似度から単語の重なりに変わる (講義のキーの制約)'],
-    ['サーバー条件', 'サバイバル・難易度 Normal・seed 20261215・スポーン保護なし']
-  ];
-  const impactKeep = [
-    ['mineflayer を 4.39.0 に固定', '本家が想定する状態に戻すもの (固定しないと同梱パッチが当たらない)'],
-    ['モデルごとに別の API キー', '講義のキーが Luna 用・Sol 用で別のため'],
-    ['GPT-6 系の stop パラメータ対応', 'stop を送ると 400 エラーになるので、応答を手元で切る。他のモデルは従来どおり'],
-    ['エンドポイント URL を環境変数から読む', '講義のプロキシ URL を公開リポジトリに載せないため'],
-    ['トークン使用量の記録', 'コスト計測用のログを追加'],
-    ['接続先ポート・localhost 限定', '接続の設定だけ']
-  ];
-
-  const code = [
-    ['4de0ecd', 'package.json', 'mineflayer を 4.39.0 に固定', 'ロックファイルが無く 4.39.1 が入り、同梱パッチ (クラフト・採掘・インベントリの修正) が当たらなかった', '本家が意図した状態に戻す'],
-    ['907c5e8', 'gpt.js', 'モデルごとにキーの環境変数を指定 (params.api_key_env)', '講義のキーはモデル専用 (Luna 用と Sol 用が別)', 'キーの読み先だけ'],
-    ['907c5e8', 'gpt.js', 'GPT-6 系では stop を送らず、応答を停止文字列の位置で手元で切る', 'GPT-6 系は stop で 400 エラー。本家の判定は「名前に 5 を含む」だけだった', '切り方は本家の Responses API 経路と同じ。他モデルは従来どおり'],
-    ['2f93e1c', 'gpt.js', 'エンドポイント URL を環境変数から読む (params.base_url_env)', '講義のプロキシ URL を公開リポジトリに載せない', '接続先だけ'],
-    ['2f93e1c', 'gpt.js', 'USAGE_LOG が設定されていれば、呼び出しごとのトークン数と遅延を記録', '本家は使用量を記録しない。コスト計測に必要', '記録だけ'],
-    ['2f93e1c', 'prompter.js', 'プロファイルで "embedding": "none" と書くと埋め込みモデルを無効化', '講義のキーでは埋め込みモデルが使えず、起動時に失敗する', 'コードは指定したときだけ効く。baseline-luna で指定しているので、条件としては挙動が変わる (実験条件ページ)']
-  ];
-
-  const run = [
-    ['base_profile', 'assistant', 'survival', 'aggression と hunting が ON になる。他の反射動作は同じ', L.chg],
-    ['allow_vision', 'true', 'false', '画像による視覚入力を使わない', L.chg],
-    ['init_message', 'Respond with hello world and your name', 'You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.', '最初の指示として単独サバイバルの目標を与える', L.chg],
-    ['port', '55916', '25565', '接続先だけ', L.keep]
-  ];
-  const srv = [
-    ['gamemode / difficulty', 'survival / normal', '人間の通常のプレイに近い条件', L.chg],
-    ['level-seed', '20261215', '地形を固定する', L.chg],
-    ['view-distance / simulation-distance', '8 / 8', '読み込み範囲', L.chg],
-    ['spawn-protection', '0', 'スポーン付近でも掘ったり置いたりできるように', L.chg],
-    ['server-ip / online-mode', '127.0.0.1 / false', 'ボットのオフライン認証。学内ネットワークには公開しない', L.keep]
-  ];
-
-  const on = '<span class="on">ON</span>', off = '<span class="off">OFF</span>';
-  const conds = [
-    ['<b>baseline-luna</b><br><small>基準条件</small>', '実装済み', 'gpt-6-luna', off, off, off],
-    ['sol-only<br><small>高価だが強いモデルの参照点</small>', L.plan, 'gpt-6.1-sol', off, off, off],
-    ['luna+sol', L.plan, 'gpt-6-luna', on, off, off],
-    ['+decision', L.plan, 'gpt-6-luna', '組み合わせは未定', on, off],
-    ['+fair-perception<br><small>人間と同等の知覚</small>', L.plan, '組み合わせは未定', '—', '—', on]
-  ];
-
-  const env = [
-    ['OS', 'Ubuntu 24.04.5 LTS (x86_64、14 コア、メモリ 30 GB)'],
-    ['Node.js', '22.24.0 (nvm)。README は 18/20 推奨だが、mineflayer 4.39.0 などが 22 以上を要求する'],
-    ['Java', 'OpenJDK 21.0.13'],
-    ['Minecraft サーバー', 'Paper 1.21.6 build 48 (localhost のみ)'],
-    ['API', '講義の OpenAI 互換プロキシ (chat completions)。キーと URL は ~/.config/eeic-llm/keys.env']
-  ];
-  const todo = [
-    ['試行ごとのワールドのリセット、時刻・天候・スポーン地点の固定', '評価環境を作るときに対応する'],
-    ['本家の未マージ修正 PR #868–875 の取り込み', 'Issue #858 の 15 件のバグ (auto-eat の設定上書きによる餓死、エンダーマンへの攻撃、長時間実行時のクラッシュ・ハングなど)。取り込むなら「挙動を変える (共通)」として全条件に入れる'],
-    ['入力トークンのキャッシュ利用率が 0%', '初回の 3 分間の試行で確認。プロンプトの先頭を固定すれば下げられる可能性がある'],
-    ['壁越しの知覚', 'Mindcraft のブロック・エンティティ探索は視線を考慮しない (人間と同等ではない)。+fair-perception で対応予定']
-  ];
-
-  const li = r => `<li><b>${r[0]}</b><small>${r[1]}</small></li>`;
-  const tr = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
-  const code$ = s => `<code>${s}</code>`;
-
-  document.getElementById('impact-chg').innerHTML = impactChg.map(li).join('');
-  document.getElementById('impact-keep').innerHTML = impactKeep.map(li).join('');
-  document.getElementById('todo-list').innerHTML = todo.map(li).join('');
-
-  document.getElementById('code-cards').innerHTML = code.map(c => `
-    <div class="card">
-      <div class="top">${L.keep}<b>${c[2]}</b></div>
-      <dl>
-        <dt>場所</dt><dd>${code$(c[0])} ${code$(c[1])}</dd>
-        <dt>理由</dt><dd>${c[3]}</dd>
-        <dt>挙動</dt><dd>${c[4]}</dd>
-      </dl>
-    </div>`).join('');
-
-  document.querySelector('#run-table tbody').innerHTML = run.map(r => tr([code$(r[0]), r[1], r[2], r[3], r[4]])).join('');
-  document.querySelector('#srv-table tbody').innerHTML = srv.map(r => tr([code$(r[0]), r[1], r[2], r[3]])).join('');
-  document.querySelector('#cond-table tbody').innerHTML = conds.map(tr).join('');
-  document.querySelector('#env-table tbody').innerHTML = env.map(tr).join('');
-
   const tabs = [...document.querySelectorAll('#tabs [role=tab]')];
+  const ids = tabs.map(t => t.dataset.p);
   const show = id => {
-    if (!document.getElementById(id)) id = 'overview';
+    if (!ids.includes(id)) id = ids[0];
     for (const t of tabs) {
       const sel = t.dataset.p === id;
       t.setAttribute('aria-selected', sel);
@@ -314,7 +227,11 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       document.getElementById(t.dataset.p).hidden = !sel;
     }
   };
-  for (const t of tabs) t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.p); show(t.dataset.p); window.scrollTo(0, 0); });
+  for (const t of tabs) t.addEventListener('click', () => {
+    history.replaceState(null, '', '#' + t.dataset.p);
+    show(t.dataset.p);
+    window.scrollTo(0, 0);
+  });
   document.getElementById('tabs').addEventListener('keydown', e => {
     const i = tabs.indexOf(document.activeElement);
     if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
