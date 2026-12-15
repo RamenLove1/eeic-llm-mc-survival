@@ -13,7 +13,7 @@
 ```bash
 # Node 22 (nvm), Java 21 が必要
 git submodule update --init
-(cd mindcraft && npm install)
+scripts/install-mindcraft.sh   # deps/ のロックファイルどおりに npm ci
 server/download-paper.sh
 server/start.sh        # 停止: server/stop.sh, コンソール: server/cmd.sh "<command>"
 ```
