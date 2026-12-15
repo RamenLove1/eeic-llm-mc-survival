@@ -263,7 +263,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <h4>その他、本家の既定のまま効いている設定</h4>
     <ul class="facts">
       <li>記憶に残す会話は直近 30 件 (<code>max_messages</code>)。それより古いものは要約して記憶に書き込む。</li>
-      <li>モデルの呼び出しは最短 3 秒おき (プロファイルの <code>cooldown</code>)。自律モードは、コマンドが終わるたびに 2 秒待って次を呼ぶ。</li>
+      <li>モデルの呼び出しは最短 3 秒おき (プロファイルの <code>cooldown</code>)。自律モードは、1 巡 (問いかけ → コマンド実行 → 結果を受けてまた応答、をコマンドが出なくなるまで) でコマンドを使ったら 2 秒待って次の巡に入り、コマンドを使わなかった巡のあとは待たずに次を呼ぶ (3 巡続けてコマンドが無いと止まる)。</li>
       <li>ボットの応答と自動の行動 (「Picking up item!」など) はゲーム内のチャットに流れる (<code>chat_ingame</code>、<code>narrate_behavior</code>)。</li>
       <li>出力トークンの上限は送っていない (本家と同じ。プロファイルに <code>max_tokens</code> を書いたときだけ送る作り)。</li>
       <li>推論の深さの既定値: gpt-5.4-mini (本家の既定) は none、gpt-6-luna は medium (どちらも OpenAI の公式ページ)。gpt-6-luna は講義の API でも実測で確認した: 指定しないときの推論トークンは、考える必要のある問題 3 回で平均約 4,800 (medium を指定すると約 5,000、low だと約 1,300)。プロファイルに書いた値が Mindcraft を通して API に届くことも確認した (none を送ると推論 0)。</li>
@@ -273,7 +273,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 
     <h4>実測 <span class="hint">(開発用サーバーと動作確認の試行。参考値)</span></h4>
     <ul class="facts">
-      <li>API の呼び出しは毎分 5〜7 回、トークンは 1 時間あたり 140〜160 万 (1 回あたり入力 約 4,700、出力 約 150)。入力のキャッシュは効いていない (0%)。</li>
+      <li>API の呼び出しは毎分 5〜7 回、トークンは 1 時間あたり 140〜160 万 (1 回あたり入力 約 4,700、出力 約 150)。<b>この値はプロンプトの並び替え (1 ページ目) の前に測ったもので、当時は入力のキャッシュが効いていなかった (0%)。</b></li>
+      <li>並び替えの後 (2026-12-16、smoke 2 分): 17 回の呼び出しのうち 15 回で固定部分 3,049 トークンがキャッシュされ、入力の 59% がキャッシュ分。予算に数える量は送った量の約 43% (<code>docs/records.html</code> の計測 4)。</li>
       <li>応答時間の中央値は 2.5〜3.5 秒。</li>
     </ul>
   </div>
@@ -505,7 +506,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code>、<code>agent.js</code> (開始時の自律モード)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加) だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code>、<code>agent.js</code> (開始時の自律モード)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加) だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">
@@ -530,7 +531,6 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li><b>本家の未マージの修正</b> (PR #868–875): 長時間動かしたときのクラッシュ・ハング、auto-eat の設定が上書きされて食料があるのに餓死する、エンダーマンを攻撃してしまう、など 15 件。取り込むなら 1 ページ目の「共通の変更」として全プロファイルに入れる。</li>
     <li><b>壁越しの知覚</b>: Mindcraft はブロックやモブを、視線が通るかどうかに関係なく見つけられる (人間とは違う)。+fair-perception で対応予定。</li>
     <li><b>視覚入力の画像で、新しいブロックが「?」の箱になる</b>: 画像を描く prismarine-viewer のテクスチャが 1.21.4 までしかなく、サーバーの 1.21.6 で追加されたブロック (森に多い落ち葉 leaf_litter など) を描けない。本家でも 1.21.6 なら同じ。テキストの観測は正しい。<b>方針 (2026-12-15):</b> 本家の推奨どおり 1.21.6 のまま、制約として明記する。評価で <code>!lookAt</code> の使用回数を記録し、頻繁に使われて判断を誤らせている場合や、視覚を主な入力にする条件を作る場合に再検討する。</li>
-    <li><b>入力のキャッシュが効いていない</b>: 初回の 3 分間の試行でキャッシュ利用率 0%。プロンプトの先頭を毎回同じにできれば、コストを下げられる可能性がある。</li>
   </ul>
 </section>
 

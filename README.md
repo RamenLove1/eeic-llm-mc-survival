@@ -2,8 +2,8 @@
 
 | パス | 内容 |
 |---|---|
-| `mindcraft/` | [mindcraft-bots/mindcraft](https://github.com/mindcraft-bots/mindcraft) を基盤にした改造版 (git submodule, fork の `work` ブランチ)。タグ `baseline-luna` が基準条件 |
-| `profiles/` | 実験条件ごとのボット設定。`baseline-luna.json` が基準条件 |
+| `mindcraft/` | [mindcraft-bots/mindcraft](https://github.com/mindcraft-bots/mindcraft) を基盤にした改造版 (git submodule, fork の `work` ブランチ)。本家そのままの状態はタグ `upstream-a678dd2` |
+| `profiles/` | 実験条件ごとのボット設定。`baseline-luna.json` が基準条件 (本家 + 講義 API の Luna で動かす最小限の対応。タグ `baseline-luna` はこれを定義した時点の記録) |
 | `benches/` | ベンチマーク (課題・ゲームの条件・制限時間・到達段階) |
 | `experiments/` | 実験計画 (ベンチマーク × プロファイル × 回数) |
 | `settings/` | `common.json`: 全条件に共通する Mindcraft の設定 / `common-profile.json`: 全プロファイル共通の項目 (名前、埋め込み、プロンプトの雛形) |
