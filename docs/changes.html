@@ -163,12 +163,14 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
-        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code></td></tr>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code></td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
         <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival) と、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
+      <tr><td>目標の与え直し</td><td><code>scripts/mindserver_cmd.mjs</code><br><small>実験の実行が自動で使う</small></td><td>Mindcraft の MindServer に本家から備わっている、外からコマンドを実行させる機能 (<code>run-command</code>) を使い、管理者 (ADMIN) として <code>!goal</code> を実行させる。Mindcraft のコードは変えていない。本家の仕組みのとおり、ボットの次のプロンプトには「ADMIN があなたに !goal(…) を実行した」という一文が入り、チャットには「*ADMIN used goal*」と出る</td></tr>
+      <tr><td>得たアイテムの記録</td><td><code>scripts/items_datapack.py</code><br><small>アイテム収集のベンチで自動で入る</small></td><td>アイテム 1 種類ごとに 1 つ、隠しの進捗を作るデータパック (1.21.6 の全 1,414 種類)。そのアイテムが持ち物に入った瞬間 (拾う、クラフト、精錬、チェスト、バケツでくむ、取引など経路を問わない) に、時刻付きで記録される。表示の設定を持たないので、画面にもチャットにも出ず、ボットには影響しない。試行用のワールドにだけ入れる。目標がアイテムのベンチ (ケーキ) では、そのアイテム用に、チャットに通知される進捗 (「Goal reached: cake」) も 1 つ作り、実験の実行がそれを見て試行を終える。ボットはこの通知を受け取るが、Mindcraft がシステムメッセージに反応するのは自分の死亡通知だけで、通知の時点で試行も終わるので、判断には影響しない</td></tr>
       <tr><td>開発用ワールドの作り直し</td><td><code>server/reset-dev-world.sh [ベンチ名]</code></td><td>開発用サーバーのワールドを、ベンチと同じ条件 (ゲームルール、時刻、天候) で作り直す。監視付きの試行や試し打ち用。古いワールドは消さずに <code>runs/devworld-backup-&lt;日時&gt;/</code> に移す</td></tr>
       <tr><td>実験の記録</td><td><code>docs/records.html</code></td><td>ベンチごとの試行の記録 (正式・参考の別、条件、コミット、結果、観察)</td></tr>
       <tr><td>サーバーの操作</td><td><code>server/start.sh</code>、<code>stop.sh</code>、<code>cmd.sh "コマンド"</code></td>
@@ -190,6 +192,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" data-sp="s-planned">今後のプロファイル</button>
     <span class="grp">ベンチマーク</span>
     <button role="tab" data-sp="s-enter-nether">enter-nether</button>
+    <button role="tab" data-sp="s-cake">cake</button>
+    <button role="tab" data-sp="s-items-20min">items-20min</button>
     <button role="tab" data-sp="s-survival-basic">survival-basic (参考)</button>
     <button role="tab" data-sp="s-smoke">smoke</button>
     <span class="grp">実行</span>
@@ -249,6 +253,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <li>記憶に残す会話は直近 30 件 (<code>max_messages</code>)。それより古いものは要約して記憶に書き込む。</li>
       <li>モデルの呼び出しは最短 3 秒おき (プロファイルの <code>cooldown</code>)。自律モードは、コマンドが終わるたびに 2 秒待って次を呼ぶ。</li>
       <li>ボットの応答と自動の行動 (「Picking up item!」など) はゲーム内のチャットに流れる (<code>chat_ingame</code>、<code>narrate_behavior</code>)。</li>
+      <li>推論の深さ (<code>reasoning_effort</code>) と出力トークンの上限は、どちらも送っていない (プロファイルに書いたときだけ送る作り)。つまり API 側の既定値で動く。本家も何も送らないので、この点は本家と同じ。実測では 1 回あたりの出力は約 130 トークンで、そのうち約 6 割が推論。既定の推論の深さは、OpenAI の推論モデルでは通常 medium だが、gpt-6-luna については公開情報で確認できていない。</li>
       <li>コードを書く機能 (<code>!newAction</code>) は無効。ただしコマンドの説明には載ったままなので、モデルが使おうとして「無効」と返されることがある。</li>
     </ul>
 
@@ -278,17 +283,19 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <div class="sub" id="s-enter-nether" role="tabpanel" hidden>
     <h3>enter-nether <span class="hint">ベンチマーク ／ <code>benches/enter-nether.json</code> ／ 目標固定・コスト比較</span></h3>
     <p>素手・持ち物なしから始めて、<b>ネザーに入るまでに、どれだけの時間・死亡・トークンがかかるか</b>を比べます。手順は示しません。黒曜石をどう手に入れるか (ダイヤのツルハシで掘る、水と溶岩で作る、既存の壊れたポータルを使う)、火打石と打ち金の材料 (鉄と、砂利から出る火打石)、ポータルの枠の組み方と着火を、ボットが自分で考える必要があります。Mindcraft にはポータルを作る専用の機能は無く、汎用のコマンドを組み合わせることになります。</p>
-    <div class="box"><b>状態:</b> 正式に採用する前に、監視付きの試し打ちを 1 回行う予定 (到達がほぼ不可能だと、全試行が上限で打ち切りになり比較できないため)。</div>
+    <div class="box warn"><b>状態: 難しい課題として維持。</b> 監視付きの試し打ち (2026-12-15、難易度 Normal) では、基準条件の Luna は鉄の精錬と溶岩の入手までは進んだが、黒曜石を作る段取りで詰まり、約 19 分で到達の見込みが無いと判断して止めた (<code>docs/records.html</code>)。基準条件では到達が難しいが、方針を決める層 (Sol など) の効果が出やすい課題として残す。比較実験の前に、もう一度試し打ちを行う。</div>
 
     <h4>ボットに与える目標</h4>
-    <div class="box">You are playing Minecraft survival alone, starting with nothing. Your goal is to enter the Nether as quickly as possible. Avoid dying: deaths count against you.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。目標は、できるだけ早くネザーに入ること。死なないようにせよ: 死亡は減点になる)</small></div>
+    <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to enter the Nether.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はピースフルなので、敵対モブは湧かない。目標はネザーに入ること)</small></div>
+    <p class="hint">目標には、人間のプレイヤーなら知っている事実 (難易度など) と目的だけを書く。「できるだけ速く」「死なないように」のような、急がせたり慎重にさせたりする言い回しは入れない (行動を偏らせるため)。時間・死亡数は、判断の効率の結果として測る。Mindcraft は難易度をボットに知らせない (プロンプトにも <code>!stats</code> にも無い) ので、目標の中で伝える。</p>
     <p class="hint">30 分の上限はボットには伝えない (安全のための打ち切り)。</p>
 
     <h4>ゲームの条件</h4>
     <div class="scroll"><table class="stack">
       <thead><tr><th>項目</th><th>値</th></tr></thead>
       <tbody>
-        <tr><td>ワールド・シード・難易度</td><td>試行ごとに新しく作る。シード 20261215、Normal (survival-basic と同じ地形)</td></tr>
+        <tr><td>ワールド・シード</td><td>試行ごとに新しく作る。シード 20261215 (ほかのベンチと同じ地形)</td></tr>
+        <tr><td>難易度</td><td><b>ピースフル</b> (敵対モブが湧かず、体力が自然に回復する)。計画を立てる力を測るため、戦闘の偶然に左右されないようにする。溶岩・落下・溺れなどでは死ぬことがある</td></tr>
         <tr><td>開始時刻・天候・スポーン</td><td>1000 (朝)、晴れで固定、スポーン地点の散らばりなし</td></tr>
         <tr><td>初期の持ち物</td><td>なし</td></tr>
         <tr><td>終了</td><td><b>ネザーに入った時点で試行を終える</b> (サーバーのログに進捗「We Need to Go Deeper」が出たら実験の実行が止める)。入れなければ 30 分 (1800 秒) で打ち切り</td></tr>
@@ -305,7 +312,83 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       </tbody>
     </table></div>
     <p class="hint">比べる指標: 到達までの秒数、上限内に到達した割合、死亡回数、到達までのトークン数と API 呼び出し回数。そのほか survival-basic と同じ指標も記録する。</p>
-    <p class="hint"><b>未対応:</b> ネザーに入る前にボットが <code>!endGoal</code> (目標の終了宣言) を出した場合に、目標を与え直す仕組みはまだ無い (方針は「与え直して回数を記録する」)。試し打ちでは、監視している人が必要に応じて与え直す。</p>
+    <p class="hint"><b>目標をやめたとき:</b> ネザーに入る前にボットが目標をやめたら (<code>!endGoal</code>、または自律モードの停止)、実験の実行が同じ目標を与え直し、回数を記録する (<code>reissue_goal: true</code>)。最初の監視付きの試し打ちは、この仕組みとピースフルの設定を入れる前に、開発用サーバーで行った。</p>
+
+    <h4>このベンチで使う設定</h4>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+  </div>
+
+  <!-- ---------- cake ---------- -->
+  <div class="sub" id="s-cake" role="tabpanel" hidden>
+    <h3>cake <span class="hint">ベンチマーク ／ <code>benches/cake.json</code> ／ 目標固定・コスト比較</span></h3>
+    <p>素手・持ち物なしから始めて、<b>ケーキを作る (持ち物に入れる) までに、どれだけの時間・死亡・トークンがかかるか</b>を比べます。手順は示しません。材料はそれぞれ入手の経路が違い、どこで何をどの順で集めるかをボットが自分で考える必要があります。</p>
+    <ul class="facts">
+      <li>牛乳入りバケツ 3: 鉄 9 個でバケツ 3 つを作り、牛から乳をしぼる</li>
+      <li>砂糖 2: サトウキビ (水辺に生える) から作る</li>
+      <li>卵 1: ニワトリが産む (時間がかかる)</li>
+      <li>小麦 3: 種を植えて育てるか、村の畑から取る</li>
+    </ul>
+    <div class="box"><b>状態:</b> 試し打ちはまだ。比較用のプロファイルができてから、比較実験の前に行う。</div>
+
+    <h4>ボットに与える目標</h4>
+    <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to make a cake.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はピースフルなので、敵対モブは湧かない。目標はケーキを作ること)</small></div>
+    <p class="hint">目標には、人間のプレイヤーなら知っている事実 (難易度など) と目的だけを書く。「できるだけ速く」「死なないように」のような、急がせたり慎重にさせたりする言い回しは入れない (行動を偏らせるため)。時間・死亡数は、判断の効率の結果として測る。Mindcraft は難易度をボットに知らせない (プロンプトにも <code>!stats</code> にも無い) ので、目標の中で伝える。</p>
+    <p class="hint">30 分の上限はボットには伝えない。ケーキを手に入れる前にボットが目標をやめたら、「目標にまだ到達していない」と前置きして与え直す。</p>
+
+    <h4>ゲームの条件</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>値</th></tr></thead>
+      <tbody>
+        <tr><td>ワールド・シード</td><td>試行ごとに新しく作る。シード 20261215 (ほかのベンチと同じ地形)</td></tr>
+        <tr><td>難易度</td><td><b>ピースフル</b> (敵対モブが湧かない)。計画を立てる力を測るため。牛やニワトリなどの動物は普通に湧く</td></tr>
+        <tr><td>開始時刻・天候・スポーン</td><td>1000 (朝)、晴れで固定、スポーン地点の散らばりなし</td></tr>
+        <tr><td>初期の持ち物</td><td>なし</td></tr>
+        <tr><td>終了</td><td><b>ケーキが持ち物に入った時点で試行を終える</b> (ケーキ用の通知つき進捗「Goal reached: cake」がログに出たら止める)。入らなければ 30 分で打ち切り</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>判定と記録</h4>
+    <p class="hint">得たアイテムの記録 (2 ページ目) をこのベンチでも使い、材料ごとの入手時刻を途中経過として残す (ボットには伝えない。どこで詰まったかの分析用)。</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>判定に使う記録</th><th>役割</th></tr></thead>
+      <tbody>
+        <tr><td>ケーキを手に入れる</td><td><code>eeic_goal:cake</code> (通知つき) と入手時刻</td><td><b>目標</b>。到達したか、到達までの秒数</td></tr>
+        <tr><td>バケツ / 牛乳入りバケツ / 砂糖 / 卵 / 小麦</td><td><code>eeic_items:*</code> の入手時刻</td><td>途中経過</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">比べる指標: 到達までの秒数、上限内に到達した割合、死亡回数、到達までのトークン数と API 呼び出し回数。</p>
+
+    <h4>このベンチで使う設定</h4>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+  </div>
+
+  <!-- ---------- items-20min ---------- -->
+  <div class="sub" id="s-items-20min" role="tabpanel" hidden>
+    <h3>items-20min <span class="hint">ベンチマーク ／ <code>benches/items-20min.json</code> ／ 時間固定・成果比較</span></h3>
+    <p>素手・持ち物なしから始めて、<b>20 分の間に得たアイテムの種類数</b>を比べます。最後まで持っている必要はなく、一度でも持ち物に入れば数えます。何を目指すか (木材の種類を増やす、鉱石を掘る、動物を狩る、作物を育てる、クラフトで種類を増やす …) はボットが自分で決めます。手順は示しません。</p>
+
+    <h4>ボットに与える目標</h4>
+    <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Normal difficulty. You have 20 minutes. Obtain as many different kinds of items as you can. An item counts once it has been in your inventory, even if you later use, drop or lose it.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はノーマル。時間は 20 分。できるだけ多くの種類のアイテムを手に入れよ。一度でも持ち物に入ったアイテムは、その後使ったり、捨てたり、失ったりしても数える)</small></div>
+    <p class="hint">目標には、人間のプレイヤーなら知っている事実 (難易度など) と目的だけを書く。「できるだけ速く」「死なないように」のような、急がせたり慎重にさせたりする言い回しは入れない (行動を偏らせるため)。制限時間は、時間固定のベンチなのでボットに伝える。Mindcraft は難易度をボットに知らせない (プロンプトにも <code>!stats</code> にも無い) ので、目標の中で伝える。</p>
+    <p class="hint">時間固定のベンチなので、制限時間はボットに伝える。時間内にボットが目標をやめたら、同じ目標を与え直す (<code>reissue_goal: true</code>)。</p>
+
+    <h4>ゲームの条件</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>値</th></tr></thead>
+      <tbody>
+        <tr><td>ワールド・シード・難易度</td><td>試行ごとに新しく作る。シード 20261215、Normal (ほかのベンチと同じ地形)</td></tr>
+        <tr><td>開始時刻・天候・スポーン</td><td>1000 (朝)、晴れで固定、スポーン地点の散らばりなし</td></tr>
+        <tr><td>初期の持ち物</td><td>なし</td></tr>
+        <tr><td>制限時間</td><td>1200 秒 (20 分)。途中で終わらない</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>数え方</h4>
+    <ul class="facts">
+      <li>アイテム 1 種類ごとの隠しの進捗 (2 ページ目の「得たアイテムの記録」) で、持ち物に入った瞬間を時刻付きで記録する。経路は問わない (拾う、クラフト、精錬、チェスト、バケツでくむ、取引など)。</li>
+      <li>アイテムの種類 (ID) ごとに 1 と数える。個数や耐久値は区別しない。</li>
+      <li>比べる指標: 20 分で得た種類数。あわせて、種類数の時間変化 (何分で何種類か)、死亡回数、トークン数も記録する。</li>
+    </ul>
 
     <h4>このベンチで使う設定</h4>
     <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
@@ -314,7 +397,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <!-- ---------- survival-basic ---------- -->
   <div class="sub" id="s-survival-basic" role="tabpanel" hidden>
     <h3>survival-basic <span class="hint">ベンチマーク ／ <code>benches/survival-basic.json</code> ／ 参考用</span></h3>
-    <div class="box warn"><b>参考用 (比較には使わない):</b> 鉱石の段階と道具の順番を目標に明示しているうえ、Mindcraft は地中の鉱石を壁越しに見つけられるため、「探して掘る」の繰り返しになり、考える余地が少ない。基準条件でも 7 分半で全段階を達成した (<code>docs/records.html</code>)。どれくらいの速さで進むかの参考として残す。</div>
+    <div class="box warn"><b>参考用 (比較には使わない):</b> 目標の文は、参考記録を取ったときのまま変えていない (ほかのベンチと違い、手順や「生き延びることが最優先」を含む)。 鉱石の段階と道具の順番を目標に明示しているうえ、Mindcraft は地中の鉱石を壁越しに見つけられるため、「探して掘る」の繰り返しになり、考える余地が少ない。基準条件でも 7 分半で全段階を達成した (<code>docs/records.html</code>)。どれくらいの速さで進むかの参考として残す。</div>
     <p>素手・持ち物なしで、知らない土地に一人で置かれたところから始めて、<b>死なないことを最優先に、目標で示した段階を 20 分の間にどこまで進めるか</b>と、<b>生き延びられるか</b>を測ります。20 分はゲーム内のほぼ 1 日にあたり、夜 (敵が多く湧く時間) を必ず含みます。</p>
     <p class="hint">目標に書く段階と、採点に使う到達段階 (下の表) は同じものにしている。ボットに頼んでいないことで採点しないため。家づくりなどの寄り道は禁止しておらず、段階を進めるのに役立つかどうかの判断も性能の一部として測る。</p>
 
