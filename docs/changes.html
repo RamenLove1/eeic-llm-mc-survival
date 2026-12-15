@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindcraft 基盤からの変更点一覧 — eeic-llm-mc-survival</title>
+<style>
+  :root {
+    --bg: #fbfbf9; --fg: #1d1d1b; --muted: #5f5f5a; --line: #deddd6; --card: #ffffff;
+    --code-bg: #f1f0ea;
+    --a: #2f6b3a; --a-bg: #e6f1e7;
+    --b: #8a5a00; --b-bg: #fbefd8;
+    --c: #2850a8; --c-bg: #e4ebfa;
+    --d: #5c5c5c; --d-bg: #ececec;
+    --plan: #7a3f99; --plan-bg: #f1e6f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --fg: #e9e8e3; --muted: #a3a29b; --line: #34332f; --card: #1f1f1c;
+      --code-bg: #2a2a26;
+      --a: #8fd19b; --a-bg: #1f3424;
+      --b: #f0c26b; --b-bg: #3a2d14;
+      --c: #9db8f5; --c-bg: #1c2742;
+      --d: #c4c4c4; --d-bg: #2e2e2e;
+      --plan: #d3a6ec; --plan-bg: #33223d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.7 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p { margin: 8px 0; }
+  .meta { color: var(--muted); font-size: 13px; }
+  code { font: 13px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+    white-space: nowrap; }
+  .A { color: var(--a); background: var(--a-bg); }
+  .B { color: var(--b); background: var(--b-bg); }
+  .C { color: var(--c); background: var(--c-bg); }
+  .D { color: var(--d); background: var(--d-bg); }
+  .P { color: var(--plan); background: var(--plan-bg); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .k { font-size: 12.5px; color: var(--muted); }
+  .card .v { font-size: 22px; font-weight: 700; margin: 2px 0; }
+  .card p { font-size: 13.5px; margin: 4px 0 0; }
+  .legend td:first-child { width: 1%; white-space: nowrap; }
+  .timeline { list-style: none; padding: 0; margin: 12px 0; border-left: 2px solid var(--line); }
+  .timeline li { position: relative; padding: 4px 0 14px 20px; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 11px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+  .timeline li.key::before { background: var(--c); border-color: var(--c); }
+  .timeline .hash { font-family: ui-monospace, Menlo, monospace; font-weight: 700; }
+  .tag { font-family: ui-monospace, Menlo, monospace; font-size: 12px; border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 6px; margin-left: 6px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--b);
+    border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.info { border-left-color: var(--c); }
+  .yes { font-weight: 700; }
+  .no { color: var(--muted); }
+  footer { margin-top: 56px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Mindcraft 基盤からの変更点一覧</h1>
+<p class="meta">
+  プロジェクト: eeic-llm-mc-survival (eeic-llm 2026 自由課題) ／
+  起点: <code>mindcraft-bots/mindcraft</code> develop <code>a678dd2</code> (2026-12-14) ／
+  基準条件: <code>baseline-luna</code> = <code>2f93e1c</code> ／
+  最終更新: 2026-12-15
+</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="k">コード変更 (mindcraft/)</div>
+    <div class="v">3 コミット</div>
+    <p>すべて <span class="badge A">A 挙動不変</span>。既定ではエージェントの判断・行動を変えない。</p>
+  </div>
+  <div class="card">
+    <div class="k">挙動を変えている要素</div>
+    <div class="v">設定のみ</div>
+    <p>実行設定・サーバー設定 <span class="badge B">B 全条件共通</span> と、プロファイル <span class="badge C">C 条件ごと</span> から来る。</p>
+  </div>
+  <div class="card">
+    <div class="k">研究上の改善</div>
+    <div class="v">0 件 (予定 4)</div>
+    <p>Sol、Gemini Decision、公平な知覚などは <span class="badge P">予定</span>。フラグで ON/OFF、既定 OFF で実装する。</p>
+  </div>
+</div>
+
+<h2>1. 分類の凡例</h2>
+<div class="table-wrap">
+<table class="legend">
+  <tr><td><span class="badge A">A 挙動不変</span></td><td>互換対応・記録など。エージェントの判断や行動を変えない。全条件に適用。</td></tr>
+  <tr><td><span class="badge B">B 全条件共通</span></td><td>挙動を変えるが、基準条件を含む全条件に同じく適用するもの (実行設定、サーバー設定、基盤のバグ修正)。適用時点を記録し、前後の結果は比べない。</td></tr>
+  <tr><td><span class="badge C">C 条件ごと</span></td><td>プロファイルで選ぶ挙動の違い。研究上の改善はここに入り、必ずフラグで ON/OFF でき、既定は OFF。</td></tr>
+  <tr><td><span class="badge D">D 環境</span></td><td>リポジトリの外にある実行環境。記録のみ。</td></tr>
+  <tr><td><span class="badge P">予定</span></td><td>まだ実装していないもの。</td></tr>
+</table>
+</div>
+
+<h2>2. バージョンの系譜 (mindcraft/ の work ブランチ)</h2>
+<ul class="timeline">
+  <li><span class="hash">a678dd2</span><span class="tag">upstream-a678dd2</span><br>
+    本家 develop そのまま (2026-12-14)。出典の記録。</li>
+  <li><span class="hash">4de0ecd</span><span class="tag">upstream-pinned</span><br>
+    mineflayer を 4.39.0 に固定。出典の記録 (講義 API では実行できない)。</li>
+  <li><span class="hash">907c5e8</span><br>
+    モデル別 API キー、GPT-6 系の <code>stop</code> 対応。</li>
+  <li class="key"><span class="hash">2f93e1c</span><span class="tag">baseline-luna</span><br>
+    URL の環境変数化、トークン使用量の記録、<code>"embedding": "none"</code>。<b>基準条件の定義時点</b>。</li>
+  <li><span class="badge P">予定</span> 研究上の改善をフラグ付きで追加していく (既定 OFF のため、基準条件の挙動は保たれる)。</li>
+</ul>
+
+<h2>3. コード変更 (mindcraft/)</h2>
+<p>本家との差分は <code>git -C mindcraft diff upstream-a678dd2 baseline-luna</code> で確認できる。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>コミット</th><th>ファイル</th><th>変更</th><th>理由</th><th>分類</th></tr></thead>
+  <tbody>
+  <tr>
+    <td class="nowrap"><code>4de0ecd</code></td><td><code>package.json</code></td>
+    <td>mineflayer を <code>^4.39.0</code> から <code>4.39.0</code> に固定 (ほかは npm による並び順・字下げの変化)</td>
+    <td>ロックファイルが無く 4.39.1 が入り、同梱パッチ (クラフト・採掘・インベントリの修正) が当たらなかった</td>
+    <td><span class="badge A">A</span><br><small>本家が意図した状態に戻すもの</small></td>
+  </tr>
+  <tr>
+    <td class="nowrap"><code>907c5e8</code></td><td><code>src/models/gpt.js</code></td>
+    <td><code>params.api_key_env</code>: キーを読む環境変数名をモデルごとに指定</td>
+    <td>講義 API のキーはモデル専用 (Luna 用と Sol 用が別)</td>
+    <td><span class="badge A">A</span></td>
+  </tr>
+  <tr>
+    <td class="nowrap"><code>907c5e8</code></td><td><code>src/models/gpt.js</code></td>
+    <td>o 系・gpt-5 以降のモデルでは <code>stop</code> を送らず、応答を停止文字列の位置でクライアント側で切る</td>
+    <td>GPT-6 系は <code>stop</code> で 400 エラー。本家の判定は「名前に 5 を含む」だけだった。切り方は本家の Responses API 経路と同じ</td>
+    <td><span class="badge A">A</span><br><small>他モデルは従来どおり</small></td>
+  </tr>
+  <tr>
+    <td class="nowrap"><code>2f93e1c</code></td><td><code>src/models/gpt.js</code></td>
+    <td><code>params.base_url_env</code>: エンドポイント URL を環境変数から読む</td>
+    <td>講義のプロキシ URL を公開リポジトリに載せないため</td>
+    <td><span class="badge A">A</span></td>
+  </tr>
+  <tr>
+    <td class="nowrap"><code>2f93e1c</code></td><td><code>src/models/gpt.js</code></td>
+    <td><code>USAGE_LOG</code> が設定されていれば、呼び出しごとのトークン数 (入力・キャッシュ・出力・推論) と遅延を JSON Lines で追記</td>
+    <td>コスト計測のため (本家は使用量を記録しない)</td>
+    <td><span class="badge A">A</span></td>
+  </tr>
+  <tr>
+    <td class="nowrap"><code>2f93e1c</code></td><td><code>src/models/prompter.js</code></td>
+    <td>プロファイルの <code>"embedding": "none"</code> で埋め込みモデルを無効化 (本家に既にある単語の重なりによる選択に切り替わる)</td>
+    <td>講義のキーでは埋め込みモデルが使えず、指定しないと起動時に失敗する</td>
+    <td><span class="badge A">A</span><br><small>コード自体は指定時のみ有効。使うと挙動が変わる (→ 5 節)</small></td>
+  </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. 全条件に共通する設定</h2>
+
+<h3>4.1 実行設定 (<code>scripts/run-bot.sh</code> が <code>SETTINGS_JSON</code> で上書き)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>設定</th><th>本家の既定</th><th>このプロジェクト</th><th>影響</th><th>分類</th></tr></thead>
+  <tbody>
+  <tr>
+    <td><code>base_profile</code></td><td><code>assistant</code></td><td><code>survival</code></td>
+    <td>反射動作の <b>aggression</b> (近くの敵を自分から攻撃) と <b>hunting</b> (動物を狩る) が ON になる。他の modes は同じ</td>
+    <td><span class="badge B">B</span></td>
+  </tr>
+  <tr>
+    <td><code>allow_vision</code></td><td><code>true</code></td><td><code>false</code></td>
+    <td>画像による視覚入力を使わない (テキストの観測のみ)</td>
+    <td><span class="badge B">B</span></td>
+  </tr>
+  <tr>
+    <td><code>init_message</code></td><td>Respond with hello world and your name</td>
+    <td>You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
+    <td>最初の指示。単独サバイバルを目標として与える</td>
+    <td><span class="badge B">B</span></td>
+  </tr>
+  <tr>
+    <td><code>port</code></td><td><code>55916</code></td><td><code>25565</code></td>
+    <td>接続先のみ</td>
+    <td><span class="badge A">A</span></td>
+  </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>4.2 サーバー設定 (<code>server/server.properties</code>、Paper 1.21.6 build 48)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>設定</th><th>値</th><th>意図</th><th>分類</th></tr></thead>
+  <tbody>
+  <tr><td><code>gamemode</code> / <code>difficulty</code></td><td>survival / normal</td><td>人間の通常プレイに近い条件</td><td><span class="badge B">B</span></td></tr>
+  <tr><td><code>level-seed</code></td><td>20261215</td><td>地形を固定</td><td><span class="badge B">B</span></td></tr>
+  <tr><td><code>view-distance</code> / <code>simulation-distance</code></td><td>8 / 8</td><td>読み込み範囲</td><td><span class="badge B">B</span></td></tr>
+  <tr><td><code>spawn-protection</code></td><td>0</td><td>スポーン付近でも採掘・設置できるように</td><td><span class="badge B">B</span></td></tr>
+  <tr><td><code>server-ip</code> / <code>online-mode</code></td><td>127.0.0.1 / false</td><td>ボットのオフライン認証。学内ネットワークに公開しないため localhost 限定</td><td><span class="badge A">A</span></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="note">
+  <b>未整備:</b> 試行ごとのワールドのリセットと、時刻・天候・スポーン地点の固定はまだ無い。現状ではサーバー起動からの経過時間によって昼夜が変わるため、条件が揃っていない。評価環境の作成で対応する。
+</div>
+
+<h2>5. プロファイル (条件ごとの設定)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>プロファイル</th><th>状態</th><th>行動決定モデル</th><th>埋め込み</th><th>Sol の助言</th><th>Decision 判定</th><th>公平な知覚</th></tr></thead>
+  <tbody>
+  <tr>
+    <td><code>baseline-luna</code><br><small>基準条件</small></td><td>実装済み</td>
+    <td>gpt-6-luna</td><td class="yes">none<br><small>単語の重なり</small></td>
+    <td class="no">OFF</td><td class="no">OFF</td><td class="no">OFF</td>
+  </tr>
+  <tr><td><code>sol-only</code></td><td><span class="badge P">予定</span></td><td>gpt-6.1-sol</td><td>none</td><td class="no">OFF</td><td class="no">OFF</td><td class="no">OFF</td></tr>
+  <tr><td><code>luna+sol</code></td><td><span class="badge P">予定</span></td><td>gpt-6-luna</td><td>none</td><td class="yes">ON</td><td class="no">OFF</td><td class="no">OFF</td></tr>
+  <tr><td><code>+decision</code></td><td><span class="badge P">予定</span></td><td>gpt-6-luna</td><td>none</td><td>(組み合わせ未定)</td><td class="yes">ON</td><td class="no">OFF</td></tr>
+  <tr><td><code>+fair-perception</code></td><td><span class="badge P">予定</span></td><td>—</td><td>none</td><td>—</td><td>—</td><td class="yes">ON</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>baseline-luna</code> が本家と挙動で異なるのは <span class="badge C">C</span> 埋め込みの無効化のみ (講義のキーの制約で避けられない)。本家では会話例とスキル文書を埋め込みの類似度で選ぶが、ここでは単語の重なりで選ぶ。</p>
+
+<h2>6. リポジトリ外の環境</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>項目</th><th>値</th><th>分類</th></tr></thead>
+  <tbody>
+  <tr><td>OS</td><td>Ubuntu 24.04.5 LTS (x86_64, 14 コア, メモリ 30 GB)</td><td><span class="badge D">D</span></td></tr>
+  <tr><td>Node.js</td><td>22.24.0 (nvm)。README は 18/20 推奨だが、mineflayer 4.39.0 などが 22 以上を要求する</td><td><span class="badge D">D</span></td></tr>
+  <tr><td>Java</td><td>OpenJDK 21.0.13</td><td><span class="badge D">D</span></td></tr>
+  <tr><td>API</td><td>講義の OpenAI 互換プロキシ (chat completions)。キーと URL は <code>~/.config/eeic-llm/keys.env</code></td><td><span class="badge D">D</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>7. 既知の未対応事項</h2>
+<ul>
+  <li>本家の未マージ修正 PR #868–875 (Issue #858 の 15 件のバグ: auto-eat の設定上書きによる餓死、エンダーマンへの攻撃、長時間実行時のクラッシュ・ハングなど) は未取り込み。取り込む場合は <span class="badge B">B</span> として全条件に適用する。</li>
+  <li>入力トークンのキャッシュ利用率が 0% (初回の 3 分間の試行)。プロンプト先頭を固定すれば下げられる可能性がある。</li>
+  <li>Mindcraft のブロック・エンティティ探索は視線を考慮せず、壁越しに見つけられる (人間と同等ではない)。<code>+fair-perception</code> で対応予定。</li>
+</ul>
+
+<div class="note info">運用ルールの詳細は <code>docs/experiment-policy.md</code> を参照。この一覧は変更を加えるたびに更新する。</div>
+
+<footer>eeic-llm-mc-survival / docs/changes.html</footer>
+</main>
+</body>
+</html>

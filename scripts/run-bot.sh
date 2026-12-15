@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Mindcraft bot(s) against the local Paper server.
-#   scripts/run-bot.sh profiles/luna.json [more profiles...]
+#   scripts/run-bot.sh profiles/baseline-luna.json [more profiles...]
 # Env:
 #   DURATION=<seconds>  stop automatically after this many seconds (default: run until Ctrl-C)
 #   INIT_MESSAGE=...    first message sent to the bots
