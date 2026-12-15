@@ -19,7 +19,7 @@ RUN_DIR="$ROOT/runs/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN_DIR"
 export USAGE_LOG="$RUN_DIR/usage.jsonl"
 INIT_MESSAGE="${INIT_MESSAGE:-You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.}"
-export SETTINGS_JSON="$(python3 -I -c 'import json,sys; print(json.dumps({"port":25565,"base_profile":"survival","allow_vision":False,"render_bot_view":True,"init_message":sys.argv[1]}))' "$INIT_MESSAGE")"
+export SETTINGS_JSON="$(python3 -I -c 'import json,sys; print(json.dumps({"port":25565,"base_profile":"survival","render_bot_view":True,"init_message":sys.argv[1]}))' "$INIT_MESSAGE")"
 printf '%s\n' "$@" > "$RUN_DIR/profiles.txt"
 git -C "$ROOT/mindcraft" rev-parse HEAD > "$RUN_DIR/mindcraft_commit.txt"
 

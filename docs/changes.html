@@ -55,7 +55,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>2f93e1c</code> (タグ <code>baseline-luna</code>) ／ 最終更新 2026-12-15</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>bbf42fb</code> (work ブランチ) ／ 最終更新 2026-12-15</p>
   </div>
 </header>
 
@@ -82,8 +82,6 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
     <tbody>
       <tr><td>反射動作の基本設定<br><code>base_profile</code></td><td>assistant</td><td class="new">survival</td>
         <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
-      <tr><td>画像による視覚入力<br><code>allow_vision</code></td><td>使う (true)</td><td class="new">使わない (false)</td>
-        <td>周囲の把握はテキストの観測だけになる</td></tr>
       <tr><td>最初の指示<br><code>init_message</code></td><td>Respond with hello world and your name</td>
         <td class="new">You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.</td>
         <td>ボットに単独サバイバルの目標を最初に与える</td></tr>
@@ -100,6 +98,9 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
       <tr><td>GPT-6 系への要求の送り方<br><code>src/models/gpt.js</code></td><td><code>stop</code> パラメータを送る (名前に「5」を含むモデルを除く)</td>
         <td class="new">o 系・gpt-5 以降には送らず、応答を停止文字列の位置で手元で切る</td>
         <td>GPT-6 系は <code>stop</code> を送ると 400 エラーで動かない。切った結果は本家の想定と同じ。gpt-4o などは従来どおり</td></tr>
+      <tr><td>画像の送り方<br><code>src/models/gpt.js</code></td><td>Responses API の形式で送る (URL を指定すると、画像が文字列に変換されて届かない)</td>
+        <td class="new">URL を指定したときは chat completions の形式 (<code>image_url</code>) で送る</td>
+        <td>本家の視覚入力 (<code>!lookAt</code> で撮影した画像をモデルが説明する) を講義の API で動かすため。公式 API の経路は本家のまま</td></tr>
       <tr><td>接続先ポート<br><code>port</code></td><td>55916</td><td class="new">25565</td><td>ローカルの Paper サーバーに接続するため</td></tr>
     </tbody>
   </table></div>
@@ -158,11 +159,10 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <p class="lead">プロファイル (<code>profiles/*.json</code>) で決まる差分。1・2 ページの内容はすべてのプロファイルに入ったうえで、ここが加わります。</p>
 
   <h3>baseline-luna (基準条件) <span class="hint"><code>profiles/baseline-luna.json</code></span></h3>
-  <p class="hint">比較の基準。Mindcraft の既定のプロファイル (<code>andy.json</code>) との違いは次の 3 点だけで、それ以外の項目はすべて Mindcraft の既定のまま。</p>
+  <p class="hint">比較の基準。Mindcraft の既定のプロファイル (<code>andy.json</code>) との違いは次の 2 点だけで、それ以外の項目はすべて Mindcraft の既定のまま。ボットの名前はプロンプトに入るため、全プロファイルで本家と同じ <code>andy</code> に固定している。</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>baseline-luna</th><th>動作への影響</th></tr></thead>
     <tbody>
-      <tr><td>ボットの名前</td><td>andy</td><td class="new">luna</td><td class="same">なし</td></tr>
       <tr><td>行動を決めるモデル</td><td>gpt-5.4-mini (OpenAI 公式 API)</td><td class="new">gpt-6-luna (講義の API。キーと URL は環境変数から)</td><td><b>あり</b>: 判断するモデルそのものが違う</td></tr>
       <tr><td>埋め込みモデル</td><td>行動のモデルと同じ提供元の既定 (text-embedding-3-small)</td><td class="new">使わない (none)</td><td><b>あり</b>: 会話例・スキル説明の選び方が、意味の近さから単語の重なりに変わる</td></tr>
     </tbody>
@@ -187,7 +187,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> の 3 ファイルだけです (<code>git -C mindcraft diff upstream-a678dd2 baseline-luna</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプト、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> の 3 ファイルだけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">
@@ -207,6 +207,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
   <ul class="facts">
     <li><b>本家の未マージの修正</b> (PR #868–875): 長時間動かしたときのクラッシュ・ハング、auto-eat の設定が上書きされて食料があるのに餓死する、エンダーマンを攻撃してしまう、など 15 件。取り込むなら 1 ページ目の「共通の変更」として全プロファイルに入れる。</li>
     <li><b>壁越しの知覚</b>: Mindcraft はブロックやモブを、視線が通るかどうかに関係なく見つけられる (人間とは違う)。+fair-perception で対応予定。</li>
+    <li><b>視覚入力の画像で、新しいブロックが「?」の箱になる</b>: 画像を描く prismarine-viewer のテクスチャが 1.21.4 までしかなく、サーバーの 1.21.6 で追加されたブロック (森に多い落ち葉 leaf_litter など) を描けない。本家でも 1.21.6 なら同じ。テキストの観測は正しい。</li>
     <li><b>入力のキャッシュが効いていない</b>: 初回の 3 分間の試行でキャッシュ利用率 0%。プロンプトの先頭を毎回同じにできれば、コストを下げられる可能性がある。</li>
   </ul>
 </section>
