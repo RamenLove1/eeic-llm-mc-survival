@@ -115,7 +115,7 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
            'MINDSERVER_PORT': str(MINDSERVER_PORT), 'DURATION': str(bench['duration_s'])}
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'snapshot_run.py'), str(ROOT), str(trial_dir),
                     str(profile_path)], env=env, check=True)
-    shutil.copy2(ROOT / 'benches' / f'{bench_name}.json', trial_dir / 'bench.json')
+    (trial_dir / 'bench.json').write_text(json.dumps(bench, ensure_ascii=False, indent=4) + '\n')  # as used
 
     server = bot = None
     try:
@@ -187,6 +187,8 @@ def main():
     ap.add_argument('--profile', action='append', help='profile name (instead of a plan; repeatable)')
     ap.add_argument('--repeats', type=int, default=1)
     ap.add_argument('--allow-dirty', action='store_true', help='run even with uncommitted changes')
+    ap.add_argument('--duration-s', type=int, help='override every bench\'s time limit (for quick checks only; '
+                                                   'recorded in plan.json, and such runs must not be compared)')
     args = ap.parse_args()
 
     if args.plan:
@@ -208,6 +210,9 @@ def main():
 
     common = load(ROOT / 'settings' / 'common.json')
     benches = {b: load(ROOT / 'benches' / f'{b}.json') for b in plan['benches']}
+    if args.duration_s:
+        for b in benches.values():
+            b['duration_s'] = args.duration_s
     profiles = {p: ROOT / 'profiles' / f'{p}.json' for p in plan['profiles']}
     for p, path in profiles.items():
         if not path.exists():
@@ -215,7 +220,8 @@ def main():
 
     exp_dir = ROOT / 'runs' / f'{name}-{datetime.now():%Y%m%d-%H%M%S}'
     exp_dir.mkdir(parents=True)
-    (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty},
+    (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty,
+                                                   'duration_override_s': args.duration_s},
                                                   ensure_ascii=False, indent=2) + '\n')
     log(f'experiment dir: {exp_dir}')
 
