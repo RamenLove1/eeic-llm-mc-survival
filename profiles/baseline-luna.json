@@ -1,9 +1,11 @@
 {
-    "name": "andy",
     "model": {
         "api": "openai",
         "model": "gpt-6-luna",
-        "params": { "base_url_env": "EEIC_API_BASE", "api_key_env": "EEIC_LUNA_API_KEY", "reasoning_effort": "medium" }
-    },
-    "embedding": "none"
+        "params": {
+            "base_url_env": "EEIC_API_BASE",
+            "api_key_env": "EEIC_LUNA_API_KEY",
+            "reasoning_effort": "medium"
+        }
+    }
 }

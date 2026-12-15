@@ -27,10 +27,18 @@ export SETTINGS_JSON="$(python3 -I -c 'import json,sys; s=json.load(open(sys.arg
 # runtime versions, server config checksums (see scripts/snapshot_run.py).
 python3 -I "$ROOT/scripts/snapshot_run.py" "$ROOT" "$RUN_DIR" "${PROFILES[@]}"
 
+# Mindcraft gets each profile merged with settings/common-profile.json (kept in the run dir)
+MERGED=()
+for p in "${PROFILES[@]}"; do
+  out="$RUN_DIR/merged/$(basename "$p")"
+  python3 -I "$ROOT/scripts/merge_profile.py" "$p" "$out"
+  MERGED+=("$out")
+done
+
 cd "$ROOT/mindcraft"
 echo "run dir: $RUN_DIR"
 if [ -n "${DURATION:-}" ]; then
-  setsid node main.js --profiles "${PROFILES[@]}" > "$RUN_DIR/console.log" 2>&1 &
+  setsid node main.js --profiles "${MERGED[@]}" > "$RUN_DIR/console.log" 2>&1 &
   PID=$!
   trap 'kill -INT -- -$PID 2>/dev/null || true' INT TERM
   sleep "$DURATION" || true
@@ -38,5 +46,5 @@ if [ -n "${DURATION:-}" ]; then
   wait "$PID" 2>/dev/null || true
   echo "stopped after ${DURATION}s"
 else
-  node main.js --profiles "${PROFILES[@]}" 2>&1 | tee "$RUN_DIR/console.log"
+  node main.js --profiles "${MERGED[@]}" 2>&1 | tee "$RUN_DIR/console.log"
 fi

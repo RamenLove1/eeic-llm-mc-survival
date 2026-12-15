@@ -6,7 +6,7 @@
 | `profiles/` | 実験条件ごとのボット設定。`baseline-luna.json` が基準条件 |
 | `benches/` | ベンチマーク (課題・ゲームの条件・制限時間・到達段階) |
 | `experiments/` | 実験計画 (ベンチマーク × プロファイル × 回数) |
-| `settings/` | `common.json`: 全条件に共通する Mindcraft の設定 |
+| `settings/` | `common.json`: 全条件に共通する Mindcraft の設定 / `common-profile.json`: 全プロファイル共通の項目 (名前、埋め込み、プロンプトの雛形) |
 | `scripts/` | `run-experiment.sh`: 実験の実行 (試行ごとに新しいワールド、結果は `runs/`) / `run-bot.sh`: 開発用サーバーでの手動確認 |
 | `docs/` | `experiment-policy.md`: 比較実験の運用ルール / `changes.html`: 基盤からの変更点一覧 / `records.html`: 実験の記録 |
 | `server/` | ローカル評価用 Paper 1.21.6 サーバーの設定とスクリプト |

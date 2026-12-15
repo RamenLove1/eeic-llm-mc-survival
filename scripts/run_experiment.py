@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import collect_metrics  # noqa: E402
 import items_datapack  # noqa: E402
+import merge_profile  # noqa: E402
 import summarize  # noqa: E402
 
 TEMPLATE = ROOT / 'server'
@@ -141,6 +142,8 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
     subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'snapshot_run.py'), str(ROOT), str(trial_dir),
                     str(profile_path)], env=env, check=True)
     (trial_dir / 'bench.json').write_text(json.dumps(bench, ensure_ascii=False, indent=4) + '\n')  # as used
+    # the profile Mindcraft actually gets: settings/common-profile.json + the condition's own fields
+    merged_profile = merge_profile.write(profile_path, trial_dir / 'profile.merged.json')
 
     server = bot = None
     try:
@@ -162,7 +165,7 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         time.sleep(1)
 
         log(f'  starting the bot ({profile_path.name}), {bench["duration_s"]}s')
-        bot = subprocess.Popen(['node', 'main.js', '--profiles', str(profile_path)], cwd=ROOT / 'mindcraft', env=env,
+        bot = subprocess.Popen(['node', 'main.js', '--profiles', str(merged_profile)], cwd=ROOT / 'mindcraft', env=env,
                                stdout=open(trial_dir / 'console.log', 'w'), stderr=subprocess.STDOUT,
                                start_new_session=True)
         wait_for(sdir / 'logs' / 'latest.log', f'{BOT} joined the game', 120, bot)
