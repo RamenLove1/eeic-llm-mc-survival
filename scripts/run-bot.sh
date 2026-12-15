@@ -4,7 +4,7 @@
 # Env:
 #   DURATION=<seconds>  stop automatically after this many seconds (default: run until Ctrl-C)
 #   INIT_MESSAGE=...    first message sent to the bots
-# Logs go to runs/<timestamp>/ (console.log, usage.jsonl).
+# Logs go to runs/<timestamp>/ (meta.json, console.log, usage.jsonl, profiles/, server.properties, *.diff).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [ $# -ge 1 ] || { echo "usage: $0 <profile.json>..." >&2; exit 1; }
@@ -20,8 +20,9 @@ mkdir -p "$RUN_DIR"
 export USAGE_LOG="$RUN_DIR/usage.jsonl"
 INIT_MESSAGE="${INIT_MESSAGE:-You are playing Minecraft survival alone. Survive as long as possible and progress: gather wood, craft tools, find food, build shelter before night.}"
 export SETTINGS_JSON="$(python3 -I -c 'import json,sys; print(json.dumps({"port":25565,"base_profile":"survival","render_bot_view":True,"init_message":sys.argv[1]}))' "$INIT_MESSAGE")"
-printf '%s\n' "$@" > "$RUN_DIR/profiles.txt"
-git -C "$ROOT/mindcraft" rev-parse HEAD > "$RUN_DIR/mindcraft_commit.txt"
+# Record the exact conditions: commits and uncommitted changes of both repos, profiles, settings,
+# runtime versions, server config checksums (see scripts/snapshot_run.py).
+python3 -I "$ROOT/scripts/snapshot_run.py" "$ROOT" "$RUN_DIR" "${PROFILES[@]}"
 
 cd "$ROOT/mindcraft"
 echo "run dir: $RUN_DIR"

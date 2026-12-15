@@ -145,7 +145,7 @@ footer{color:var(--muted);font-size:13px;padding-block:0 40px}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>ボットの起動</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
-        <td>キーを読み込み、1 ページ目の共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログ・トークン使用量・使ったプロファイル・mindcraft のコミットを保存</td></tr>
+        <td>キーを読み込み、1 ページ目の共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
       <tr><td>サーバーの操作</td><td><code>server/start.sh</code>、<code>stop.sh</code>、<code>cmd.sh "コマンド"</code></td>
         <td>バックグラウンドで起動・停止。コンソールにコマンドを送る</td></tr>
       <tr><td>サーバー本体の取得</td><td><code>server/download-paper.sh</code></td><td>同じ Paper (build 48) をチェックサム照合付きで取得</td></tr>
