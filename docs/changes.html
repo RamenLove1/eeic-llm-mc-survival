@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>2124a34</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>f2b6f30</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
   </div>
 </header>
 
@@ -102,7 +102,11 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <td>最初の指示「Respond with hello world and your name」を 1 回送るだけ。自分で次の行動を考え続ける自律モード (自己プロンプト) に入るのは、モデルが <code>!goal</code> を使ったときだけ</td>
         <td class="new">最初の指示は送らず、ベンチマークの目標 (3 ページ) で、開始と同時に必ず自律モードに入る</td>
         <td>ボットは目標に向かって自分に問いかけ続け、止まらずに動く。自律モードの中身は本家の <code>!goal</code> と同じ (3 回続けてコマンドを出さないと止まる点も同じ)<span class="eff">これが無いと、最初の応答のあと待機してしまい、ほとんど動かないボットを測ることになる</span></td></tr>
-    </tbody>
+          <tr><td>低いレベルの操作と、コマンドの限界の一文<br><code>low_level_controls</code> <small>(settings/common.json)</small></td>
+        <td>高いレベルのコマンドだけ。立ち位置、見る向き、ブロックのどの面をクリックするかはコマンドが決め、モデルは指定できない。コマンドの説明にその限界は書かれていない</td>
+        <td class="new">人のプレイヤーのマウスとキーに当たる 3 つのコマンド (<code>!aim</code> 点を狙う、<code>!click</code> 左・右クリック、<code>!holdKeys</code> 移動キー) を足し、コマンドの説明の冒頭に「行動はコマンドでしかできない。多くは高いレベルで、立ち位置・向き・クリックする面を決めてしまう。どのコマンドでもできないときは低いレベルの操作 (aim・click・holdKeys) で人のプレイヤーのように動けるが、うまく使うのは難しい。それでもできないことはできない。この限界を前提に行動を考えること」(英語) という一文を入れる (2026-12-16 から)</td>
+        <td>液体を狙ったマスに置く、ブロックの特定の面に置く、といった、既存のコマンドではできない操作ができるようになる (計測 7 で、型抜きで黒曜石を 2 マス作れることを確認)。3 つの説明には「ほかのコマンドでできないときだけ使う。遅く、正確な座標が要る」と書く。<b>どのベンチ専用でもない汎用の操作</b>として、全条件に入れる。コマンドの説明 (キャッシュされる固定部分) が 2,273 字 (約 550 トークン) 長くなる。本家の設定の既定は OFF のままで、このプロジェクトの共通設定で ON にしている</td></tr>
+</tbody>
   </table></div>
 
   <h3>動作は変わらないもの</h3>
@@ -159,6 +163,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <td>ボットが出現した直後に、その目標で自己プロンプトを開始する (モデルが <code>!goal</code> を使ったのと同じ)。どのモデル構成でも同じ目標・同じ自律モードから始めるため</td></tr>
       <tr><td>プロンプトの固定部分を分けて送る</td><td>プロンプトの雛形に区切りの印 <code>&lt;&lt;&lt;CACHE_BREAK&gt;&gt;&gt;</code> を書く<br><small><code>src/models/gpt.js</code></small></td>
         <td>URL を指定した経路 (chat completions) で、印より前を独立した system のメッセージとして送る。この API では、入力のキャッシュがメッセージの区切りの単位でしか効かないため (計測で確認)。印が無ければ今までどおり。公式 API (Responses API) の経路では印を取り除くだけ。Mindcraft のほかのモデルの接続 (Claude など) は印に対応していないので、この雛形はこのプロジェクトの OpenAI 互換の接続でだけ使う</td></tr>
+      <tr><td>低いレベルの操作</td><td>設定 <code>low_level_controls</code> (本家の既定と同じく OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>src/agent/library/low_level.js</code> (新規)、<code>commands/actions.js</code>、<code>commands/index.js</code>、<code>agent.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
+        <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。単体テスト <code>tests/unit/low_level.test.js</code> (8 件)</td></tr>
       <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
         <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない。上段の呼び出しには <code>"role": "planner"</code> (上段の本体) / <code>"planner-side"</code> (上段の横の処理) が付く (luna-luna のように上段と下段が同じモデルでも分けて数えるため)。行動のための呼び出しには付かない</td></tr>
       <tr><td><b>上段 (計画を立てる層)</b> <span class="pill">研究上の改善</span></td><td>プロファイルに <code>"planner": {"model": …}</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/planner.js</code> (新規)、<code>agent.js</code>、<code>self_prompter.js</code></small></td>
@@ -181,7 +187,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
         <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)</td></tr>
       <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
-      <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival) と、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
+      <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival) と <code>low_level_controls</code> (true)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
       <tr><td>目標の与え直し</td><td><code>scripts/mindserver_cmd.mjs</code><br><small>実験の実行が自動で使う</small></td><td>Mindcraft の MindServer に本家から備わっている、外からコマンドを実行させる機能 (<code>run-command</code>) を使い、管理者 (ADMIN) として <code>!goal</code> を実行させる。Mindcraft のコードは変えていない。本家の仕組みのとおり、ボットの次のプロンプトには「ADMIN があなたに !goal(…) を実行した」という一文が入り、チャットには「*ADMIN used goal*」と出る</td></tr>
@@ -485,7 +491,7 @@ Respond with only one JSON object, with these fields:
     <p class="hint"><b>目標をやめたとき:</b> ネザーに入る前にボットが目標をやめたら (<code>!endGoal</code>、または自律モードの停止)、実験の実行が同じ目標を与え直し、回数を記録する (<code>reissue_goal: true</code>)。最初の監視付きの試し打ちは、この仕組みとピースフルの設定を入れる前に、開発用サーバーで行った。</p>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- cake ---------- -->
@@ -529,7 +535,7 @@ Respond with only one JSON object, with these fields:
     <p class="hint">比べる指標: 到達までの秒数、上限内に到達した割合、死亡回数、到達までのトークン数と API 呼び出し回数。</p>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- items-20min ---------- -->
@@ -561,7 +567,7 @@ Respond with only one JSON object, with these fields:
     </ul>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- survival-basic ---------- -->
@@ -614,7 +620,7 @@ Respond with only one JSON object, with these fields:
     </ul>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
     <h4>1 回の試行の流れ <span class="hint">(<code>scripts/run-experiment.sh</code>)</span></h4>
     <ol class="facts">
       <li>試行専用のサーバーを用意し、シード 20261215・Normal で新しいワールドを作る (ポート 25590。開発用サーバーとは別)。</li>
@@ -637,7 +643,7 @@ Respond with only one JSON object, with these fields:
       </tbody>
     </table></div>
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>render_bot_view</code> true) と、survival-basic と同じ目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>render_bot_view</code> true) と、survival-basic と同じ目標 (<code>init_goal</code>) だけを使う。</p>
     <p class="hint">参考: 段階を明示した目標での動作確認 (baseline-luna、1 回) では、2 分で API 呼び出し 12 回、84 秒で石のツルハシ (5 段階目) まで到達、死亡なし、約 5.7 万トークンだった。</p>
   </div>
 
@@ -661,7 +667,7 @@ Respond with only one JSON object, with these fields:
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> (<code>$PLAN</code>)、<code>agent.js</code> (開始時の自律モード、上段との接続)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加)、<code>self_prompter.js</code> (止まったときの通知)、<code>history.js</code> (要約の切り替え)、新規の <code>planner.js</code> と単体テスト <code>tests/unit/history_async.test.js</code> だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> (<code>$PLAN</code>)、<code>agent.js</code> (開始時の自律モード、上段との接続)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加)、<code>self_prompter.js</code> (止まったときの通知)、<code>history.js</code> (要約の切り替え)、<code>commands/actions.js</code> と <code>commands/index.js</code> (低いレベルの操作と限界の一文)、新規の <code>planner.js</code>・<code>library/low_level.js</code> と単体テスト <code>tests/unit/history_async.test.js</code>・<code>tests/unit/low_level.test.js</code> だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">

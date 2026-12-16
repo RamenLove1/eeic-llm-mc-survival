@@ -1,5 +1,6 @@
 {
-    "_comment": "Mindcraft settings applied to every run and every profile (overrides mindcraft/settings.js). The port and init_message are added per run.",
+    "_comment": "Mindcraft settings applied to every run and every profile (overrides mindcraft/settings.js). The port and init_message are added per run. low_level_controls: offer aim, click and holdKeys (a player's mouse and keys) for what no other command can do (Mindcraft's default is off).",
     "base_profile": "survival",
-    "render_bot_view": true
+    "render_bot_view": true,
+    "low_level_controls": true
 }
