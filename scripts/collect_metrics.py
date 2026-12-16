@@ -118,6 +118,9 @@ def bot_activity(path):
         for _ in re.findall(marker, text, re.M):
             if name in cmds:
                 cmds.remove(name)
+    # reflexes (Mindcraft's modes) that acted on their own, without the LLM deciding: modes.js prints this line
+    # after each one, whether it finished or was interrupted
+    modes = re.findall(r'^Mode (\w+) finished executing', text, re.M)
     return {'commands': len(cmds),
             'commands_by_name': {c: cmds.count(c) for c in sorted(set(cmds))},
             'lookAt': cmds.count('!lookAt'),
@@ -126,7 +129,9 @@ def bot_activity(path):
             'self_prompt_started': text.count('Self-prompting started.'),
             'self_prompt_gave_up': text.count('Stopping auto-prompting.'),
             # the bot's process died and Mindcraft started it again (with this trial's memory)
-            'agent_restarts': text.count('Restarting agent...')}
+            'agent_restarts': text.count('Restarting agent...'),
+            'mode_runs': len(modes),
+            'mode_runs_by_name': {m: modes.count(m) for m in sorted(set(modes))}}
 
 
 def planner_activity(path):

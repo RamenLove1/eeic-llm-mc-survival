@@ -29,6 +29,7 @@ NUMERIC = [
     ('bot.self_prompt_gave_up', '自律モードが止まった回数 (3 回続けてコマンドなし)'),
     ('goal_reissued', '目標を与え直した回数'),
     ('bot.agent_restarts', 'ボットのプロセスが落ちて再起動した回数'),
+    ('bot.mode_runs', '反射動作 (モード) が LLM の判断なしに動いた回数'),
     ('tokens.by_role.planner.total', '上段のトークン (上段のある構成)'),
     ('planner.calls', '上段の呼び出し (上段のある構成)'),
     ('planner.subgoals', '上段が与えた小目標 (上段のある構成)'),

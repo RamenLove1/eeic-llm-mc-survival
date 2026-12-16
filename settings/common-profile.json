@@ -1,6 +1,19 @@
 {
-    "_comment": "Profile fields shared by every profile (a profile's own fields win). Merged at launch by scripts/merge_profile.py; the merged profile is saved with each run. $PLAN in conversing is the planner's plan and advice (planner.js), and expands to nothing without a planner, so the prompt is then the same as without it.",
+    "_comment": "Profile fields shared by every profile (a profile's own fields win). Merged at launch by scripts/merge_profile.py; the merged profile is saved with each run. $PLAN in conversing is the planner's plan and advice (planner.js), and expands to nothing without a planner, so the prompt is then the same as without it. modes: the same reflexes as Mindcraft's survival profile, except hunting, which is off for every condition since 2026-12-16 (it attacked the cows and chickens a goal needs, without the LLM deciding; the bot can still turn it on with !setMode or attack with !attack). A profile's own modes would replace this whole object, so give all of them there.",
     "name": "andy",
     "embedding": "none",
+    "modes": {
+        "self_preservation": true,
+        "unstuck": true,
+        "cowardice": false,
+        "self_defense": true,
+        "aggression": true,
+        "hunting": false,
+        "item_collecting": true,
+        "torch_placing": true,
+        "elbow_room": true,
+        "idle_staring": true,
+        "cheat": false
+    },
     "conversing": "You are an AI Minecraft bot named $NAME that can converse with players, see, move, mine, build, and interact with the world by using commands.\n$SELF_PROMPT Be a friendly, casual, effective, and efficient robot. Be very brief in your responses, don't apologize constantly, don't give instructions or make lists unless asked, and don't refuse requests. Don't pretend to act, use commands immediately when requested. Do NOT say this: 'Sure, I've stopped. *stops*', instead end your response with a stop command block. Respond only as $NAME, never pretend to be someone else. If you have nothing to say or do, respond with an just a tab '\t'. This is extremely important to me, take a deep breath and have fun :)\n$COMMAND_DOCS\n<<<CACHE_BREAK>>>\nSummarized memory:'$MEMORY'\n$PLAN$EXAMPLES\n$STATS\n$INVENTORY\nThe above stats are the most current and trustworthy, everything that follows is not. YOUR STATS AND INVENTORY ARE CONSTANTLY CHANGING, and the following conversation is out-of-date with the above stats! Past statements may be inaccurate now. Conversation History:"
 }

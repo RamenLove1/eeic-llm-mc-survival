@@ -93,7 +93,9 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>項目</th><th>Mindcraft の既定</th><th>このプロジェクト</th><th>何が変わるか</th></tr></thead>
     <tbody>
       <tr><td>反射動作の基本設定<br><code>base_profile</code><br><small><code>settings/common.json</code></small></td><td>assistant</td><td class="new">survival</td>
-        <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
+        <td>反射動作のうち 2 つが ON になる。<b>aggression</b>: 近くの敵を自分から攻撃しに行く／<b>hunting</b>: 近くの動物を狩る (このプロジェクトでは次の行のとおり OFF に戻している)。他の反射動作 (危険回避、自衛、詰まり脱出、アイテム拾い、松明設置など) は同じ<span class="eff">初回の試行で採集が中断されたのは aggression のため</span></td></tr>
+      <tr><td>動物を自動で狩る反射動作を切る<br><code>modes.hunting</code><br><small><code>settings/common-profile.json</code> の <code>modes</code></small></td><td>survival では ON (assistant では OFF)</td><td class="new">OFF。ほかの反射動作は survival のまま (2026-12-16 から)</td>
+        <td>手が空いている (コマンドを実行していない) 間、8 ブロック以内に大人の牛・鶏・豚・羊・ウサギ・ラマ・ムーシュルームがいると、LLM の判断なしに攻撃しに行く動作が止まる。cake の試し打ち 1 で、牛乳と卵が要るのに牛 4・鶏 4 を倒していた (luna-luna。自動の狩りが 23 回)。baseline は自分で気づいて <code>!setMode</code> で切っていた。ピースフルでは空腹が減らず、食料のための狩りは要らない。必要ならボットは <code>!attack</code> で狩れ、<code>!setMode</code> で ON にも戻せる。反射動作ごとの実行回数は指標 <code>bot.mode_runs_by_name</code> に残す</td></tr>
       <tr><td>プロンプトの並び順と送り方<br><small><code>settings/common-profile.json</code> の <code>conversing</code></small></td>
         <td>説明文を「自己紹介・目標 → 記憶 → 今の状況 → コマンドの説明 → 会話例 → 注意」の順に並べ、会話の最初の部分と 1 つのメッセージにまとめて送る</td>
         <td class="new">「自己紹介・目標 → コマンドの説明」までを独立した system のメッセージにして先に送り、その後ろに「記憶 → 会話例 → 今の状況 → 注意」と会話を置く (文面は本家のまま、並び順だけを変更)</td>
@@ -197,8 +199,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
         <td>人がゲーム内で観戦するときだけ使う。観戦者が試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち、入ったら管理者・スペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、目標の与え直し、1 分ごとのトークンと呼び出しの状況を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
-        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)</td></tr>
-      <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)。反射動作 (モード) が LLM の判断なしに動いた回数を、全体と種類ごとに数える (<code>bot.mode_runs</code>、<code>bot.mode_runs_by_name</code>。Mindcraft が動作のたびに出す「Mode 〇〇 finished executing」から。中断されたものも含む)</td></tr>
+      <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、反射動作の設定 (<code>modes</code>: survival と同じで hunting だけ OFF)、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival)、<code>low_level_controls</code> (true)、<code>action_timeout_mins</code> (3)、<code>hide_disabled_new_action</code> (true)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。起動前にボットの記憶のファイル (<code>mindcraft/bots/*/memory.json</code>) を消す (再起動で前の記録が読み込まれないように)。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
@@ -251,7 +253,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         }
     }
 }</code></pre>
-    <p class="hint">これに、全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、並び替えたプロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+    <p class="hint">これに、全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、反射動作 (hunting は OFF)、並び替えたプロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
 
     <h4>各項目と、本家の既定プロファイル (<code>andy.json</code>) との違い</h4>
     <div class="scroll"><table class="stack">
@@ -268,8 +270,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       </tbody>
     </table></div>
 
-    <h4>このプロファイルで動くときの反射動作 <span class="hint">(全条件共通。1 ページ目の <code>base_profile: survival</code>)</span></h4>
-    <p class="hint">LLM を呼ばずに、コードが直接行う動作。本家の既定 (assistant) との違いは aggression と hunting だけ。</p>
+    <h4>このプロファイルで動くときの反射動作 <span class="hint">(全条件共通。1 ページ目の <code>base_profile: survival</code> と、共通の項目の <code>modes</code>)</span></h4>
+    <p class="hint">LLM を呼ばずに、コードが直接行う動作。本家の既定 (assistant) との違いは aggression だけ (survival では hunting も ON だが、<code>settings/common-profile.json</code> の <code>modes</code> で全条件 OFF にしている)。</p>
     <div class="scroll"><table class="stack">
       <thead><tr><th>反射動作</th><th>状態</th><th>内容</th></tr></thead>
       <tbody>
@@ -277,7 +279,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <tr><td>unstuck</td><td>ON</td><td>同じ場所にしばらく留まったら抜け出そうとする</td></tr>
         <tr><td>self_defense</td><td>ON</td><td>その場で、届く敵を叩き、弓があれば撃つ</td></tr>
         <tr><td>aggression</td><td class="new">ON (本家の既定は OFF)</td><td>近くの敵を自分から攻撃しに行く。他の行動を中断する</td></tr>
-        <tr><td>hunting</td><td class="new">ON (本家の既定は OFF)</td><td>手が空いているとき、近くの動物を狩る</td></tr>
+        <tr><td>hunting</td><td>OFF (本家の既定と同じ。survival の ON を共通の項目で OFF に戻している、2026-12-16 から)</td><td>手が空いているとき、近くの動物を狩る。ケーキの材料の牛・鶏を倒してしまうため切った</td></tr>
         <tr><td>item_collecting</td><td>ON</td><td>手が空いているとき、近くに落ちているアイテムを拾う</td></tr>
         <tr><td>torch_placing</td><td>ON</td><td>手が空いていて周りに松明が無ければ置く</td></tr>
         <tr><td>door_closing</td><td>ON</td><td>通ったドアやゲートを閉める</td></tr>
@@ -340,7 +342,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     },
     &quot;memory_summary_async&quot;: true
 }</code></pre>
-    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、反射動作 (hunting は OFF)、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
 
     <h4>各項目と、baseline-luna との違い</h4>
     <div class="scroll"><table class="stack">
