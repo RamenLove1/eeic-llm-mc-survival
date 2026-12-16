@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>89717cc</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>cad3bdd</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
   </div>
 </header>
 
@@ -110,6 +110,10 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <td>上限なし (時間の上限があるのはコード生成だけで、それも既定で無効)。コマンドが終わらなければ、いつまでも続く</td>
         <td class="new">3 分。時間の上限を持たないコマンドが 3 分を超えたら止め、「The 〇〇 command took longer than 3 minutes and was stopped.」を会話に入れる (2026-12-16 から)</td>
         <td>試し打ち 3 で、<code>!collectBlocks</code> が掘り直しを繰り返して 4 分終わらず、その間 LLM も上段も呼ばれなかったため。止まると結果が下段に返るので、下段が別のやり方を考え、上段も次の確認で気づける。長い移動や大量の採集が 3 分で切られることはあるが、下段は続きを指示できる。<b>どのコマンドにも同じくかかる汎用の安全策</b>。本家の時間切れの印 (<code>timedout</code>) が一度立つと戻らない不具合も、あわせて直した</td></tr>
+      <tr><td>無効のコード生成を見せない<br><code>hide_disabled_new_action</code> <small>(settings/common.json)</small></td>
+        <td>コード生成 (<code>!newAction</code>) は既定で無効なのに、コマンドの説明に載ったまま。会話例 26 件のうち 6 件が <code>!newAction</code> を使う (「複雑な建物には newAction を使うべき」など)。使おうとすると「無効」と断られる</td>
+        <td class="new">コード生成が無効のときは、<code>!newAction</code> をコマンドの説明から外し、それを使う会話例 6 件も選ぶ候補から外す (20 件から選ぶ)。<code>!fillBlocks</code> の説明の「newAction より速い」という一文も除く (2026-12-16 から)</td>
+        <td>試し打ちで毎回、ポータルの建設を <code>!newAction</code> に丸ごと任せようとして断られ、1 手ずつ無駄にしていたため。使えない機能を見せないだけで、できることは変わらない。会話例は単語の重なりで 2 件選ばれるので、建設の場面で <code>!newAction</code> の例が選ばれやすかった</td></tr>
 </tbody>
   </table></div>
 
@@ -171,6 +175,8 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。単体テスト <code>tests/unit/low_level.test.js</code> (8 件)</td></tr>
       <tr><td>コマンドの時間の上限</td><td>設定 <code>action_timeout_mins</code> (本家の既定と同じく上限なし (-1)。このプロジェクトは <code>settings/common.json</code> で 3)<br><small><code>commands/actions.js</code>、<code>action_manager.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
         <td>自分の時間の上限を持たないコマンドすべてに、この上限をかける (本家の行動管理の時間切れの仕組みを使う)。時間切れのときは、コマンドの名前を挙げて止めたことを会話に入れる (本家の文言「Code execution timed out」はコードを書いていないのに紛らわしいため。コード生成のときは本家の文言のまま)。本家では、時間切れの印が一度立つと以後のすべての行動が時間切れ扱いになっていた (時間の上限が実際には使われていなかったため表に出なかった) ので、行動ごとに戻すようにした。単体テスト <code>tests/unit/action_timeout.test.js</code> (2 件)</td></tr>
+      <tr><td>無効のコード生成を見せない</td><td>設定 <code>hide_disabled_new_action</code> (本家と同じく既定は OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>agent.js</code>、<code>models/prompter.js</code>、<code>commands/index.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
+        <td>コード生成が無効 (<code>allow_insecure_coding</code> が false) のときだけ働く。<code>!newAction</code> を使えないコマンドとして説明から外し、<code>"newAction"</code> を含む会話例を候補から外し、ほかのコマンドの説明から <code>newAction</code> に触れる文を除く (対象は <code>newAction</code> だけ。<code>click</code> などの一般的な語は除かない)。単体テスト 1 件 (<code>tests/unit/low_level.test.js</code>)</td></tr>
       <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
         <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない。上段の呼び出しには <code>"role": "planner"</code> (上段の本体) / <code>"planner-side"</code> (上段の横の処理) が付く (luna-luna のように上段と下段が同じモデルでも分けて数えるため)。行動のための呼び出しには付かない</td></tr>
       <tr><td><b>上段 (計画を立てる層)</b> <span class="pill">研究上の改善</span></td><td>プロファイルに <code>"planner": {"model": …}</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/planner.js</code> (新規)、<code>agent.js</code>、<code>self_prompter.js</code></small></td>
@@ -193,7 +199,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
         <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)</td></tr>
       <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
-      <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival)、<code>low_level_controls</code> (true)、<code>action_timeout_mins</code> (3)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
+      <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival)、<code>low_level_controls</code> (true)、<code>action_timeout_mins</code> (3)、<code>hide_disabled_new_action</code> (true)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
         <td>開発用サーバーにボットを 1 回接続する。キーを読み込み、共通設定を適用して起動。起動前にボットの記憶のファイル (<code>mindcraft/bots/*/memory.json</code>) を消す (再起動で前の記録が読み込まれないように)。1 回ごとに <code>runs/&lt;日時&gt;/</code> を作り、コンソールログとトークン使用量に加えて、条件を後から特定するための記録 (<code>meta.json</code>: 親と mindcraft のコミット、未コミットの変更の有無と差分、適用した設定、Node・Java のバージョン、サーバーの jar と設定ファイルのチェックサム。プロファイルと <code>server.properties</code> の写し) を保存 (<code>scripts/snapshot_run.py</code>)。未コミットの変更があると警告を出す</td></tr>
       <tr><td>目標の与え直し</td><td><code>scripts/mindserver_cmd.mjs</code><br><small>実験の実行が自動で使う</small></td><td>Mindcraft の MindServer に本家から備わっている、外からコマンドを実行させる機能 (<code>run-command</code>) を使い、管理者 (ADMIN) として <code>!goal</code> を実行させる。Mindcraft のコードは変えていない。本家の仕組みのとおり、ボットの次のプロンプトには「ADMIN があなたに !goal(…) を実行した」という一文が入り、チャットには「*ADMIN used goal*」と出る</td></tr>
@@ -289,7 +295,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <li>出力トークンの上限は送っていない (本家と同じ。プロファイルに <code>max_tokens</code> を書いたときだけ送る作り)。</li>
       <li>推論の深さの既定値: gpt-5.4-mini (本家の既定) は none、gpt-6-luna は medium (どちらも OpenAI の公式ページ)。gpt-6-luna は講義の API でも実測で確認した: 指定しないときの推論トークンは、考える必要のある問題 3 回で平均約 4,800 (medium を指定すると約 5,000、low だと約 1,300)。プロファイルに書いた値が Mindcraft を通して API に届くことも確認した (none を送ると推論 0)。</li>
       <li>実際のプレイ中は、1 回あたりの出力は約 130 トークンで、そのうち推論は約 80。Mindcraft の 1 回ごとの判断 (次にどのコマンドを使うか) は単純なため、medium でも深く考える場面が少ない。</li>
-      <li>コードを書く機能 (<code>!newAction</code>) は無効。ただしコマンドの説明には載ったままなので、モデルが使おうとして「無効」と返されることがある。</li>
+      <li>コードを書く機能 (<code>!newAction</code>) は無効。本家ではコマンドの説明に載ったままで、モデルが使おうとして「無効」と返されることがあった。このプロジェクトでは、共通の設定 <code>hide_disabled_new_action</code> で説明と会話例から外している (1 ページ目)。</li>
     </ul>
 
     <h4>実測 <span class="hint">(開発用サーバーと動作確認の試行。参考値)</span></h4>
@@ -500,7 +506,7 @@ Respond with only one JSON object, with these fields:
     <p class="hint"><b>目標をやめたとき:</b> ネザーに入る前にボットが目標をやめたら (<code>!endGoal</code>、または自律モードの停止)、実験の実行が同じ目標を与え直し、回数を記録する (<code>reissue_goal: true</code>)。最初の監視付きの試し打ちは、この仕組みとピースフルの設定を入れる前に、開発用サーバーで行った。</p>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- cake ---------- -->
@@ -544,7 +550,7 @@ Respond with only one JSON object, with these fields:
     <p class="hint">比べる指標: 到達までの秒数、上限内に到達した割合、死亡回数、到達までのトークン数と API 呼び出し回数。</p>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- items-20min ---------- -->
@@ -576,7 +582,7 @@ Respond with only one JSON object, with these fields:
     </ul>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
   <!-- ---------- survival-basic ---------- -->
@@ -629,7 +635,7 @@ Respond with only one JSON object, with these fields:
     </ul>
 
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
     <h4>1 回の試行の流れ <span class="hint">(<code>scripts/run-experiment.sh</code>)</span></h4>
     <ol class="facts">
       <li>試行専用のサーバーを用意し、シード 20261215・Normal で新しいワールドを作る (ポート 25590。開発用サーバーとは別)。</li>
@@ -652,7 +658,7 @@ Respond with only one JSON object, with these fields:
       </tbody>
     </table></div>
     <h4>このベンチで使う設定</h4>
-    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>render_bot_view</code> true) と、survival-basic と同じ目標 (<code>init_goal</code>) だけを使う。</p>
+    <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、survival-basic と同じ目標 (<code>init_goal</code>) だけを使う。</p>
     <p class="hint">参考: 段階を明示した目標での動作確認 (baseline-luna、1 回) では、2 分で API 呼び出し 12 回、84 秒で石のツルハシ (5 段階目) まで到達、死亡なし、約 5.7 万トークンだった。</p>
   </div>
 
@@ -676,7 +682,7 @@ Respond with only one JSON object, with these fields:
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> (<code>$PLAN</code>)、<code>agent.js</code> (開始時の自律モード、上段との接続)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加)、<code>self_prompter.js</code> (止まったときの通知)、<code>history.js</code> (要約の切り替え)、<code>commands/actions.js</code> と <code>commands/index.js</code> (低いレベルの操作と限界の一文、コマンドの時間の上限)、<code>action_manager.js</code> (時間切れの文言と印)、新規の <code>planner.js</code>・<code>library/low_level.js</code> と単体テスト <code>tests/unit/history_async.test.js</code>・<code>tests/unit/low_level.test.js</code>・<code>tests/unit/action_timeout.test.js</code> だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> (<code>$PLAN</code>)、<code>agent.js</code> (開始時の自律モード、上段との接続)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加)、<code>self_prompter.js</code> (止まったときの通知)、<code>history.js</code> (要約の切り替え)、<code>commands/actions.js</code> と <code>commands/index.js</code> (低いレベルの操作と限界の一文、コマンドの時間の上限)、<code>action_manager.js</code> (時間切れの文言と印)、<code>models/prompter.js</code> の会話例の選び方 (無効の newAction の例を除く)、新規の <code>planner.js</code>・<code>library/low_level.js</code> と単体テスト <code>tests/unit/history_async.test.js</code>・<code>tests/unit/low_level.test.js</code>・<code>tests/unit/action_timeout.test.js</code> だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">

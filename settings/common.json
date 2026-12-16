@@ -1,7 +1,8 @@
 {
-    "_comment": "Mindcraft settings applied to every run and every profile (overrides mindcraft/settings.js). The port and init_message are added per run. low_level_controls: offer aim, click and holdKeys (a player's mouse and keys) for what no other command can do (Mindcraft's default is off). action_timeout_mins: stop a command that runs longer than 3 minutes and tell the model (Mindcraft's default is no limit).",
+    "_comment": "Mindcraft settings applied to every run and every profile (overrides mindcraft/settings.js). The port and init_message are added per run. low_level_controls: offer aim, click and holdKeys (a player's mouse and keys) for what no other command can do (Mindcraft's default is off). action_timeout_mins: stop a command that runs longer than 3 minutes and tell the model (Mindcraft's default is no limit). hide_disabled_new_action: with code writing off (Mindcraft's default), leave newAction out of the command docs and the examples.",
     "base_profile": "survival",
     "render_bot_view": true,
     "low_level_controls": true,
-    "action_timeout_mins": 3
+    "action_timeout_mins": 3,
+    "hide_disabled_new_action": true
 }
