@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>bfd3f5a</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>2124a34</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
   </div>
 </header>
 
@@ -349,12 +349,14 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <div class="scroll"><table class="stack">
       <thead><tr><th>上段が見るもの</th><th>上段が返すもの (JSON)</th></tr></thead>
       <tbody><tr>
-        <td>呼ばれたきっかけ、全体の目標、今の小目標 (下段が取り組み中か、止まっているか)、自分の計画と方針、自分の記録、自分の記憶と履歴、ボットの今の状況 (下段の <code>$STATS</code> と同じ <code>!stats</code>・<code>!entities</code>・<code>!nearbyBlocks</code> と、<code>!inventory</code>)、下段の記憶、下段の直近の会話 (要約のときは、要約する古い部分と新しい部分を分けて)。<b>下段と同じ情報だけ</b>で、特別な知覚は無い。経過時間も見せない</td>
+        <td>呼ばれたきっかけ、全体の目標、今の小目標 (下段が取り組み中か、止まっているか。何回目の呼び出しで与え、それから何回確認したか、下段がその小目標で何回応答したか)、自分の計画と方針、自分の記録、自分の記憶と履歴、ボットの今の状況 (下段の <code>$STATS</code> と同じ <code>!stats</code>・<code>!entities</code>・<code>!nearbyBlocks</code> と、<code>!inventory</code>)、下段の記憶、下段の直近の会話 (要約のときは、要約する古い部分と新しい部分を分けて)。<b>下段と同じ情報だけ</b>で、特別な知覚は無い。経過時間も見せない</td>
         <td><code>log</code> (自分の履歴に書く判断と理由)、<code>decision</code> (<code>continue</code> 続ける／<code>new_subgoal</code> 差し替える／<code>goal_complete</code> 全体の完了)、<code>subgoal</code>・<code>done_when</code> (完了の条件)・<code>tip</code> (要点)・<code>interrupt</code> (今の行動を止めるか)、<code>plan</code> (計画欄を書き換えるとき)、<code>add_notes</code> (記録の追加)、<code>executor_memory</code> (要約のとき、下段の記憶)</td>
       </tr></tbody>
     </table></div>
 
     <p><b>小目標の大きさ</b>: 上段のプロンプトで、下段は採集・クラフト・採掘・精錬・移動の長い流れを自分で何分も続けられるので、小目標は 1 手ではなく作業の 1 段階にすること、目安として「何もない状態から鉄のツルハシまで (木、作業台、木と石の道具、鉄鉱石、かまど、精錬) で 1 つ。6 つではない」、細かい小目標は下段が失敗した部分にだけ使うこと、を伝える。この指示が無かったときは、上段が 1〜2 コマンドで済む小目標を次々に出し、切り替えのたびに下段が待っていた (<code>docs/records.html</code> の動作確認 1・2)。目安の例は参考用の survival-basic の段階から取った。上段のモデルを変える sol-luna でも同じ指示を使う。</p>
+
+    <p><b>進まない小目標</b>: 上段のプロンプトで、「2〜3 回確認しても目に見えて進んでいなければ、続けずに、詰まっている部分を具体的な手順 (どこへ行き、どのブロックを置く・壊すか、どの順で) に分けた小目標に差し替えるか、やり方を変える」と伝える。そのために、上の「何回確認したか」を見せる。同じ小目標を与え直したとき (下段が止まり、上段が「続ける」と判断したとき) は数え直さない。試し打ち 2 で、ポータルを作る段階が進まないまま 7 回「続ける」が続いたため (<code>docs/records.html</code>)。</p>
 
     <h4>下段への伝え方 (下段から見える変化)</h4>
     <div class="scroll"><table class="stack">
@@ -381,6 +383,9 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <li>上段が全体の完了を宣言すると、上段が <code>!endGoal</code> を実行して下段を止める。実験の実行は、未達成ならこれを合図に目標を与え直す (2 ページ目)。与え直された目標は上段が受ける。</li>
     </ul>
 
+    <h4>プロンプトの記録</h4>
+    <p>本家のプロンプトの記録 (<code>log_all_prompts</code>、環境変数 <code>LOG_ALL</code>) が ON のときは、上段の呼び出しごとの入力と応答も <code>mindcraft/bots/andy/logs/planner_*.txt</code> に残す (下段のプロンプトと同じ場所)。OFF なら何も書かない。</p>
+
     <h4>記録する指標 (baseline-luna と同じ指標に加えて)</h4>
     <ul class="facts">
       <li>トークン: 上段の本体 (<code>tokens.by_role.planner</code>)、横の処理 (<code>planner-side</code>)、下段 (<code>main</code>) に分けて。</li>
@@ -402,6 +407,7 @@ Your job:
 - Work out how to reach the overall goal, break it into a few large subgoals, and give the executor one subgoal at a time. The executor is capable: on its own it carries out long chains of steps (gathering, crafting, mining, smelting, finding its way) and keeps at it for many minutes, so a subgoal should be a whole stage of the work, not a single step. For scale: going from nothing to an iron pickaxe (wood, a crafting table, wooden and stone tools, iron ore, a furnace, smelting) is one subgoal, not six. Give a smaller subgoal only for a part the executor has failed at. Give each subgoal a condition that shows it is done (for example, items in the inventory).
 - Keep a plan: the remaining subgoals in order, and the facts and advice the executor needs (recipes, amounts, where things are, what has not worked). Rewrite it whenever it turns out to be wrong.
 - Each time you are called, judge from the bot&#x27;s status, its inventory and the executor&#x27;s recent conversation how things are going. Keep the current subgoal, replace it (when it is done, wrong, or not working), or declare the overall goal complete. Declare it complete only when the bot&#x27;s status or inventory shows that it has been reached.
+- You are told how many times you have checked the current subgoal since you gave it. If it has made no clear progress over two or three of your checks, do not just continue it: replace it with the part that is stuck, broken into concrete steps (where to go, which blocks to place or break, in what order), or try another approach.
 - Keep notes of facts you will need later (coordinates of places and resources, amounts, what failed and why). You see your notes and your recent log every time you are called.
 
 You are called when the overall goal is given to you (or given again), when the executor stops working on its subgoal, and when the executor&#x27;s conversation gets long: then you also summarize its oldest part into the executor&#x27;s memory, while it keeps working.
