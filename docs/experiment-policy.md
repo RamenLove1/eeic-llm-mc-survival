@@ -114,8 +114,8 @@
 | 条件 | 内容 | 状態 |
 |---|---|---|
 | baseline-luna | 基準条件 | 実装済み |
-| luna-luna | 下段 (行動決定) は baseline-luna と同じ Luna。上段 (Luna、推論 high) が全体の目標を小目標に分けて 1 つずつ与え、計画・方針を示し、下段の履歴の要約を書く。履歴の要約で下段を止めない (`memory_summary_async`) | 実装済み (2026-12-16、動作確認のみ) |
-| sol-luna | luna-luna の上段を Sol にする。luna-luna との差は上段のモデルだけ | 未実装 |
+| luna-luna | 下段 (行動決定) は baseline-luna と同じ Luna。上段 (Luna、推論 high) が全体の目標を小目標に分けて 1 つずつ与え、計画・方針を示し、下段の履歴の要約を書く。履歴の要約で下段を止めない (`memory_summary_async`) | 実装済み (2026-12-16、試し打ちのみ) |
+| sol-luna | luna-luna の上段を Sol (gpt-6.1-sol、推論 high) にする。luna-luna との差は上段のモデルだけ | 実装済み (2026-12-16、試し打ちのみ) |
 | sol-only | 行動決定も Sol で行う。高価だが強いモデルによる参照点 | 未実装 |
 | +decision | Gemini Decision 1 による反射の調停・上位層の呼び出し判定 | 未実装 |
 | +fair-perception | 視線の通らないブロック・エンティティを知覚から除外 (人間と同等の条件) | 未実装 |

@@ -225,6 +225,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <span class="grp">プロファイル</span>
     <button role="tab" data-sp="s-baseline-luna">baseline-luna</button>
     <button role="tab" data-sp="s-luna-luna">luna-luna</button>
+    <button role="tab" data-sp="s-sol-luna">sol-luna</button>
     <button role="tab" data-sp="s-planned">今後のプロファイル</button>
     <span class="grp">ベンチマーク</span>
     <button role="tab" data-sp="s-enter-nether">enter-nether</button>
@@ -312,7 +313,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <div class="sub" id="s-luna-luna" role="tabpanel" hidden>
     <h3>luna-luna <span class="hint">プロファイル ／ <code>profiles/luna-luna.json</code> ／ 上下 2 段の構成 (上段も Luna)</span></h3>
     <p>行動を決めるモデル (<b>下段</b>) は baseline-luna と同じ gpt-6-luna (推論 medium) のまま、その上に<b>計画を立てるモデル (上段)</b> を置いた構成です。上段も gpt-6-luna (推論 high)。後で作る sol-luna (上段だけを gpt-6.1-sol にする) と比べると、<b>上段のモデルの違いだけ</b>で、全体を見る力の差を比べられます。先に Luna で作ったのは、仕組みを確かめる段階の消費 (Sol の予算は 1,000 万トークン) を抑えるためです。</p>
-    <div class="box"><b>状態: 動作確認のみ。</b> enter-nether を 5 分に縮めて動かし、上段が設計どおりに働くことを確かめた (<code>docs/records.html</code>)。試し打ち・比較実験はまだ。</div>
+    <div class="box"><b>状態: 試し打ちのみ。</b> enter-nether を 5 分に縮めた動作確認のあと、enter-nether (試し打ち 1〜4) と cake (試し打ち 1) で試した (<code>docs/records.html</code>)。比較実験はまだ。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -457,6 +458,62 @@ Respond with only one JSON object, with these fields:
     </details>
   </div>
 
+  <!-- ---------- sol-luna ---------- -->
+  <div class="sub" id="s-sol-luna" role="tabpanel" hidden>
+    <h3>sol-luna <span class="hint">プロファイル ／ <code>profiles/sol-luna.json</code> ／ 上下 2 段の構成 (上段が Sol)</span></h3>
+    <p>luna-luna の<b>上段のモデルだけ</b>を gpt-6.1-sol (推論 high) に変えた構成です。下段 (行動を決めるモデル) は baseline-luna・luna-luna と同じ gpt-6-luna (推論 medium)。上段の仕組み (呼ばれるとき、見るもの・返すもの、下段への伝え方、履歴と記録の整理、うまくいかないとき) とプロンプトは luna-luna とまったく同じなので、説明は luna-luna のタブを見てください。luna-luna と比べると、全体を見る力 (上段のモデル) の差だけを比べられます。</p>
+    <div class="box"><b>状態: 試し打ちのみ。</b> 2026-12-16 に作成し、cake で 1 回試した (<code>docs/records.html</code> の cake 試し打ち 2)。上段の呼び出し 15 回はすべて読める応答で、応答時間の中央値 23 秒、上段のトークンは 30 分で約 14 万だった。比較実験はまだ。</div>
+
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;model&quot;: {
+        &quot;api&quot;: &quot;openai&quot;,
+        &quot;model&quot;: &quot;gpt-6-luna&quot;,
+        &quot;params&quot;: {
+            &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+            &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+            &quot;reasoning_effort&quot;: &quot;medium&quot;
+        }
+    },
+    &quot;planner&quot;: {
+        &quot;model&quot;: {
+            &quot;api&quot;: &quot;openai&quot;,
+            &quot;model&quot;: &quot;gpt-6.1-sol&quot;,
+            &quot;params&quot;: {
+                &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+                &quot;api_key_env&quot;: &quot;EEIC_SOL_API_KEY&quot;,
+                &quot;reasoning_effort&quot;: &quot;high&quot;
+            }
+        },
+        &quot;plan_max_chars&quot;: 3000,
+        &quot;log_max&quot;: 30,
+        &quot;notes_max&quot;: 100,
+        &quot;notes_prune&quot;: 25
+    },
+    &quot;memory_summary_async&quot;: true
+}</code></pre>
+    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、反射動作 (hunting は OFF)、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+
+    <h4>luna-luna との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>luna-luna</th><th>sol-luna</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>上段のモデル <code>planner.model.model</code></td><td>gpt-6-luna</td><td class="new">gpt-6.1-sol</td><td>講義の API の強いモデル。推論の深さは luna-luna と同じ high にそろえる</td></tr>
+        <tr><td>上段の API キー <code>planner.model.params.api_key_env</code></td><td><code>EEIC_LUNA_API_KEY</code></td><td class="new"><code>EEIC_SOL_API_KEY</code></td><td>講義の API はモデルごとにキーが違う。キーの値はリポジトリに入れず、起動時に読み込む環境変数の名前だけを書く</td></tr>
+        <tr><td>それ以外 (下段のモデル、計画欄 3,000 字、上段の履歴 30 件、記録 100 / 25 件、<code>memory_summary_async</code>)</td><td colspan="2">同じ</td><td>上段の横の処理 (履歴の要約、記録の削除) も上段と同じモデル (Sol) で行う</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>実際の動きで変わりうること</h4>
+    <ul class="facts">
+      <li><b>上段の応答時間</b>: Sol (high) は長い答えで 273 秒かかったことがある (<code>docs/records.html</code> の計測 6。Luna (medium) は 78 秒)。上段の応答を待つ間、下段は止まらず動き続けるが、下段が小目標をやめて上段を呼んだときは、次の小目標が来るまで待つ。応答時間は上段の判断の質と並ぶ、この構成の性質として記録する。</li>
+      <li><b>予算</b>: 講義の予算は Sol が 1,000 万トークン (Luna は 1 億)。luna-luna の上段は 30 分で約 15 万トークンだった (cake の試し打ち 1)。Sol の消費は <code>tokens.by_role.planner</code> と <code>planner-side</code> で試行ごとに分かる。</li>
+    </ul>
+
+    <h4>記録する指標</h4>
+    <p>luna-luna と同じ (baseline-luna の指標に、役割ごとのトークンと上段の活動を加えたもの)。<code>tokens.models</code> に、実際に応答した 2 つのモデルの版が残る。</p>
+  </div>
+
   <!-- ---------- planned ---------- -->
   <div class="sub" id="s-planned" role="tabpanel" hidden>
     <h3>今後のプロファイル <span class="pill">未作成</span></h3>
@@ -465,7 +522,6 @@ Respond with only one JSON object, with these fields:
       <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th><th>ねらい</th></tr></thead>
       <tbody>
         <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする</td><td>高価だが強いモデルによる参照点。安価な構成がどこまで迫れるかを見る。予算 (1,000 万トークン) に注意</td></tr>
-        <tr><td>sol-luna</td><td>luna-luna の上段を gpt-6.1-sol にする (ほかは luna-luna と同じ)</td><td>上段のモデルだけを変え、全体を見る力の差を比べる。安価な Luna の下段を、強い Sol の上段が導く構成</td></tr>
         <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td><td>呼び出しの遅れを補い、呼び出し回数を減らす</td></tr>
         <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す</td><td>人間と同等の条件で測る</td></tr>
       </tbody>
