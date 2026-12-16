@@ -9,10 +9,12 @@ Sources, in order of trust:
 
 usage (standalone): python3 -I collect_metrics.py <trial_dir> <bench.json> <join_time_iso>
 """
+import hashlib
 import json
 import re
 import statistics
 import sys
+import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -21,9 +23,18 @@ NOT_DEATH = re.compile(r'^(joined the game|left the game|lost connection|has mad
                        r'has completed the challenge|has reached the goal|issued server command)')
 
 
-def _one_json(folder):
-    files = sorted(Path(folder).glob('*.json'))
-    return json.loads(files[0].read_text()) if files else {}
+def offline_uuid(name):
+    """The UUID an offline-mode server gives a player name (the server runs with online-mode=false)."""
+    h = bytearray(hashlib.md5(('OfflinePlayer:' + name).encode()).digest())
+    h[6] = h[6] & 0x0f | 0x30
+    h[8] = h[8] & 0x3f | 0x80
+    return str(uuid.UUID(bytes=bytes(h)))
+
+
+def _bot_json(folder):
+    """The bot's own stats / advancements file. A person watching (--watch) has a file of their own there too."""
+    path = Path(folder) / f'{offline_uuid(BOT)}.json'
+    return json.loads(path.read_text()) if path.exists() else {}
 
 
 def _seconds_since(join, when):
@@ -82,14 +93,31 @@ def token_usage(path):
     if not rows:
         return {'calls': 0}
     tot = {k: sum(r.get(k) or 0 for r in rows) for k in ('prompt', 'cached', 'completion', 'reasoning')}
+    # role: what the call was for, when it was not the bot playing (e.g. 'planner', 'planner-side'); 'main' otherwise
+    by_role = {}
+    for r in rows:
+        b = by_role.setdefault(r.get('role') or 'main', {'calls': 0, 'prompt': 0, 'cached': 0, 'completion': 0,
+                                                         'reasoning': 0})
+        b['calls'] += 1
+        for k in ('prompt', 'cached', 'completion', 'reasoning'):
+            b[k] += r.get(k) or 0
+    for b in by_role.values():
+        b['total'] = b['prompt'] + b['completion']
     return {'calls': len(rows), **tot, 'total': tot['prompt'] + tot['completion'],
             'latency_median_ms': statistics.median(r['ms'] for r in rows),
-            'models': sorted({r.get('served_model') or r['model'] for r in rows})}
+            'models': sorted({r.get('served_model') or r['model'] for r in rows}),
+            'by_role': by_role}
 
 
 def bot_activity(path):
     text = path.read_text(errors='replace') if path.exists() else ''
     cmds = re.findall(r'^executing command: (!\w+)', text, re.M)
+    # commands the planner ran on the bot (planner.js prints a line before each) are not the bot's own
+    for name, marker in (('!goal', r'^\[planner\] subgoal \d+: '), ('!stop', r'^\[planner\] stopping the current action'),
+                         ('!endGoal', r'^Planner declared the overall goal complete\.')):
+        for _ in re.findall(marker, text, re.M):
+            if name in cmds:
+                cmds.remove(name)
     return {'commands': len(cmds),
             'commands_by_name': {c: cmds.count(c) for c in sorted(set(cmds))},
             'lookAt': cmds.count('!lookAt'),
@@ -99,11 +127,32 @@ def bot_activity(path):
             'self_prompt_gave_up': text.count('Stopping auto-prompting.')}
 
 
+def planner_activity(path):
+    """What the planner did (mindcraft src/agent/planner.js prints '[planner] ...'). None without a planner."""
+    text = path.read_text(errors='replace') if path.exists() else ''
+    if '[planner]' not in text:
+        return None
+    calls = re.findall(r'^\[planner\] call \d+: (\w+)$', text, re.M)
+    times = [int(t) for t in re.findall(r'^\[planner\] call \d+ answered in (\d+) ms', text, re.M)]
+    return {'calls': len(calls),
+            'calls_by_event': {c: calls.count(c) for c in sorted(set(calls))},
+            'latency_median_ms': statistics.median(times) if times else None,
+            'subgoals': len(re.findall(r'^\[planner\] subgoal \d+: ', text, re.M)),
+            'interrupts': text.count('[planner] stopping the current action'),
+            'unreadable_responses': len(re.findall(r'^\[planner\] call \d+ answered in \d+ ms \(could not be read\)', text, re.M)),
+            'failed_calls': len(re.findall(r'^\[planner\] call \d+ failed', text, re.M)),
+            'declared_complete': text.count('Planner declared the overall goal complete.'),
+            # the bot tried to set a goal itself, and was told the planner sets them
+            'executor_goal_refused': text.count('Your planner gives you your goals'),
+            'log_summaries': text.count('[planner] log summarized'),
+            'notes_pruned': text.count('[planner] deleted ')}
+
+
 def collect(trial_dir, bench, join, stopped=None):
     trial_dir = Path(trial_dir)
     world = trial_dir / 'server' / 'world'
-    stats = _one_json(world / 'stats').get('stats', {})
-    adv = _one_json(world / 'advancements')
+    stats = _bot_json(world / 'stats').get('stats', {})
+    adv = _bot_json(world / 'advancements')
     custom = stats.get('minecraft:custom', {})
 
     deaths = death_events(trial_dir / 'server' / 'logs' / 'latest.log', join)
@@ -127,6 +176,7 @@ def collect(trial_dir, bench, join, stopped=None):
         'items': items_obtained(adv, join) if bench.get('score', {}).get('type') == 'distinct_items' else None,
         'tokens': token_usage(trial_dir / 'usage.jsonl'),
         'bot': bot_activity(trial_dir / 'console.log'),
+        'planner': planner_activity(trial_dir / 'console.log'),
     }
 
 

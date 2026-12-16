@@ -28,6 +28,10 @@ NUMERIC = [
     ('bot.api_errors', 'API エラー'),
     ('bot.self_prompt_gave_up', '自律モードが止まった回数 (3 回続けてコマンドなし)'),
     ('goal_reissued', '目標を与え直した回数'),
+    ('tokens.by_role.planner.total', '上段のトークン (上段のある構成)'),
+    ('planner.calls', '上段の呼び出し (上段のある構成)'),
+    ('planner.subgoals', '上段が与えた小目標 (上段のある構成)'),
+    ('planner.latency_median_ms', '上段の応答時間の中央値 (ms)'),
 ]
 
 

@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>3dd8667</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>bfd3f5a</code> (work ブランチ) ／ 最終更新 2026-12-16</p>
   </div>
 </header>
 
@@ -160,7 +160,13 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>プロンプトの固定部分を分けて送る</td><td>プロンプトの雛形に区切りの印 <code>&lt;&lt;&lt;CACHE_BREAK&gt;&gt;&gt;</code> を書く<br><small><code>src/models/gpt.js</code></small></td>
         <td>URL を指定した経路 (chat completions) で、印より前を独立した system のメッセージとして送る。この API では、入力のキャッシュがメッセージの区切りの単位でしか効かないため (計測で確認)。印が無ければ今までどおり。公式 API (Responses API) の経路では印を取り除くだけ。Mindcraft のほかのモデルの接続 (Claude など) は印に対応していないので、この雛形はこのプロジェクトの OpenAI 互換の接続でだけ使う</td></tr>
       <tr><td>トークン使用量の記録</td><td>環境変数 <code>USAGE_LOG</code> にファイルパス (起動スクリプトが自動で設定)</td>
-        <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない</td></tr>
+        <td>呼び出しごとに、入力・キャッシュ済み入力・出力・推論のトークン数、遅延、<b>実際に応答したモデルの版</b> (例: gpt-6-luna-2026-09-22。講義側で版が変わっても分かる) を 1 行ずつ記録。本家は記録しない。上段の呼び出しには <code>"role": "planner"</code> (上段の本体) / <code>"planner-side"</code> (上段の横の処理) が付く (luna-luna のように上段と下段が同じモデルでも分けて数えるため)。行動のための呼び出しには付かない</td></tr>
+      <tr><td><b>上段 (計画を立てる層)</b> <span class="pill">研究上の改善</span></td><td>プロファイルに <code>"planner": {"model": …}</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/planner.js</code> (新規)、<code>agent.js</code>、<code>self_prompter.js</code></small></td>
+        <td>2 つ目のモデルが全体の目標を受け、小目標に分けて、行動を決めるモデル (下段) に 1 つずつ与える。詳しくは 3 ページ目の luna-luna のタブ。OFF のときは上段のオブジェクト自体を作らず、追加した分岐 (下段の <code>!goal</code> の扱い、外からの <code>!goal</code> の行き先、開始時の目標、自律モードが止まったときの通知) はどれも何もしない</td></tr>
+      <tr><td>計画欄 <code>$PLAN</code></td><td>プロンプトの雛形に <code>$PLAN</code> を書く<br><small><code>src/models/prompter.js</code></small></td>
+        <td>上段の計画と方針を、見出しと改行ごと下段のプロンプトに入れる。上段が無ければ<b>空文字</b>になる。全条件共通の雛形 (<code>settings/common-profile.json</code>) の記憶欄の直後 (<code>…'$MEMORY'\n$PLAN$EXAMPLES</code>) に置いているが、上段の無い baseline-luna のプロンプトは 1 文字も変わらない (雛形の <code>$PLAN</code> を空にした文字列が、変更前の雛形と一致することを確認済み)</td></tr>
+      <tr><td>履歴の要約を待たない</td><td>プロファイルに <code>"memory_summary_async": true</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/history.js</code></small></td>
+        <td>本家は、会話の履歴が 30 件になると、古い 22 件を先に取り除き、要約が終わるまでボットが待つ。ON にすると、要約の間もボットは止まらず、履歴は 30 件を超えて増え続ける。要約が終わったら、要約に渡した 22 件だけを取り除く (その間に増えた分は残す)。上段と組み合わせると、上段が要約を書く (上段は high で 10 秒以上かかるため)。単体でも ON にでき、上段の効果と切り分けられる。単体テスト <code>tests/unit/history_async.test.js</code> (2 件) を追加</td></tr>
     </tbody>
   </table></div>
 
@@ -169,9 +175,11 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
-        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code></td></tr>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味</td></tr>
+      <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
+        <td>人がゲーム内で観戦するときだけ使う。観戦者が試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち、入ったら管理者・スペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、目標の与え直し、1 分ごとのトークンと呼び出しの状況を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
-        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る</td></tr>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)</td></tr>
       <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival) と、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
@@ -196,6 +204,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <div class="subtabs" role="tablist" aria-label="プロファイル・ベンチマーク">
     <span class="grp">プロファイル</span>
     <button role="tab" data-sp="s-baseline-luna">baseline-luna</button>
+    <button role="tab" data-sp="s-luna-luna">luna-luna</button>
     <button role="tab" data-sp="s-planned">今後のプロファイル</button>
     <span class="grp">ベンチマーク</span>
     <button role="tab" data-sp="s-enter-nether">enter-nether</button>
@@ -279,6 +288,146 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     </ul>
   </div>
 
+  <!-- ---------- luna-luna ---------- -->
+  <div class="sub" id="s-luna-luna" role="tabpanel" hidden>
+    <h3>luna-luna <span class="hint">プロファイル ／ <code>profiles/luna-luna.json</code> ／ 上下 2 段の構成 (上段も Luna)</span></h3>
+    <p>行動を決めるモデル (<b>下段</b>) は baseline-luna と同じ gpt-6-luna (推論 medium) のまま、その上に<b>計画を立てるモデル (上段)</b> を置いた構成です。上段も gpt-6-luna (推論 high)。後で作る sol-luna (上段だけを gpt-6.1-sol にする) と比べると、<b>上段のモデルの違いだけ</b>で、全体を見る力の差を比べられます。先に Luna で作ったのは、仕組みを確かめる段階の消費 (Sol の予算は 1,000 万トークン) を抑えるためです。</p>
+    <div class="box"><b>状態: 動作確認のみ。</b> enter-nether を 5 分に縮めて動かし、上段が設計どおりに働くことを確かめた (<code>docs/records.html</code>)。試し打ち・比較実験はまだ。</div>
+
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;model&quot;: {
+        &quot;api&quot;: &quot;openai&quot;,
+        &quot;model&quot;: &quot;gpt-6-luna&quot;,
+        &quot;params&quot;: {
+            &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+            &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+            &quot;reasoning_effort&quot;: &quot;medium&quot;
+        }
+    },
+    &quot;planner&quot;: {
+        &quot;model&quot;: {
+            &quot;api&quot;: &quot;openai&quot;,
+            &quot;model&quot;: &quot;gpt-6-luna&quot;,
+            &quot;params&quot;: {
+                &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+                &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+                &quot;reasoning_effort&quot;: &quot;high&quot;
+            }
+        },
+        &quot;plan_max_chars&quot;: 3000,
+        &quot;log_max&quot;: 30,
+        &quot;notes_max&quot;: 100,
+        &quot;notes_prune&quot;: 25
+    },
+    &quot;memory_summary_async&quot;: true
+}</code></pre>
+    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+
+    <h4>各項目と、baseline-luna との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>baseline-luna</th><th>luna-luna</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>行動を決めるモデル (下段) <code>model</code></td><td>gpt-6-luna、medium</td><td>同じ</td><td>下段の設定は基準条件と同じ。違いは上段から受け取るものだけ</td></tr>
+        <tr><td>上段のモデル <code>planner.model</code></td><td>なし</td><td class="new">gpt-6-luna、<b>high</b></td><td>上段は呼ばれる回数が少ない (5 分で 6 回ほど) ので、深く考えさせる。sol-luna でも high にして、モデル以外をそろえる</td></tr>
+        <tr><td>計画欄の上限 <code>planner.plan_max_chars</code></td><td>―</td><td class="new">3,000 字</td><td>上段が書く計画と方針の長さの上限。上段に伝え、超えた分は切って、切ったことを書き添える</td></tr>
+        <tr><td>上段の履歴 <code>planner.log_max</code></td><td>―</td><td class="new">30 件</td><td>上段は呼ばれるたびに、自分の判断を 1 件ずつ履歴に書く。30 件になったら、古い 22 件 (本家と同じ 75%) を要約して上段の記憶に入れる</td></tr>
+        <tr><td>上段の記録 <code>planner.notes_max</code> / <code>notes_prune</code></td><td>―</td><td class="new">100 件 / 25 件</td><td>座標や個数などのメモ。100 件を超えたら、上段にどの 25 件を消すかを選ばせる</td></tr>
+        <tr><td>履歴の要約を待たない <code>memory_summary_async</code></td><td>OFF (本家どおり)</td><td class="new">ON</td><td>下段の履歴の要約中も下段を止めない (2 ページ目)。上段の効果と切り分けたいときは、これだけを OFF にできる</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>上段が呼ばれるとき</h4>
+    <ol class="facts">
+      <li><b>全体の目標を受けたとき</b>: 開始時 (ベンチマークの目標、<code>init_goal</code>) と、実験の実行が目標を与え直したとき。最初の小目標を決める。</li>
+      <li><b>下段が小目標をやめたとき</b>: 下段が <code>!endGoal</code> を使ったか、3 巡続けてコマンドを出さずに自律モードが止まったとき。完了か諦めかの区別は Mindcraft に無いので、上段が持ち物と会話から判断し、次の小目標を決める (または同じ小目標を与え直す)。</li>
+      <li><b>下段の履歴が 30 件になったとき</b>: 下段の古い 22 件の要約 (下段の記憶) を上段が書く。同時に、進み具合を確かめ、必要なら小目標や計画を変える。下段はその間も動き続ける。</li>
+    </ol>
+    <p>上段の本体の呼び出しは 1 回に 1 つで、重なったら順番に待つ。待っている間に小目標が変わったら、古い小目標についての呼び出しは捨てる。死亡したときは呼ばない (下段が死亡の通知に対応し、上段は次の呼び出しで結果を知る。道具を失って続けられなければ、下段が小目標をやめるので 2. で呼ばれる)。</p>
+
+    <h4>上段が見るもの・返すもの</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>上段が見るもの</th><th>上段が返すもの (JSON)</th></tr></thead>
+      <tbody><tr>
+        <td>呼ばれたきっかけ、全体の目標、今の小目標 (下段が取り組み中か、止まっているか)、自分の計画と方針、自分の記録、自分の記憶と履歴、ボットの今の状況 (下段の <code>$STATS</code> と同じ <code>!stats</code>・<code>!entities</code>・<code>!nearbyBlocks</code> と、<code>!inventory</code>)、下段の記憶、下段の直近の会話 (要約のときは、要約する古い部分と新しい部分を分けて)。<b>下段と同じ情報だけ</b>で、特別な知覚は無い。経過時間も見せない</td>
+        <td><code>log</code> (自分の履歴に書く判断と理由)、<code>decision</code> (<code>continue</code> 続ける／<code>new_subgoal</code> 差し替える／<code>goal_complete</code> 全体の完了)、<code>subgoal</code>・<code>done_when</code> (完了の条件)・<code>tip</code> (要点)・<code>interrupt</code> (今の行動を止めるか)、<code>plan</code> (計画欄を書き換えるとき)、<code>add_notes</code> (記録の追加)、<code>executor_memory</code> (要約のとき、下段の記憶)</td>
+      </tr></tbody>
+    </table></div>
+
+    <p><b>小目標の大きさ</b>: 上段のプロンプトで、下段は採集・クラフト・採掘・精錬・移動の長い流れを自分で何分も続けられるので、小目標は 1 手ではなく作業の 1 段階にすること、目安として「何もない状態から鉄のツルハシまで (木、作業台、木と石の道具、鉄鉱石、かまど、精錬) で 1 つ。6 つではない」、細かい小目標は下段が失敗した部分にだけ使うこと、を伝える。この指示が無かったときは、上段が 1〜2 コマンドで済む小目標を次々に出し、切り替えのたびに下段が待っていた (<code>docs/records.html</code> の動作確認 1・2)。目安の例は参考用の survival-basic の段階から取った。上段のモデルを変える sol-luna でも同じ指示を使う。</p>
+
+    <h4>下段への伝え方 (下段から見える変化)</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>どこに</th><th>何が入るか</th></tr></thead>
+      <tbody>
+        <tr><td>自律モードの目標 (小目標の文)</td><td>上段が <b>PLANNER として <code>!goal</code> を実行</b>して与える (ADMIN の与え直しと同じ、本家の外からコマンドを実行する経路)。文は「小目標 Done when: 完了の条件 Tip: 要点」。下段の次のプロンプトには、本家の仕組みで「PLANNER ran the command goal prompt="…" on you.」が入る。<code>interrupt</code> のときは先に <code>!stop</code> を実行する (行動は止まるが、自律モードは止まらない)。目標の文は毎巡の問いかけで繰り返されるので、短くする</td></tr>
+        <tr><td>計画欄 <code>$PLAN</code> (新設)</td><td>「Plan and advice from your planner (it gives you one goal at a time: work on your current goal, and use endGoal when it is done or cannot be done):」の見出しの下に、全体の目標と上段の計画・方針。下段に「できないときも endGoal」と伝えるのはこの欄だけ (行き詰まったら上段に戻すため)</td></tr>
+        <tr><td>記憶欄 <code>$MEMORY</code></td><td>上段が書いた要約 (本家の要約と同じ役割、4,000 字で頼み 6,000 字で切る)。下段は自分の記憶として読むので、一人称で、上段に触れずに書かせる。上段の呼び出しが失敗したら、本家どおり下段のモデルが要約する</td></tr>
+        <tr><td>下段自身の <code>!goal</code></td><td>実行されず、「Your planner gives you your goals, so you cannot set one yourself. Keep working on your current goal, and use endGoal when it is done or cannot be done.」が返る (上段の小目標を上書きさせないため)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>上段の履歴・記録の整理 (横の処理)</h4>
+    <p>どちらも上段の本体とは別の呼び出しで、終わるまで上段を止めない。その間に追加された分は対象にしない。</p>
+    <ul class="facts">
+      <li><b>上段の履歴の要約</b>: 30 件になったら、古い 22 件と今の記憶を要約して新しい記憶にし、その 22 件だけを履歴から外す。空の応答なら何もしない。</li>
+      <li><b>記録の削除</b>: 100 件を超えたら、上段に消す 25 件の番号を選ばせ、その番号だけを消す (25 件より多く返しても 25 件まで)。読めなければ今回は消さず、次の機会にやり直す。</li>
+    </ul>
+
+    <h4>うまくいかないとき</h4>
+    <ul class="facts">
+      <li>上段の応答が JSON として読めない (または必要な項目が無い) ときは、1 回だけやり直す。2 回とも駄目なら、その呼び出しは失敗として記録する。</li>
+      <li>失敗したときは、要約なら下段のモデルが本家どおり要約する。それ以外で下段に小目標が無い・止まっているなら、下段に<b>全体の目標そのもの</b>を与える (基準条件と同じ動きになる)。下段を止めたままにしない。</li>
+      <li>上段が全体の完了を宣言すると、上段が <code>!endGoal</code> を実行して下段を止める。実験の実行は、未達成ならこれを合図に目標を与え直す (2 ページ目)。与え直された目標は上段が受ける。</li>
+    </ul>
+
+    <h4>記録する指標 (baseline-luna と同じ指標に加えて)</h4>
+    <ul class="facts">
+      <li>トークン: 上段の本体 (<code>tokens.by_role.planner</code>)、横の処理 (<code>planner-side</code>)、下段 (<code>main</code>) に分けて。</li>
+      <li>上段: 呼び出し回数 (きっかけ別)、応答時間の中央値、与えた小目標の数、行動を止めた回数、読めなかった応答、失敗した呼び出し、完了の宣言、履歴の要約・記録の削除の回数 (<code>planner</code>)。</li>
+    </ul>
+
+    <h4>実測 <span class="hint">(5 分の動作確認。参考値)</span></h4>
+    <ul class="facts">
+      <li>上段の呼び出しは 5 分で 6〜7 回 (目標 1、下段の停止 3〜4、要約 2)。応答時間の中央値は 11〜14 秒 (最長 27 秒)。小目標の切り替えのたびに、下段はこの時間だけ待つ。</li>
+      <li>トークンは 5 分で約 18 万 (上段 約 4 万、下段 約 14 万)。上段の入力は 2 回目以降、固定部分 3,430 トークンがキャッシュされる (上段の入力の 57%)。</li>
+      <li>上段の応答が読めなかったのは 2 回の確認で 1 回 (やり直しで成功)。</li>
+    </ul>
+
+    <details><summary>上段のプロンプト (原文、<code>src/agent/planner.js</code>)</summary>
+    <p>固定部分 (区切りの印 <code>CACHE_BREAK</code> の前。独立したメッセージで送り、入力のキャッシュを効かせる)。<code>$COMMAND_DOCS</code> は下段と同じコマンドの説明:</p>
+<pre><code>You are the planner for $NAME, an AI bot playing Minecraft. You do not act in the game yourself. Another model, the executor, controls $NAME: it works on one goal at a time, which you give it, by using the commands documented below. It sees your plan and advice in its prompt, and it uses endGoal when it thinks its goal is done or cannot be done.
+
+Your job:
+- Work out how to reach the overall goal, break it into a few large subgoals, and give the executor one subgoal at a time. The executor is capable: on its own it carries out long chains of steps (gathering, crafting, mining, smelting, finding its way) and keeps at it for many minutes, so a subgoal should be a whole stage of the work, not a single step. For scale: going from nothing to an iron pickaxe (wood, a crafting table, wooden and stone tools, iron ore, a furnace, smelting) is one subgoal, not six. Give a smaller subgoal only for a part the executor has failed at. Give each subgoal a condition that shows it is done (for example, items in the inventory).
+- Keep a plan: the remaining subgoals in order, and the facts and advice the executor needs (recipes, amounts, where things are, what has not worked). Rewrite it whenever it turns out to be wrong.
+- Each time you are called, judge from the bot&#x27;s status, its inventory and the executor&#x27;s recent conversation how things are going. Keep the current subgoal, replace it (when it is done, wrong, or not working), or declare the overall goal complete. Declare it complete only when the bot&#x27;s status or inventory shows that it has been reached.
+- Keep notes of facts you will need later (coordinates of places and resources, amounts, what failed and why). You see your notes and your recent log every time you are called.
+
+You are called when the overall goal is given to you (or given again), when the executor stops working on its subgoal, and when the executor&#x27;s conversation gets long: then you also summarize its oldest part into the executor&#x27;s memory, while it keeps working.
+
+The executor&#x27;s commands:
+$COMMAND_DOCS
+
+Respond with only one JSON object, with these fields:
+- &quot;log&quot;: one or two sentences for your own log: what you saw, what you decided, and why.
+- &quot;decision&quot;: &quot;continue&quot; (keep the current subgoal; if the executor has stopped, it is given the same subgoal again), &quot;new_subgoal&quot; (give the executor a new subgoal, replacing the current one), or &quot;goal_complete&quot; (the overall goal has been reached).
+- &quot;subgoal&quot;: with &quot;new_subgoal&quot;: the subgoal, in one short sentence.
+- &quot;done_when&quot;: with &quot;new_subgoal&quot;: the condition that shows it is done.
+- &quot;tip&quot;: optional, with &quot;new_subgoal&quot;: the most important advice for it, in one or two short sentences.
+- &quot;interrupt&quot;: with &quot;new_subgoal&quot;: true to stop what the executor is doing right now, false to let its current command finish first.
+- &quot;plan&quot;: optional: the new plan and advice, replacing the old one, at most $PLAN_MAX characters. Leave it out to keep the plan as it is.
+- &quot;add_notes&quot;: optional: a list of new notes, each a short string.
+- &quot;executor_memory&quot;: only when you are asked to summarize: the executor&#x27;s new memory.</code></pre>
+    <p>要約のときに可変部分の最後に足す指示:</p>
+<pre><code>Also update the executor&#x27;s memory: compact its old memory and the older part of its conversation (above) into a new memory, and put it in &quot;executor_memory&quot;. The executor reads it as its own memory, so write it as the bot&#x27;s own memory, in the first person (&quot;I ...&quot;), without mentioning the planner or the executor. Prioritize preserving important facts for its goal and its world. Do not record stats, inventory, or docs, and do not repeat your plan and advice (the executor sees them separately). Only save important transient information. At most $MAX_MEMORY_CHARS characters, so be concise.</code></pre>
+    <p>上段の履歴の要約 (横の処理):</p>
+<pre><code>You are the planner for $NAME, an AI bot playing Minecraft. You keep a log of your own decisions. Compact your old memory and the oldest entries of your log below into a new memory. Keep what you need for planning: what was tried, what worked and what failed, and why. At most $MAX_MEMORY_CHARS characters. Respond with only the memory text.</code></pre>
+    <p>記録の削除 (横の処理):</p>
+<pre><code>You are the planner for $NAME, an AI bot playing Minecraft. You keep notes of facts you need for planning. There are now $COUNT notes, more than $MAX. Choose the $PRUNE notes that will be least useful from now on, to delete. Respond with only a JSON object: {&quot;delete&quot;: [the ids of the notes to delete]}.</code></pre>
+    </details>
+  </div>
+
   <!-- ---------- planned ---------- -->
   <div class="sub" id="s-planned" role="tabpanel" hidden>
     <h3>今後のプロファイル <span class="pill">未作成</span></h3>
@@ -287,7 +436,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th><th>ねらい</th></tr></thead>
       <tbody>
         <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする</td><td>高価だが強いモデルによる参照点。安価な構成がどこまで迫れるかを見る。予算 (1,000 万トークン) に注意</td></tr>
-        <tr><td>luna+sol</td><td>Sol が記憶の整理・死因の振り返り・難しい場面での助言を担う</td><td>安価な 2 段構成で性能を上げる</td></tr>
+        <tr><td>sol-luna</td><td>luna-luna の上段を gpt-6.1-sol にする (ほかは luna-luna と同じ)</td><td>上段のモデルだけを変え、全体を見る力の差を比べる。安価な Luna の下段を、強い Sol の上段が導く構成</td></tr>
         <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td><td>呼び出しの遅れを補い、呼び出し回数を減らす</td></tr>
         <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す</td><td>人間と同等の条件で測る</td></tr>
       </tbody>
@@ -506,7 +655,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <p class="lead">1〜3 ページで全部かを確認するための補足。変えていないもの、試行間で何が残るか、再現性、未対応の課題。</p>
 
   <h3>変えていないもの</h3>
-  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code>、<code>agent.js</code> (開始時の自律モード)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加) だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
+  <div class="box">Mindcraft の中核部分には手を入れていません。プロンプトの文面 (並び順と送り方だけを変えた。1 ページ目)、ボットが使えるコマンド (<code>!collectBlocks</code> など)、反射動作の仕組み (<code>modes.js</code>)、スキル (採掘・クラフト・戦闘などの関数)、設定ファイル <code>settings.js</code> 自体は本家のままです。コードの差分は <code>package.json</code>、<code>gpt.js</code>、<code>prompter.js</code> (<code>$PLAN</code>)、<code>agent.js</code> (開始時の自律モード、上段との接続)、<code>settings.js</code> と <code>settings_spec.json</code> (設定 <code>init_goal</code> の追加)、<code>self_prompter.js</code> (止まったときの通知)、<code>history.js</code> (要約の切り替え)、新規の <code>planner.js</code> と単体テスト <code>tests/unit/history_async.test.js</code> だけです (<code>git -C mindcraft diff upstream-a678dd2 work</code> で確認できる)。</div>
 
   <h3>試行と試行の間で</h3>
   <ul class="facts">

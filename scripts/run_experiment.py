@@ -27,6 +27,7 @@ import collect_metrics  # noqa: E402
 import items_datapack  # noqa: E402
 import merge_profile  # noqa: E402
 import summarize  # noqa: E402
+from watch_chat import ChatRelay  # noqa: E402
 
 TEMPLATE = ROOT / 'server'
 JAR = 'paper-1.21.6-48.jar'
@@ -98,6 +99,9 @@ def make_server(sdir, bench):
 # What Mindcraft prints when the bot stops working on its goal: it ran !endGoal, or it gave up after
 # three replies without a command.
 GOAL_STOPPED = ('Agent executed: !endGoal', 'Stopping auto-prompting.')
+# With a planner (profile "planner"), those mean the bot ended a subgoal, which the planner handles. The bot has
+# stopped working on the overall goal when the planner declares it complete (mindcraft src/agent/planner.js).
+GOAL_STOPPED_WITH_PLANNER = ('Planner declared the overall goal complete.',)
 
 
 # Put in front of the goal when it is given again, so the bot knows it is not finished. The self-prompter repeats
@@ -109,7 +113,8 @@ REISSUE_NOTE = {
 
 
 def give_goal_again(bench):
-    """Run !goal on the bot as ADMIN through the MindServer (its own run-command API)."""
+    """Run !goal on the bot as ADMIN through the MindServer (its own run-command API). With a planner, Mindcraft
+    hands a goal from ADMIN to the planner as the overall goal."""
     goal = REISSUE_NOTE.get(bench.get('kind'), '') + bench['goal']
     r = subprocess.run(['node', str(ROOT / 'scripts' / 'mindserver_cmd.mjs'), str(MINDSERVER_PORT), BOT, '!goal',
                         json.dumps({'prompt': goal})], capture_output=True, text=True, timeout=30)
@@ -130,7 +135,7 @@ def stop_group(proc, grace):
         proc.wait()
 
 
-def run_trial(trial_dir, bench_name, bench, profile_path, common):
+def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
     # goal: start self-prompting toward it on spawn (mindcraft init_goal). init_message: optional extra first message.
@@ -160,6 +165,16 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         w = bench['world']
         for rule, value in w.get('gamerules', {}).items():
             console(f'gamerule {rule} {str(value).lower()}')
+        has_planner = 'planner' in json.loads(merged_profile.read_text())
+        relay = None
+        if watch:  # --watch: show what happens in the in-game chat, for a person watching (the bot never gets it)
+            relay = ChatRelay(console, BOT, watch, trial_dir / 'console.log', trial_dir / 'usage.jsonl', has_planner)
+            relay.setup()
+            # messages only reach players who are on the server, so the bot starts once the watcher is in
+            log(f'  waiting for {watch} to join (localhost:{SERVER_PORT}) before starting the bot')
+            wait_for(sdir / 'logs' / 'latest.log', f'{watch} joined the game', 1800, server)
+            relay.on_server_log((sdir / 'logs' / 'latest.log').read_text(errors='replace'))
+        # time and weather last, right before the bot starts, so waiting for a watcher does not shift them
         console(f'time set {w["time"]}')
         console(f'weather {w["weather"]}')
         time.sleep(1)
@@ -170,6 +185,8 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
                                start_new_session=True)
         wait_for(sdir / 'logs' / 'latest.log', f'{BOT} joined the game', 120, bot)
         join = datetime.now().astimezone()
+        if relay:
+            relay.started(bench_name, profile_path.stem, bench['duration_s'])
         for item in bench.get('inventory', []):
             console(f'give {BOT} {item["item"]} {item.get("count", 1)}')
 
@@ -181,20 +198,29 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         # Benches with reissue_goal: if the bot stops working on its goal before the goal is reached (or, without a
         # goal to reach, before time is up), give it the same goal again and count it.
         reissue = bench.get('reissue_goal', False)
+        stop_markers = GOAL_STOPPED_WITH_PLANNER if has_planner else GOAL_STOPPED
         stops_seen, reissued = 0, 0
         console_log = trial_dir / 'console.log'
         while time.time() < end and bot.poll() is None:
-            if finish_text and f'{BOT} {finish_text}' in server_log.read_text(errors='replace'):
+            server_text = server_log.read_text(errors='replace')
+            if relay:
+                relay.on_server_log(server_text)
+                relay.poll(time.time())
+            if finish_text and f'{BOT} {finish_text}' in server_text:
                 reached = True
+                if relay:
+                    relay.reached()
                 break
             if reissue:
                 text = console_log.read_text(errors='replace')
-                stops = sum(text.count(s) for s in GOAL_STOPPED)
+                stops = sum(text.count(s) for s in stop_markers)
                 if stops > stops_seen:
                     stops_seen = stops
                     if end - time.time() > 5 and give_goal_again(bench):
                         reissued += 1
                         log(f'  the bot stopped working on its goal; goal given again ({reissued})')
+                        if relay:
+                            relay.reissued(reissued)
             time.sleep(1)
         if reached:
             bot_exit = 'goal reached'
@@ -212,7 +238,7 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common):
         stop_group(server, 30)
 
     metrics = {'bench': bench_name, 'profile': profile_path.stem, 'bot_exit': bot_exit,
-               'joined_at': join.isoformat(timespec='seconds'), 'goal_reissued': reissued,
+               'joined_at': join.isoformat(timespec='seconds'), 'goal_reissued': reissued, 'watched_by': watch,
                **collect_metrics.collect(trial_dir, bench, join, stopped)}
     goal = bench.get('finish_on', {}).get('milestone')
     if goal:  # fixed-target bench: did it reach the goal, and how long did it take
@@ -230,6 +256,9 @@ def main():
     ap.add_argument('--allow-dirty', action='store_true', help='run even with uncommitted changes')
     ap.add_argument('--duration-s', type=int, help='override every bench\'s time limit (for quick checks only; '
                                                    'recorded in plan.json, and such runs must not be compared)')
+    ap.add_argument('--watch', metavar='PLAYER', help='a person watches in the game as PLAYER: make them an operator '
+                    'and a spectator when they join, and show what happens in their chat (the bot never gets it). '
+                    'Recorded as watched_by')
     args = ap.parse_args()
 
     if args.plan:
@@ -262,7 +291,8 @@ def main():
     exp_dir = ROOT / 'runs' / f'{name}-{datetime.now():%Y%m%d-%H%M%S}'
     exp_dir.mkdir(parents=True)
     (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty,
-                                                   'duration_override_s': args.duration_s},
+                                                   'duration_override_s': args.duration_s,
+                                                   'watched_by': args.watch},
                                                   ensure_ascii=False, indent=2) + '\n')
     log(f'experiment dir: {exp_dir}')
 
@@ -273,7 +303,7 @@ def main():
         trial_dir.mkdir()
         log(f'trial {i}/{len(trials)}: bench={b} profile={p} repeat={r}')
         try:
-            m = run_trial(trial_dir, b, benches[b], profiles[p], common)
+            m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch)
             log(f'  done: deaths={m["deaths"]} milestones={m["milestones_reached"]}/{len(benches[b]["milestones"])} '
                 f'tokens={m["tokens"].get("total", 0)}')
         except Exception as e:  # keep going; the failure is recorded and shows up in the summary
