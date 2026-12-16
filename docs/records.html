@@ -507,6 +507,13 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>分かったこと: 説明から <code>newAction</code> を外し、限界の一文を入れても、上段はバケツの型抜きにこだわる。「狙った位置に流す」とは書くが、それをどのコマンドで行うかは示さない。1 回だけの呼び出しなので、確かなことは言えない。</li>
   </ul>
 
+  <h3>計測 10: 「自分は下手なプレイヤー」と伝えると、上段は別のやり方を出すか (上段を 1 回だけ呼ぶ) <span class="hint">2026-12-16 18:15</span></h3>
+  <ul class="facts">
+    <li>方法: 計測 9 と同じ入力で、コマンドの説明の限界の一文の直後に、次の一文だけを足した (プロンプトだけの試し。コードは変えていない):「You are not a skilled player: you can not do tasks that need fine skill, such as exact aiming, placing liquids in exact spots, or careful timing. Choose ways to reach your goals that need only what your commands do directly, even if they take longer.」gpt-6-luna、推論 high で 1 回。生データ: <code>runs/design-20261216-newaction/planner_*_unskilled.json</code></li>
+    <li>結果 (45.9 秒、入力 8,664、出力 2,813 うち推論 2,449。計測 9 の約 7 倍考えた): <b>やり方は変わらなかった。</b>小目標は「確かめた源 (-132,38,60) から溶岩をくみ、枠の横の足りない位置 (-130,40,63) に溶岩の源を置く。完了の条件: そこが源 (level=0) と確かめられること。確かめるまで水はかけない」。計画は「1 マスずつ源を置いて確かめ、水で黒曜石にする、を繰り返す」。一文が「できない」とした「液体を狙ったマスに置く」を、むしろ細かく指示した。ダイヤのツルハシの道にも、低いレベルの操作にも触れなかった。</li>
+    <li>分かったこと: 自分の腕前の限界を一文で伝えても、上段の方針 (バケツの型抜き) は変わらなかった。慎重になり (確かめる手順が増えた)、考える量が増えただけだった。1 回だけの呼び出しなので、確かなことは言えない。</li>
+  </ul>
+
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>
   <p>2026-12-16 16:28、<code>scripts/run-experiment.sh --bench enter-nether --profile baseline-luna --repeats 1 --duration-s 300 --allow-dirty</code> (低いレベルの操作 ON、5 分)。生データ: <code>runs/adhoc-20261216-162829/</code>。下段が使ったコマンド 24 回 (<code>!craftRecipe</code> 11、<code>!collectBlocks</code> 5、<code>!inventory</code> 4、<code>!describeBlocks</code> 2、<code>!goTo</code> 1、<code>!smeltItem</code> 1) で、<b>低いレベルの操作は 0 回</b>。序盤の採集・クラフトでは普段使いしなかった。トークン 13.2 万 (キャッシュ 8.7 万)。</p>
 
