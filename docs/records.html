@@ -447,10 +447,10 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>
   <p>2026-12-16 16:28、<code>scripts/run-experiment.sh --bench enter-nether --profile baseline-luna --repeats 1 --duration-s 300 --allow-dirty</code> (低いレベルの操作 ON、5 分)。生データ: <code>runs/adhoc-20261216-162829/</code>。下段が使ったコマンド 24 回 (<code>!craftRecipe</code> 11、<code>!collectBlocks</code> 5、<code>!inventory</code> 4、<code>!describeBlocks</code> 2、<code>!goTo</code> 1、<code>!smeltItem</code> 1) で、<b>低いレベルの操作は 0 回</b>。序盤の採集・クラフトでは普段使いしなかった。トークン 13.2 万 (キャッシュ 8.7 万)。</p>
 
-  <h4>確認の途中で分かった不具合 (未対応)</h4>
+  <h4>確認の途中で分かった不具合</h4>
   <ul class="facts">
     <li>ボットが短い間にたくさんのコマンドを外から実行されると、本家の仕組みで「*ADMIN used …*」と結果がチャットに流れ、サーバーにチャットの連投として切断された (<code>disconnect.spam</code>)。確認のときの外からの操作による。実験では上段の <code>!stop</code>・<code>!goal</code> の 2 件程度なので、起きにくい。</li>
-    <li><b>切断されたボットを本家が再起動すると、<code>mindcraft/bots/andy/memory.json</code> を読み込む。</b>今回は、前の試し打ちのファイルが残っていたため、その記憶と自律モードの目標 (「石のツルハシで溶岩への道を開け…」) を引き継いで勝手に動き出した (Luna 20 回、約 13 万トークン)。実験の試行でも、ボットが落ちて再起動すると、そのファイルが前の試行のものなら持ち越しが起きる。上段のある構成では、再起動で上段の状態が失われる。対応が必要。</li>
+    <li><b>切断されたボットを本家が再起動すると、<code>mindcraft/bots/andy/memory.json</code> を読み込む。</b>今回は、前の試し打ちのファイルが残っていたため、その記憶と自律モードの目標 (「石のツルハシで溶岩への道を開け…」) を引き継いで勝手に動き出した (Luna 20 回、約 13 万トークン)。実験の試行でも、ボットが落ちて再起動すると、そのファイルが前の試行のものなら持ち越しが起きる。上段のある構成では、再起動で上段の状態が失われる。<b>対応済み</b>: 実験の実行が各試行の開始前にこのファイルを消し (<code>scripts/run-bot.sh</code> も起動前に消す)、試行の終わりにボットの記憶と全履歴を試行のフォルダに写し、再起動の回数を記録するようにした。確認: 2026-12-16 16:43、smoke × luna-luna を 2 分 (<code>runs/adhoc-20261216-164319/</code>)。開始 43 秒後にボットのプロセスを強制終了すると、Mindcraft が再起動し、この試行の記憶を読み込み、上段が開始時の目標を受け直して、そのときの持ち物 (原木 2、板材 4) から小目標を出し直した。<code>bot.agent_restarts</code> = 1。</li>
   </ul>
 </section>
 

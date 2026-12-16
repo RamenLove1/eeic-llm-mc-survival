@@ -124,7 +124,9 @@ def bot_activity(path):
             'api_errors': text.count('My brain disconnected') + text.count('Vision request failed'),
             # self-prompting (autonomous mode) stops after 3 replies without a command
             'self_prompt_started': text.count('Self-prompting started.'),
-            'self_prompt_gave_up': text.count('Stopping auto-prompting.')}
+            'self_prompt_gave_up': text.count('Stopping auto-prompting.'),
+            # the bot's process died and Mindcraft started it again (with this trial's memory)
+            'agent_restarts': text.count('Restarting agent...')}
 
 
 def planner_activity(path):

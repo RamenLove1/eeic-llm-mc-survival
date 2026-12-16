@@ -36,6 +36,8 @@ for p in "${PROFILES[@]}"; do
 done
 
 cd "$ROOT/mindcraft"
+# Mindcraft restarts a bot that died with its memory.json: start without one, so no earlier run carries over
+rm -f "$ROOT"/mindcraft/bots/*/memory.json
 echo "run dir: $RUN_DIR"
 if [ -n "${DURATION:-}" ]; then
   setsid node main.js --profiles "${MERGED[@]}" > "$RUN_DIR/console.log" 2>&1 &

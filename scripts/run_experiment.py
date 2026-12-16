@@ -34,6 +34,9 @@ JAR = 'paper-1.21.6-48.jar'
 SERVER_PORT = 25590
 MINDSERVER_PORT = 8090
 BOT = collect_metrics.BOT
+# Mindcraft keeps the bot's memory here. When the bot's process dies (kicked, crashed), Mindcraft starts it again with
+# the memory in memory.json, so a file left by an earlier trial would carry over into this one.
+BOT_DIR = ROOT / 'mindcraft' / 'bots' / BOT
 
 
 def log(msg):
@@ -135,6 +138,24 @@ def stop_group(proc, grace):
         proc.wait()
 
 
+def clear_bot_memory():
+    """A trial starts with no memory file, so a restart within it can only load what this trial saved."""
+    (BOT_DIR / 'memory.json').unlink(missing_ok=True)
+
+
+def keep_bot_files(trial_dir, since):
+    """Copy what Mindcraft kept of this trial (memory, full history, prompt logs) into the trial's folder."""
+    out = trial_dir / 'bot'
+    if (BOT_DIR / 'memory.json').exists():
+        out.mkdir(exist_ok=True)
+        shutil.copy2(BOT_DIR / 'memory.json', out / 'memory.json')
+    for sub in ('histories', 'logs'):
+        for f in sorted((BOT_DIR / sub).glob('*')) if (BOT_DIR / sub).is_dir() else []:
+            if f.is_file() and f.stat().st_mtime >= since:
+                (out / sub).mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, out / sub / f.name)
+
+
 def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
@@ -180,6 +201,8 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
         time.sleep(1)
 
         log(f'  starting the bot ({profile_path.name}), {bench["duration_s"]}s')
+        clear_bot_memory()
+        bot_started = time.time()
         bot = subprocess.Popen(['node', 'main.js', '--profiles', str(merged_profile)], cwd=ROOT / 'mindcraft', env=env,
                                stdout=open(trial_dir / 'console.log', 'w'), stderr=subprocess.STDOUT,
                                start_new_session=True)
@@ -236,6 +259,8 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
     finally:
         stop_group(bot, 10)
         stop_group(server, 30)
+        if bot is not None:
+            keep_bot_files(trial_dir, bot_started)
 
     metrics = {'bench': bench_name, 'profile': profile_path.stem, 'bot_exit': bot_exit,
                'joined_at': join.isoformat(timespec='seconds'), 'goal_reissued': reissued, 'watched_by': watch,
