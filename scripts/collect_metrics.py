@@ -134,6 +134,21 @@ def bot_activity(path):
             'mode_runs_by_name': {m: modes.count(m) for m in sorted(set(modes))}}
 
 
+def fine_work_activity(path):
+    """Fine-work sessions (mindcraft src/agent/fine_work.js prints '[fine] ...'). None if the bot never entered it."""
+    text = path.read_text(errors='replace') if path.exists() else ''
+    ends = re.findall(r'^\[fine\] session \d+ end \(([\w ]+)\) after (\d+) actions, (\d+) s$', text, re.M)
+    starts = re.findall(r'^\[fine\] session \d+ start: ', text, re.M)
+    if not starts:
+        return None
+    hows = [h for h, _, _ in ends]
+    return {'sessions': len(starts),
+            'ended_by': {h: hows.count(h) for h in sorted(set(hows))},
+            'actions': sum(int(n) for _, n, _ in ends),
+            'seconds': sum(int(t) for _, _, t in ends),
+            'unreadable_steps': len(re.findall(r'^\[fine\] step \d+: unreadable', text, re.M))}
+
+
 def planner_activity(path):
     """What the planner did (mindcraft src/agent/planner.js prints '[planner] ...'). None without a planner."""
     text = path.read_text(errors='replace') if path.exists() else ''
@@ -184,6 +199,7 @@ def collect(trial_dir, bench, join, stopped=None):
         'tokens': token_usage(trial_dir / 'usage.jsonl'),
         'bot': bot_activity(trial_dir / 'console.log'),
         'planner': planner_activity(trial_dir / 'console.log'),
+        'fine_work': fine_work_activity(trial_dir / 'console.log'),
     }
 
 

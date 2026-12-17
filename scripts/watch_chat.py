@@ -13,6 +13,7 @@ import statistics
 from datetime import datetime
 from pathlib import Path
 
+FINE_ENDS = {'done': '完了', 'gave up': '諦めた', 'step limit': '操作数の上限', 'time': '時間の上限', 'interrupted': '止められた', 'error': 'エラー'}
 EVENTS = {
     'goal': '目標を受けた',
     'executor_stopped': '下段が小目標をやめた',
@@ -142,6 +143,22 @@ class ChatRelay:
                 self.say(part('[上段] ', 'aqua', True), part(f'横の処理: {s}', 'dark_gray'))
             elif s.startswith('the executor works on the overall goal itself'):
                 self.say(part('[上段] ', 'aqua', True), part('失敗したので、下段に全体の目標を与えた', 'red'))
+        elif s.startswith('[fine] '):
+            s = s[len('[fine] '):]
+            F = part('[繊細作業] ', 'light_purple', True)
+            if m := re.match(r'session \d+ start: (.*?) \| done when: (.*)$', s):
+                self.say(F, part('開始: ', 'light_purple', True), part(short(m[1], 300), 'white'))
+            elif m := re.match(r'session \d+ end \(([\w ]+)\) after (\d+) actions, (\d+) s', s):
+                ok = m[1] == 'done'
+                self.say(F, part(f'終了 ({FINE_ENDS.get(m[1], m[1])}): {m[2]} 操作、{m[3]} 秒', 'green' if ok else 'red', True))
+            elif m := re.match(r'step (\d+): unreadable', s):
+                self.say(F, part(f'{m[1]}: 応答を読めなかった', 'red'))
+            elif m := re.match(r'step (\d+): (done|give_up): (.*)$', s):
+                self.say(F, part(f'{m[1]}: {"完了" if m[2] == "done" else "諦めた"}: ', 'light_purple'), part(short(m[3]), 'white'))
+            elif m := re.match(r'step (\d+): (\w+) (\{.*?\}) -> (.*)$', s):
+                changed = re.search(r'Blocks that changed nearby: (.*)', m[4])
+                self.say(F, part(f'{m[1]}: {m[2]} {m[3]}', 'gray'),
+                         part(' → ' + short(changed[1], 160), 'yellow') if changed else part('', 'gray'))
         elif s.startswith('Planner declared the overall goal complete.'):
             self.say(part('[上段] ', 'aqua', True), part('全体の目標の完了を宣言した', 'green', True))
         elif m := re.match(r'Summarizing (\d+) turns in the background', s):
@@ -164,12 +181,17 @@ class ChatRelay:
             return
         total = sum(r['prompt'] + r['completion'] for r in rows)
         planner = [r for r in rows if (r.get('role') or '').startswith('planner')]
+        fine = [r for r in rows if r.get('role') == 'fine_work']
         cached = sum(r.get('cached') or 0 for r in rows)
         prompt = sum(r['prompt'] for r in rows) or 1
         text = f'トークン 計 {total / 10000:.1f} 万'
         if self.has_planner:
             text += f' (上段 {sum(r["prompt"] + r["completion"] for r in planner) / 10000:.1f} 万)'
-        text += f' / 呼び出し 下段 {len(rows) - len(planner)}'
+        if fine:
+            text += f' (繊細作業 {sum(r["prompt"] + r["completion"] for r in fine) / 10000:.1f} 万)'
+        text += f' / 呼び出し 下段 {len(rows) - len(planner) - len(fine)}'
+        if fine:
+            text += f'・繊細作業 {len(fine)}'
         if self.has_planner:
             text += f'・上段 {len(planner)}'
         text += f' / キャッシュ {100 * cached / prompt:.0f}%'

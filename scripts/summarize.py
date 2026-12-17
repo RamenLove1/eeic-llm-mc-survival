@@ -34,6 +34,9 @@ NUMERIC = [
     ('planner.calls', '上段の呼び出し (上段のある構成)'),
     ('planner.subgoals', '上段が与えた小目標 (上段のある構成)'),
     ('planner.latency_median_ms', '上段の応答時間の中央値 (ms)'),
+    ('fine_work.sessions', '繊細作業に入った回数 (繊細作業のある構成)'),
+    ('fine_work.actions', '繊細作業で行った操作の数'),
+    ('tokens.by_role.fine_work.total', '繊細作業のトークン'),
 ]
 
 
