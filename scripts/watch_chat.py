@@ -155,10 +155,14 @@ class ChatRelay:
                 self.say(F, part(f'{m[1]}: 応答を読めなかった', 'red'))
             elif m := re.match(r'step (\d+): (done|give_up): (.*)$', s):
                 self.say(F, part(f'{m[1]}: {"完了" if m[2] == "done" else "諦めた"}: ', 'light_purple'), part(short(m[3]), 'white'))
-            elif m := re.match(r'step (\d+): (\w+) (\{.*?\}) -> (.*)$', s):
-                changed = re.search(r'Blocks that changed nearby: (.*)', m[4])
-                self.say(F, part(f'{m[1]}: {m[2]} {m[3]}', 'gray'),
-                         part(' → ' + short(changed[1], 160), 'yellow') if changed else part('', 'gray'))
+            elif m := re.match(r'step (\d+): plan: (.*)$', s):
+                self.say(F, part(f'{m[1]}: 計画: ', 'light_purple'), part(short(m[2], 300), 'white'))
+            elif m := re.match(r'step (\d+): (?:\[(.*?)\] )?(\w+) (\{.*?\}) -> (.*)$', s):
+                changed = re.search(r'Blocks that changed nearby: (.*?)(?: Inventory|$)', m[5])
+                inv = re.search(r'Inventory: ([^.]*)\.', m[5])
+                self.say(F, part(f'{m[1]}: ', 'gray'), part(f'[{short(m[2], 120)}] ' if m[2] else '', 'aqua'), part(f'{m[3]} {m[4]}', 'gray'),
+                         part(' → ' + short(changed[1], 160), 'yellow') if changed else part('', 'gray'),
+                         part(' 持ち物: ' + inv[1], 'green') if inv else part('', 'gray'))
         elif s.startswith('Planner declared the overall goal complete.'):
             self.say(part('[上段] ', 'aqua', True), part('全体の目標の完了を宣言した', 'green', True))
         elif m := re.match(r'Summarizing (\d+) turns in the background', s):
@@ -177,6 +181,7 @@ class ChatRelay:
         if not self.usage_log.exists():
             return
         rows = [json.loads(l) for l in self.usage_log.read_text().splitlines() if l.strip()]
+        rows = [r for r in rows if not r.get('api')]  # other APIs (the fast hand's Gemini) are not the course's budget
         if not rows:
             return
         total = sum(r['prompt'] + r['completion'] for r in rows)

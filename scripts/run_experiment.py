@@ -188,6 +188,12 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
         w = bench['world']
         for rule, value in w.get('gamerules', {}).items():
             console(f'gamerule {rule} {str(value).lower()}')
+        # setup: console commands that build the bench's place (e.g. forceload, fill), run before the bot starts
+        for cmd in bench.get('setup', []):
+            console(cmd)
+            time.sleep(3 if cmd.startswith('forceload') else 0.2)  # forceloaded chunks take a moment to load
+        if bench.get('setup'):
+            time.sleep(3)
         has_planner = 'planner' in json.loads(merged_profile.read_text())
         relay = None
         if watch:  # --watch: show what happens in the in-game chat, for a person watching (the bot never gets it)
@@ -212,6 +218,11 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
         join = datetime.now().astimezone()
         if relay:
             relay.started(bench_name, profile_path.stem, bench['duration_s'])
+        # start_at: where the bot starts (and respawns), instead of the world's spawn
+        if bench.get('start_at'):
+            x, y, z = bench['start_at']
+            console(f'tp {BOT} {x} {y} {z}')
+            console(f'spawnpoint {BOT} {int(x // 1)} {int(y)} {int(z // 1)}')
         for item in bench.get('inventory', []):
             console(f'give {BOT} {item["item"]} {item.get("count", 1)}')
 

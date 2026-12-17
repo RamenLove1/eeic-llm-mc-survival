@@ -90,8 +90,19 @@ def items_obtained(adv, join, namespace='eeic_items'):
 
 def token_usage(path):
     rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
+    # calls to other APIs than the course's (api: 'gemini', the fast hand of fine work) are not in the course's budget:
+    # counted on their own, under 'other_apis'
+    other = {}
+    for r in [r for r in rows if r.get('api')]:
+        o = other.setdefault(r['api'], {'calls': 0, 'prompt': 0, 'latency_median_ms': None, '_ms': []})
+        o['calls'] += 1
+        o['prompt'] += r.get('prompt') or 0
+        o['_ms'].append(r['ms'])
+    for o in other.values():
+        o['latency_median_ms'] = statistics.median(o.pop('_ms'))
+    rows = [r for r in rows if not r.get('api')]
     if not rows:
-        return {'calls': 0}
+        return {'calls': 0, **({'other_apis': other} if other else {})}
     tot = {k: sum(r.get(k) or 0 for r in rows) for k in ('prompt', 'cached', 'completion', 'reasoning')}
     # role: what the call was for, when it was not the bot playing (e.g. 'planner', 'planner-side'); 'main' otherwise
     by_role = {}
@@ -106,7 +117,7 @@ def token_usage(path):
     return {'calls': len(rows), **tot, 'total': tot['prompt'] + tot['completion'],
             'latency_median_ms': statistics.median(r['ms'] for r in rows),
             'models': sorted({r.get('served_model') or r['model'] for r in rows}),
-            'by_role': by_role}
+            'by_role': by_role, **({'other_apis': other} if other else {})}
 
 
 def bot_activity(path):

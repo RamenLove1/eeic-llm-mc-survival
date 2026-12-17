@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>d96c102</code> (work ブランチ) ／ 最終更新 2026-12-17</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>f8f1a40</code> (work ブランチ) ／ 最終更新 2026-12-17</p>
   </div>
 </header>
 
@@ -176,7 +176,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>プロンプトの固定部分を分けて送る</td><td>プロンプトの雛形に区切りの印 <code>&lt;&lt;&lt;CACHE_BREAK&gt;&gt;&gt;</code> を書く<br><small><code>src/models/gpt.js</code></small></td>
         <td>URL を指定した経路 (chat completions) で、印より前を独立した system のメッセージとして送る。この API では、入力のキャッシュがメッセージの区切りの単位でしか効かないため (計測で確認)。印が無ければ今までどおり。公式 API (Responses API) の経路では印を取り除くだけ。Mindcraft のほかのモデルの接続 (Claude など) は印に対応していないので、この雛形はこのプロジェクトの OpenAI 互換の接続でだけ使う</td></tr>
       <tr><td>低いレベルの操作</td><td>設定 <code>low_level_controls</code> (本家の既定と同じく OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>src/agent/library/low_level.js</code> (新規)、<code>commands/actions.js</code>、<code>commands/index.js</code>、<code>agent.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
-        <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。<b>クリックが働く相手 (2026-12-17 から)</b>: ゲームが輪郭を描くブロック (視線の先で最初に当たるブロック。作物や草も当たり、水と溶岩は通り抜ける) と、視線が当たった面と点 (<code>selectBlock</code>)。右クリックで置くときは狙った点のとおりに置く (以前は Mineflayer の <code>placeBlock</code> が面の中心に置き直し、ハーフブロックの上下などを選べなかった)。左クリックで掘るときは狙った面を掘る (以前は常に上面として送っていた)。目の高さは Mineflayer の値 (立って 1.62) を使う。繊細作業 (下の行) が ON のプロファイルでは、3 つはコマンドとしては出さず、繊細作業の操作になる。単体テスト <code>tests/unit/low_level.test.js</code></td></tr>
+        <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。<b>長押しの上限と掘った結果 (2026-12-17 から)</b>: 押す時間は 0〜10 秒 (以前は 5 秒。素手で石は約 7.5 秒かかり、5 秒では何度押しても壊れなかった)。掘る長押しはブロックが壊れたところで終わり、「壊れた (何秒で)」か「壊れなかった。今の持ち物ではこのブロックは約 N 秒かかり、離すと進みは消える」を返す (人が画面で見るひびの進みに当たる)。1 回押しで壊れないブロックなら「押し続ける必要がある (約 N 秒)」と返す。<b>クリックが働く相手 (2026-12-17 から)</b>: ゲームが輪郭を描くブロック (視線の先で最初に当たるブロック。作物や草も当たり、水と溶岩は通り抜ける) と、視線が当たった面と点 (<code>selectBlock</code>)。右クリックで置くときは狙った点のとおりに置く (以前は Mineflayer の <code>placeBlock</code> が面の中心に置き直し、ハーフブロックの上下などを選べなかった)。左クリックで掘るときは狙った面を掘る (以前は常に上面として送っていた)。目の高さは Mineflayer の値 (立って 1.62) を使う。繊細作業 (下の行) が ON のプロファイルでは、3 つはコマンドとしては出さず、繊細作業の操作になる。単体テスト <code>tests/unit/low_level.test.js</code></td></tr>
       <tr><td>コマンドの時間の上限</td><td>設定 <code>action_timeout_mins</code> (本家の既定と同じく上限なし (-1)。このプロジェクトは <code>settings/common.json</code> で 3)<br><small><code>commands/actions.js</code>、<code>action_manager.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
         <td>自分の時間の上限を持たないコマンドすべてに、この上限をかける (本家の行動管理の時間切れの仕組みを使う)。時間切れのときは、コマンドの名前を挙げて止めたことを会話に入れる (本家の文言「Code execution timed out」はコードを書いていないのに紛らわしいため。コード生成のときは本家の文言のまま)。本家では、時間切れの印が一度立つと以後のすべての行動が時間切れ扱いになっていた (時間の上限が実際には使われていなかったため表に出なかった) ので、行動ごとに戻すようにした。単体テスト <code>tests/unit/action_timeout.test.js</code> (2 件)</td></tr>
       <tr><td>無効のコード生成を見せない</td><td>設定 <code>hide_disabled_new_action</code> (本家と同じく既定は OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>agent.js</code>、<code>models/prompter.js</code>、<code>commands/index.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
@@ -190,7 +190,9 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>履歴の要約を待たない</td><td>プロファイルに <code>"memory_summary_async": true</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/history.js</code></small></td>
         <td>本家は、会話の履歴が 30 件になると、古い 22 件を先に取り除き、要約が終わるまでボットが待つ。ON にすると、要約の間もボットは止まらず、履歴は 30 件を超えて増え続ける。要約が終わったら、要約に渡した 22 件だけを取り除く (その間に増えた分は残す)。上段と組み合わせると、上段が要約を書く (上段は high で 10 秒以上かかるため)。単体でも ON にでき、上段の効果と切り分けられる。単体テスト <code>tests/unit/history_async.test.js</code> (2 件) を追加</td></tr>
       <tr><td><b>繊細作業 (fine work)</b> <span class="pill">研究上の改善</span></td><td>プロファイルに <code>"fine_work": {…}</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/fine_work.js</code> (新規)、<code>commands/actions.js</code>、<code>commands/index.js</code>、<code>agent.js</code>、<code>library/low_level.js</code>、<code>vision/camera.js</code>、<code>models/gpt.js</code></small></td>
-        <td>正確な位置と周りの状況が大事な短い作業 (液体を狙った所に置く、壊してはいけない物の横でブロックを置く・壊す、小さな正確な形を作る) を、<b>画面を見ながらマウスとキーで</b>行うモード。下段が <code>!fineWork</code> (やること、完了の条件、役立つ事実) で入る。中では、専用の短いプロンプト (役割、座標の約束、6 つの操作の説明) と、やること・事実・このモードでの直近 12 手 (操作と結果)・今の状態 (位置、向き、手と持ち物、照準の先のブロックと面と距離、その手前の液体)・<b>今の画面</b> (照準と、クリックが働くブロックの輪郭を描いたボットの視点の画像) だけを渡し、下段のコマンドの説明・会話・記憶は渡さない。操作は「点を見る」「左右のクリック (押す時間)」「移動キー」「持ち替え」「完了」「諦め」。各操作のあと、何に当たったか、周り 3 マスで変わったブロック (1.5 秒後)、持ち物の変化を返し、次の画面で確かめさせる。完了・諦め・操作数の上限・時間の上限で終わり、結果の要約と最後の 3 手を下段の会話に 1 件だけ返す。作業中は、頭や体を勝手に動かす反射動作 (アイテム拾い、詰まり脱出、見回し、松明、ドア閉めなど) を止める (危険回避と自衛は残す)。モデルは既定で下段と同じ (使用量は役割 <code>fine_work</code> として記録)。画像は <code>bots/&lt;名前&gt;/fine_work/</code> に保存し、実験の実行が試行ごとに写す。ON のときは、低いレベルの 3 コマンドの代わりに <code>!fineWork</code> をコマンドの説明に出し、限界の一文も「正確な位置と周りが大事なときは fineWork」に変える。詳しくは 3 ページ目の luna-luna-fine のタブ</td></tr>
+        <td>正確な位置と周りの状況が大事な短い作業 (液体を狙った所に置く、壊してはいけない物の横でブロックを置く・壊す、小さな正確な形を作る) を、<b>画面を見ながらマウスとキーで</b>行うモード。下段が <code>!fineWork</code> (やること、完了の条件、役立つ事実) で入る。中では、専用の短いプロンプト (役割、座標の約束、6 つの操作の説明) と、やること・事実・このモードでの直近 12 手 (操作と結果)・今の状態 (位置、向き、手と持ち物、照準の先のブロックと面と距離、その手前の液体)・<b>今の画面</b> (照準と、クリックが働くブロックの輪郭を描いたボットの視点の画像) だけを渡し、下段のコマンドの説明・会話・記憶は渡さない。操作は「点を見る」「左右のクリック (押す時間)」「移動キー」「持ち替え」「完了」「諦め」。各操作のあと、何に当たったか、周り 3 マスで変わったブロック (1.5 秒後)、持ち物の変化を返し、次の画面で確かめさせる。完了・諦め・操作数の上限・時間の上限で終わり、結果の要約と最後の 3 手を下段の会話に 1 件だけ返す。<b>同じ日に足したもの</b>: クリックの報告に持ち物の増減 (例: bucket -1, water_bucket +1。重ねたバケツでくむと手のバケツの名前が変わらず、水場は無限に湧いてブロックも変わらないため、くめたことが伝わっていなかった)。「見る」の報告に、狙った点が固いブロックの中にある・手前で視線が遮られる・空中で先へ抜ける、のどれか。状態に立っているブロックとその上面の高さ。同じ点を 3 回見たら「見直しても何も変わらない」と知らせる。API が入力を規約違反の疑いで断ったら画像なしで 1 回送り直す。読めなかった応答の末尾をログに残す。操作ごとに必須の「意図」(計画のどの手順のための 1 手か) を書かせて履歴に残し、モデルが書き換えられる「計画」(番号つきの手順と済んだ印) を毎手見せ、終わったときの報告にも入れる。作業中は、頭や体を勝手に動かす反射動作 (アイテム拾い、詰まり脱出、見回し、松明、ドア閉めなど) を止める (危険回避と自衛は残す)。モデルは既定で下段と同じ (使用量は役割 <code>fine_work</code> として記録)。画像は <code>bots/&lt;名前&gt;/fine_work/</code> に保存し、実験の実行が試行ごとに写す。ON のときは、低いレベルの 3 コマンドの代わりに <code>!fineWork</code> をコマンドの説明に出し、限界の一文も「正確な位置と周りが大事なときは fineWork」に変える。詳しくは 3 ページ目の luna-luna-fine のタブ</td></tr>
+      <tr><td>繊細作業の速い手 (fast hand) <span class="pill">研究上の改善</span></td><td>プロファイルの <code>"fine_work"</code> の中に <code>"fast_hand": {"model": "gemini-decision-1", "max_steps": 15}</code>。無ければ OFF。<b>使っているプロファイルは無い</b><br><small><code>src/agent/fast_hand.js</code> (新規)、<code>fine_work.js</code>。キーは環境変数 <code>GEMINI_API_KEY</code> (講義のキーとは別の、Google AI Studio の無料ティア)</small></td>
+        <td>繊細作業のモデルが <code>{"action": "fast", "target": 目標の見た目, "then": 最後の操作}</code> で頼むと、選択専用の速いモデル (Gemini Decision、Decisions API) が毎回画面を見て「照準は目標の上か」「目標は照準から見てどちらか」の 2 問に答え (1 回 約 1 秒)、コードがその向きへ 10 度 (行き過ぎたら 5 度) 回し、乗ったら最後の操作 (右クリック 1 回など) をして結果を返す。画面に無ければ、または 15 回で戻す。モデルには「次の操作」を選ばせない (回転・クリック・キーなど 29 択から選ばせた最初の版は、照準を合わせる前にクリックした。<code>docs/records.html</code> の計測 13)。使用量は <code>usage.jsonl</code> に <code>"api": "gemini"</code> つきで書き、講義の予算のトークンとは分けて数える (指標 <code>tokens.other_apis</code>)。無料ティアは送った内容が使われうるので、送るのはゲームの画像と目標の見た目の文だけ。試験では、溶岩溜まりの横の石は 4 回中 3 回、穴の底は 4 回中 1 回で、残りは同じ向きの往復から抜けなかった</td></tr>
     </tbody>
   </table></div>
 
@@ -199,7 +201,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
-        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
       <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
         <td>人がゲーム内で観戦するときだけ使う。観戦者が試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち、入ったら管理者・スペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
@@ -235,6 +237,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <span class="grp">ベンチマーク</span>
     <button role="tab" data-sp="s-enter-nether">enter-nether</button>
     <button role="tab" data-sp="s-cake">cake</button>
+    <button role="tab" data-sp="s-portal-build">portal-build</button>
     <button role="tab" data-sp="s-items-20min">items-20min</button>
     <button role="tab" data-sp="s-survival-basic">survival-basic (参考)</button>
     <button role="tab" data-sp="s-smoke">smoke</button>
@@ -523,7 +526,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-luna-luna-fine" role="tabpanel" hidden>
     <h3>luna-luna-fine <span class="hint">プロファイル ／ <code>profiles/luna-luna-fine.json</code> ／ luna-luna + 繊細作業</span></h3>
     <p>luna-luna に<b>繊細作業</b> (2 ページ目) を足した構成です。ふだんの行動 (採集、クラフト、移動) は luna-luna と同じ高いレベルのコマンドで行い、正確な位置と周りの状況が大事な短い作業だけ、下段が <code>!fineWork</code> で繊細作業に入ります。繊細作業の中では、画面 (ボットの視点の画像) を見て、点を見る・クリック・キー・持ち替えの操作を 1 つずつ行い、操作のたびに結果を画面と文で確かめます。luna-luna と比べると、繊細作業の効果だけを比べられます。</p>
-    <div class="box"><b>状態: 動作確認のみ。</b> 2026-12-17 に作成。開発用サーバーで、繊細作業だけを取り出して 3 回動かした (<code>docs/records.html</code> の計測 11 の後の動作確認)。試し打ち・比較実験はまだ。</div>
+    <div class="box warn"><b>状態: 試し打ちのみ。</b> 2026-12-17 に作成。開発用サーバーで繊細作業だけを取り出して動かしたあと (<code>docs/records.html</code> の計測 11 の後の動作確認)、portal-build で監視付きの試し打ちを 4 回行い、どれも途中で停止した。繊細作業は 1 回に 40 手・約 6 分を使っても枠づくりが進まず、ユーザの判断で、繊細作業は「正確な位置に置く・壊す」瞬間だけにする方向で見直すことになった。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -691,6 +694,94 @@ Respond with only one JSON object, with these fields:
 
     <h4>このベンチで使う設定</h4>
     <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、1 ページ目の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
+  </div>
+
+  <!-- ---------- portal-build ---------- -->
+  <div class="sub" id="s-portal-build" role="tabpanel" hidden>
+    <h3>portal-build <span class="hint">ベンチマーク ／ <code>benches/portal-build.json</code> ／ 目標固定・コスト比較 (ゲート作成能力)</span></h3>
+    <p>素材集めを除き、<b>ネザーゲートを作って入る能力だけ</b>を見るベンチです。平らな石の広場で、すぐ近くに水場と大きな溶岩の池があり、バケツ・丸石・鉄のツルハシ・火打石と打ち金を持って始めます。ダイヤのツルハシは無いので、黒曜石は水と溶岩で作る (型抜き) しかありません。enter-nether の後半 (黒曜石の段取り) だけを取り出したものです。</p>
+    <div class="box warn"><b>状態: 2026-12-17 作成、試し打ちのみ (どれも途中で停止)。</b> luna-luna-fine で監視付きで 4 回試し、どれも黒曜石を 1 つも作れないまま止めた (<code>docs/records.html</code> の portal-build タブ)。</div>
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;kind&quot;: &quot;fixed-target&quot;,
+    &quot;description&quot;: &quot;目標固定・コスト比較のベンチ (ゲート作成能力を見る)。平らな石の広場 (厚さ 6 マス) で、すぐ近くに水場 (7×7、深さ 2、無限に湧く) と大きな溶岩の池 (11×11、深さ 2、242 マス) がある状態から始め、バケツ 16・丸石 192・鉄のツルハシ・火打石と打ち金を持たせる。素材集めを除き、黒曜石を作ってポータルの枠を組み、着火して入る能力だけを見る (ダイヤのツルハシは無いので、黒曜石は水と溶岩で作るしかない)。ピースフル。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。&quot;,
+    &quot;goal&quot;: &quot;You are playing Minecraft survival alone. The game is on Peaceful difficulty, so no hostile mobs spawn. You start on a flat stone area, with a pool of water and a lake of lava nearby. Your goal is to enter the Nether.&quot;,
+    &quot;duration_s&quot;: 1800,
+    &quot;reissue_goal&quot;: true,
+    &quot;finish_on&quot;: {
+        &quot;milestone&quot;: &quot;enter_nether&quot;,
+        &quot;log&quot;: &quot;has made the advancement [We Need to Go Deeper]&quot;
+    },
+    &quot;world&quot;: {
+        &quot;seed&quot;: &quot;20261215&quot;,
+        &quot;difficulty&quot;: &quot;peaceful&quot;,
+        &quot;time&quot;: 1000,
+        &quot;weather&quot;: &quot;clear&quot;,
+        &quot;gamerules&quot;: {
+            &quot;spawnRadius&quot;: 0,
+            &quot;doWeatherCycle&quot;: false
+        }
+    },
+    &quot;setup&quot;: [
+        &quot;forceload add 990 990 1050 1050&quot;,
+        &quot;fill 995 101 995 1045 115 1020 air&quot;,
+        &quot;fill 995 101 1021 1045 115 1045 air&quot;,
+        &quot;fill 995 116 995 1045 130 1020 air&quot;,
+        &quot;fill 995 116 1021 1045 130 1045 air&quot;,
+        &quot;fill 995 95 995 1045 100 1045 stone&quot;,
+        &quot;fill 1004 99 1016 1010 100 1022 water&quot;,
+        &quot;fill 1026 99 1014 1036 100 1024 lava&quot;
+    ],
+    &quot;start_at&quot;: [
+        1020.5,
+        101,
+        1010.5
+    ],
+    &quot;inventory&quot;: [
+        {
+            &quot;item&quot;: &quot;bucket&quot;,
+            &quot;count&quot;: 16
+        },
+        {
+            &quot;item&quot;: &quot;cobblestone&quot;,
+            &quot;count&quot;: 192
+        },
+        {
+            &quot;item&quot;: &quot;iron_pickaxe&quot;,
+            &quot;count&quot;: 1
+        },
+        {
+            &quot;item&quot;: &quot;flint_and_steel&quot;,
+            &quot;count&quot;: 1
+        }
+    ],
+    &quot;milestones&quot;: [
+        {
+            &quot;id&quot;: &quot;obsidian&quot;,
+            &quot;label&quot;: &quot;黒曜石を作る (途中経過、ボットには伝えない)&quot;,
+            &quot;advancement&quot;: &quot;minecraft:story/form_obsidian&quot;
+        },
+        {
+            &quot;id&quot;: &quot;enter_nether&quot;,
+            &quot;label&quot;: &quot;ネザーに入る (目標)&quot;,
+            &quot;advancement&quot;: &quot;minecraft:story/enter_the_nether&quot;
+        }
+    ]
+}</code></pre>
+    <h4>各項目</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>値</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>目標 <code>goal</code></td><td>(上のとおり)</td><td>「平らな石の広場で、近くに水場と溶岩の池がある。ネザーに入れ」。手順も持ち物も書かない (持ち物はボットが自分で見られる)</td></tr>
+        <tr><td>場所 <code>setup</code>・<code>start_at</code></td><td>(1020.5, 101, 1010.5) から</td><td>シード 20261215 のワールドの (995〜1045, 995〜1045) を読み込んだままにし、y=101〜130 を空気に、y=95〜100 を石の床 (厚さ 6) にする。水場は (1004〜1010, 99〜100, 1016〜1022) の 7×7、深さ 2 (無限に湧く)。溶岩の池は (1026〜1036, 99〜100, 1014〜1024) の 11×11、深さ 2 (242 マス)。広場の下は元の地形で、空に浮いている場所もありうる (端から落ちると大きな落下ダメージ)。ボットはここで始まり、死んでもここから再開する</td></tr>
+        <tr><td>持ち物 <code>inventory</code></td><td>バケツ 16、丸石 192、鉄のツルハシ、火打石と打ち金</td><td>鉄のツルハシで石は約 0.4 秒で壊せるが、黒曜石は掘れない</td></tr>
+        <tr><td>終わり方 <code>finish_on</code></td><td>ネザーに入った時点</td><td>進捗「We Need to Go Deeper」</td></tr>
+        <tr><td>上限 <code>duration_s</code></td><td>30 分</td><td>安全のための上限。ボットには伝えない。目標をやめたら与え直す (<code>reissue_goal</code>)</td></tr>
+        <tr><td>世界 <code>world</code></td><td>ピースフル、時刻 1000、晴れ</td><td>enter-nether と同じ</td></tr>
+      </tbody>
+    </table></div>
+    <h4>記録する指標</h4>
+    <ul class="facts"><li>段階: 黒曜石を作る (進捗「Ice Bucket Challenge」)、ネザーに入る (目標)。ほかは目標固定のベンチと同じ (時間、死亡、トークン、上段・繊細作業の活動)。</li></ul>
   </div>
 
   <!-- ---------- items-20min ---------- -->

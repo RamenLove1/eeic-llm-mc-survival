@@ -1,0 +1,66 @@
+{
+    "kind": "fixed-target",
+    "description": "目標固定・コスト比較のベンチ (ゲート作成能力を見る)。平らな石の広場 (厚さ 6 マス) で、すぐ近くに水場 (7×7、深さ 2、無限に湧く) と大きな溶岩の池 (11×11、深さ 2、242 マス) がある状態から始め、バケツ 16・丸石 192・鉄のツルハシ・火打石と打ち金を持たせる。素材集めを除き、黒曜石を作ってポータルの枠を組み、着火して入る能力だけを見る (ダイヤのツルハシは無いので、黒曜石は水と溶岩で作るしかない)。ピースフル。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。",
+    "goal": "You are playing Minecraft survival alone. The game is on Peaceful difficulty, so no hostile mobs spawn. You start on a flat stone area, with a pool of water and a lake of lava nearby. Your goal is to enter the Nether.",
+    "duration_s": 1800,
+    "reissue_goal": true,
+    "finish_on": {
+        "milestone": "enter_nether",
+        "log": "has made the advancement [We Need to Go Deeper]"
+    },
+    "world": {
+        "seed": "20261215",
+        "difficulty": "peaceful",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false
+        }
+    },
+    "setup": [
+        "forceload add 990 990 1050 1050",
+        "fill 995 101 995 1045 115 1020 air",
+        "fill 995 101 1021 1045 115 1045 air",
+        "fill 995 116 995 1045 130 1020 air",
+        "fill 995 116 1021 1045 130 1045 air",
+        "fill 995 95 995 1045 100 1045 stone",
+        "fill 1004 99 1016 1010 100 1022 water",
+        "fill 1026 99 1014 1036 100 1024 lava"
+    ],
+    "start_at": [
+        1020.5,
+        101,
+        1010.5
+    ],
+    "inventory": [
+        {
+            "item": "bucket",
+            "count": 16
+        },
+        {
+            "item": "cobblestone",
+            "count": 192
+        },
+        {
+            "item": "iron_pickaxe",
+            "count": 1
+        },
+        {
+            "item": "flint_and_steel",
+            "count": 1
+        }
+    ],
+    "milestones": [
+        {
+            "id": "obsidian",
+            "label": "黒曜石を作る (途中経過、ボットには伝えない)",
+            "advancement": "minecraft:story/form_obsidian"
+        },
+        {
+            "id": "enter_nether",
+            "label": "ネザーに入る (目標)",
+            "advancement": "minecraft:story/enter_the_nether"
+        }
+    ]
+}
