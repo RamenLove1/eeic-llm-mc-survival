@@ -646,6 +646,17 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>分かったこと: 3 回とも作業を終え、壊してはいけない物も壊さなかった。1 手は約 8 秒、入力は約 2,000 トークン (画像込み) で、固定部分が短いため入力のキャッシュは効かなかった。実際の試行の中で下段が適切に繊細作業に入るかは、まだ確かめていない。</li>
   </ul>
 
+  <h3>計測 12: Gemini Decision 1・2 (無料ティア) を、繊細作業の速い手として使えるか <span class="hint">2026-12-17 15:30〜15:50</span></h3>
+  <ul class="facts">
+    <li>目的: 繊細作業の 1 手ごとの細かい操作 (10 度の回転、クリック、0.1 秒のキー、持ち替え、Luna へ戻す、など 24 択) を、選択専用の速いモデルに任せられるかを確かめる。Google AI Studio の無料ティアのキー (環境変数 <code>GEMINI_API_KEY</code>、講義のキーとは別) で、<code>POST https://generativelanguage.googleapis.com/v1beta/decisions</code> (choice の問い) を呼んだ。無料ティアは送った内容が使われうるので、送ったのはゲームの画像、ゲームの文、テスト用の問いだけ。生データ: <code>runs/design-20261217-vision/decision/</code> (<code>decide.mjs</code>、各回答)。</li>
+    <li>上限 (ユーザの確認): RPM 200、TPM 5 万、RPD 1 万 (Decision 1・2 とも)。出力は 1 トークン (選んだ選択肢と各選択肢の確率が返る)、入力は 262,144 トークンまで、選択肢は 2〜255。</li>
+    <li>速さ (文だけ、24 択、各 10 回): 中央値 Decision 2 0.50 秒・Decision 1 0.51 秒。255 択でも約 0.62 秒。</li>
+    <li>画像 (計測 11 の照準と輪郭つきの画面、解像度 low、1 回 約 420 トークン): 「照準はどのブロックか」(10 択) は 2 モデルとも 14/14 正解 (Decision 2 中央値 0.85 秒、Decision 1 0.57 秒)。「液体を置くとどうなるか」(3 択) は Decision 1 が 6/6、Decision 2 が 4/6 (水を溶岩溜まりの横に置く場面で、2 回とも「広がる」を選び、黒曜石になることを外した)。</li>
+    <li>次の操作 (画面 + 1〜2 文の状況とやること、提案の 24 択、7 場面 × 2 回、1 回 約 840 トークン): 2 モデルとも 14/14 が手で決めた正解と同じ (中央値 約 0.7 秒)。場面: 金ブロックを壊す (押し続ける)、すぐ右・すぐ左のブロックを壊す (右・左に 10 度)、穴に溶岩を入れる・空いた畑に種をまく (右クリック 1 回)、作業は済んだ (Luna へ戻す)、水バケツがスロット 3 にある (スロット 3)。</li>
+    <li>上限が別枠か: Decision 2 に小さな問いを 1 分以内に続けて送ると、約 220 回目から「Rate limit exceeded for model gemini-decision-2 (limit: 200 requests per minute on Free Tier)」(HTTP 429、<code>retry-after: 28</code>) で断られた。その直後の Decision 1 は普通に答えた。<b>1 分あたりの上限は 2 つのモデルで別枠</b>。1 日の上限が別枠かは確かめていない。</li>
+    <li>分かったこと: 選択専用のモデルは画像を読め、1 手 0.5〜0.9 秒で答える (Luna の 1 手 約 8 秒の約 10 分の 1)。今回の場面は 1 手で正解が決まる単純なものだけで、何手も続けたときに目的の所へ照準を運べるか、止めどきを判断できるかは、まだ確かめていない。入力のトークン (画像込みで 1 回 約 800) から見ると、TPM 5 万では 1 分に約 60 回までになる。</li>
+  </ul>
+
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>
   <p>2026-12-16 16:28、<code>scripts/run-experiment.sh --bench enter-nether --profile baseline-luna --repeats 1 --duration-s 300 --allow-dirty</code> (低いレベルの操作 ON、5 分)。生データ: <code>runs/adhoc-20261216-162829/</code>。下段が使ったコマンド 24 回 (<code>!craftRecipe</code> 11、<code>!collectBlocks</code> 5、<code>!inventory</code> 4、<code>!describeBlocks</code> 2、<code>!goTo</code> 1、<code>!smeltItem</code> 1) で、<b>低いレベルの操作は 0 回</b>。序盤の採集・クラフトでは普段使いしなかった。トークン 13.2 万 (キャッシュ 8.7 万)。</p>
 
