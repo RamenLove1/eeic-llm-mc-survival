@@ -808,6 +808,14 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>分かったこと: 本家の経路探索は、足場のブロックを持っていれば溶岩の上に橋をかけて渡れる。実際のネザー (ガストの火の玉で橋から落とされる、溶岩の海が広い、足場のブロックの数) では確かめていない。</li>
   </ul>
 
+  <h3>計測 18: <code>!throwEnderEye</code> (エンダーアイの飛ぶ向き) の動作確認 <span class="hint">2026-12-21 18:35〜18:40</span></h3>
+  <ul class="facts">
+    <li>目的: エンダーアイを投げて向きを報告するコマンド (<code>src/agent/library/ender_eye.js</code>) が、実際の要塞の方向を正しく伝え、2 回の投げから位置を割り出せるかを確かめる。方法: 開発用サーバーで、サーバーの <code>/locate structure minecraft:stronghold</code> で本当の位置を調べ、その北東 (+300, +300)、北西 (−300, +300)、すぐ東 (+40, −5) の高い所に足場を作り、ボット (Mindcraft のほかの部分を使わず、このコマンドの関数だけ) に順に投げさせた。生データ: <code>runs/design-20261221-endereye/</code> (<code>eye_test.mjs</code>、<code>run1〜3/log.txt</code>)。コミット: 作業中のコード (未コミット。<code>e3dbc27</code> として入れた)。</li>
+    <li>結果 (要塞は x 1360, z −784): 3 か所からの向きはどれも要塞の方向 (方位 315 度、45 度、264 度)。目は約 12 ブロック飛んで 7 ブロックほど上がり、多くはアイテムとして落ちた (1 回割れた)。2 回目と 3 回目に添えた交点は、どちらも (1360, −784) で、<code>/locate</code> と一致した。</li>
+    <li>直したこと: 1 回目の実行の 3 回目の投げで、目は投げられた (持ち物から減った) のに見つけられず「目が飛ばなかった」と返した (出現の知らせが来なかったと考えられる。原因は確かめられなかった)。出現の知らせに加えて、投げる前に無かった目をエンティティの一覧から探すようにした。直したあとの実行 (run3) は 3 回とも成功。1 回目の実行の 1 回目は、試験のスクリプトがアイテムを渡す前に投げた (コマンドの問題ではない)。</li>
+    <li>確かめていないこと: 要塞まで 12 ブロック以内で目が下がる場合、下段が実際の試行でこのコマンドを使い、交点まで行けるか。</li>
+  </ul>
+
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>
   <p>2026-12-16 16:28、<code>scripts/run-experiment.sh --bench enter-nether --profile baseline-luna --repeats 1 --duration-s 300 --allow-dirty</code> (低いレベルの操作 ON、5 分)。生データ: <code>runs/adhoc-20261216-162829/</code>。下段が使ったコマンド 24 回 (<code>!craftRecipe</code> 11、<code>!collectBlocks</code> 5、<code>!inventory</code> 4、<code>!describeBlocks</code> 2、<code>!goTo</code> 1、<code>!smeltItem</code> 1) で、<b>低いレベルの操作は 0 回</b>。序盤の採集・クラフトでは普段使いしなかった。トークン 13.2 万 (キャッシュ 8.7 万)。</p>
 
