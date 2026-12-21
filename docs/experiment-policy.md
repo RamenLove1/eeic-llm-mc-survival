@@ -1,6 +1,6 @@
 # 比較実験の運用ルール
 
-最終更新: 2026-12-21
+最終更新: 2026-12-22
 
 ## 0. このプロジェクトで保ち続ける状態
 
@@ -127,7 +127,7 @@
 | luna-luna | 下段 (行動決定) は baseline-luna と同じ Luna。上段 (Luna、推論 high) が全体の目標を小目標に分けて 1 つずつ与え、計画・方針を示し、下段の履歴の要約を書く。履歴の要約で下段を止めない (`memory_summary_async`) | 実装済み (2026-12-16、試し打ちのみ) |
 | sol-luna | luna-luna の上段を Sol (gpt-6.1-sol、推論 high) にする。luna-luna との差は上段のモデルだけ | 実装済み (2026-12-16、試し打ちのみ) |
 | luna-luna-fine | luna-luna に繊細作業 (`fine_work`) を足す。正確な位置と周りの状況が大事な短い作業だけ、画面を見ながらマウスとキーの操作で行う。luna-luna との差は繊細作業だけ | 実装済み (2026-12-17、試し打ちで停止。luna-luna-checked に見直し) |
-| luna-luna-checked | luna-luna に確認付き操作 (`checked_actions`) を足す。正確なマスが大事な瞬間だけ、ブロックと面を指定する `!rightClickAt`・`!breakAt` を使い、実行前に「今」と「予想した変化を描いた」画像を別の呼び出しが見て意図に合うか判断する。同じ確認を本家の `!useOn`・`!placeHere`・`!fillBlocks` にもかける (2026-12-21 から)。luna-luna との差は確認付き操作だけ | 実装済み (2026-12-21、動作確認のみ) |
+| luna-luna-checked | luna-luna に確認付き操作 (`checked_actions`) を足す。正確なマスが大事な瞬間だけ、ブロックと面を指定する `!rightClickAt`・`!breakAt` を使い、実行前に「今」と「予想した変化を描いた」画像を別の呼び出しが見て意図に合うか判断する。同じ確認を本家の `!useOn`・`!placeHere`・`!fillBlocks` にもかける (2026-12-21 から)。luna-luna との差は確認付き操作だけ | 実装済み (2026-12-21、試し打ちのみ: portal-build 3 回) |
 | sol-only | 行動決定も Sol で行う。高価だが強いモデルによる参照点 | 未実装 |
 | +decision | Gemini Decision 1 による反射の調停・上位層の呼び出し判定 | 未実装 |
 | +fair-perception | 視線の通らないブロック・エンティティを知覚から除外 (人間と同等の条件) | 未実装 |
