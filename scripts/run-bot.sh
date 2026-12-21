@@ -37,9 +37,9 @@ done
 
 cd "$ROOT/mindcraft"
 # Mindcraft restarts a bot that died with its memory.json: start without one, so no earlier run carries over
-# (and without the fine-work pictures of an earlier run)
+# (and without the fine-work and checked-action pictures of an earlier run)
 rm -f "$ROOT"/mindcraft/bots/*/memory.json
-rm -rf "$ROOT"/mindcraft/bots/*/fine_work
+rm -rf "$ROOT"/mindcraft/bots/*/fine_work "$ROOT"/mindcraft/bots/*/checked
 echo "run dir: $RUN_DIR"
 if [ -n "${DURATION:-}" ]; then
   setsid node main.js --profiles "${MERGED[@]}" > "$RUN_DIR/console.log" 2>&1 &

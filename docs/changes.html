@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>f8f1a40</code> (work ブランチ) ／ 最終更新 2026-12-17</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>9e353cd</code> (work ブランチ) ／ 最終更新 2026-12-21</p>
   </div>
 </header>
 
@@ -176,7 +176,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>プロンプトの固定部分を分けて送る</td><td>プロンプトの雛形に区切りの印 <code>&lt;&lt;&lt;CACHE_BREAK&gt;&gt;&gt;</code> を書く<br><small><code>src/models/gpt.js</code></small></td>
         <td>URL を指定した経路 (chat completions) で、印より前を独立した system のメッセージとして送る。この API では、入力のキャッシュがメッセージの区切りの単位でしか効かないため (計測で確認)。印が無ければ今までどおり。公式 API (Responses API) の経路では印を取り除くだけ。Mindcraft のほかのモデルの接続 (Claude など) は印に対応していないので、この雛形はこのプロジェクトの OpenAI 互換の接続でだけ使う</td></tr>
       <tr><td>低いレベルの操作</td><td>設定 <code>low_level_controls</code> (本家の既定と同じく OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>src/agent/library/low_level.js</code> (新規)、<code>commands/actions.js</code>、<code>commands/index.js</code>、<code>agent.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
-        <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。<b>長押しの上限と掘った結果 (2026-12-17 から)</b>: 押す時間は 0〜10 秒 (以前は 5 秒。素手で石は約 7.5 秒かかり、5 秒では何度押しても壊れなかった)。掘る長押しはブロックが壊れたところで終わり、「壊れた (何秒で)」か「壊れなかった。今の持ち物ではこのブロックは約 N 秒かかり、離すと進みは消える」を返す (人が画面で見るひびの進みに当たる)。1 回押しで壊れないブロックなら「押し続ける必要がある (約 N 秒)」と返す。<b>クリックが働く相手 (2026-12-17 から)</b>: ゲームが輪郭を描くブロック (視線の先で最初に当たるブロック。作物や草も当たり、水と溶岩は通り抜ける) と、視線が当たった面と点 (<code>selectBlock</code>)。右クリックで置くときは狙った点のとおりに置く (以前は Mineflayer の <code>placeBlock</code> が面の中心に置き直し、ハーフブロックの上下などを選べなかった)。左クリックで掘るときは狙った面を掘る (以前は常に上面として送っていた)。目の高さは Mineflayer の値 (立って 1.62) を使う。繊細作業 (下の行) が ON のプロファイルでは、3 つはコマンドとしては出さず、繊細作業の操作になる。単体テスト <code>tests/unit/low_level.test.js</code></td></tr>
+        <td><code>!aim</code>: ワールドの座標 (小数可、ブロック (x,y,z) は x〜x+1 の立方体) の点を見る。空中でもよい。狙った点は覚えておき、クリックとキーの前に向き直す (本家の反射動作が手の空いたときに向きを変えるため)。向き直したあと 2 ティック待ち、向きがサーバーに届いてから操作する (本家の <code>skills.js</code> と同じ)。<code>!click</code>: 右はブロックなら狙った面に置き、バケツや押し続けなら使い、それ以外は狙ったブロックに使う。左は狙った生き物を叩くか、押し続ける時間だけ掘る。0〜5 秒。<code>!holdKeys</code>: forward・back・left・right・jump・sneak・sprint を 0.05〜5 秒押す。返すのは「何を持って押したか」「今の位置」「狙った点が手の届く範囲 (約 4.5) を超えていたこと」だけで、<b>何に当たったかは返さない</b> (結果は既存の <code>!blockAt</code> などで確かめる)。OFF のときは、3 つのコマンドも限界の一文もコマンドの説明に出ず、使えない。<b>長押しの上限と掘った結果 (2026-12-17 から)</b>: 押す時間は 0〜10 秒 (以前は 5 秒。素手で石は約 7.5 秒かかり、5 秒では何度押しても壊れなかった)。掘る長押しはブロックが壊れたところで終わり、「壊れた (何秒で)」か「壊れなかった。今の持ち物ではこのブロックは約 N 秒かかり、離すと進みは消える」を返す (人が画面で見るひびの進みに当たる)。1 回押しで壊れないブロックなら「押し続ける必要がある (約 N 秒)」と返す。<b>クリックが働く相手 (2026-12-17 から)</b>: ゲームが輪郭を描くブロック (視線の先で最初に当たるブロック。作物や草も当たり、水と溶岩は通り抜ける) と、視線が当たった面と点 (<code>selectBlock</code>)。右クリックで置くときは狙った点のとおりに置く (以前は Mineflayer の <code>placeBlock</code> が面の中心に置き直し、ハーフブロックの上下などを選べなかった)。左クリックで掘るときは狙った面を掘る (以前は常に上面として送っていた)。目の高さは Mineflayer の値 (立って 1.62) を使う。繊細作業 (下の行) が ON のプロファイルでは、3 つはコマンドとしては出さず、繊細作業の操作になる。<b>一瞬で壊れるブロックの 1 回押し (2026-12-21 から)</b>: 作物など一瞬で壊れるブロックを 0 秒 (1 回押し) で掘ると、以前は長押し用のタイマーが 0 秒で掘る処理を打ち切り、実際には壊れても「壊れなかった」と返していた (確認付き操作の動作確認で見つけた)。タイマーは長押しのときだけ使うようにした。単体テスト <code>tests/unit/low_level.test.js</code></td></tr>
       <tr><td>コマンドの時間の上限</td><td>設定 <code>action_timeout_mins</code> (本家の既定と同じく上限なし (-1)。このプロジェクトは <code>settings/common.json</code> で 3)<br><small><code>commands/actions.js</code>、<code>action_manager.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
         <td>自分の時間の上限を持たないコマンドすべてに、この上限をかける (本家の行動管理の時間切れの仕組みを使う)。時間切れのときは、コマンドの名前を挙げて止めたことを会話に入れる (本家の文言「Code execution timed out」はコードを書いていないのに紛らわしいため。コード生成のときは本家の文言のまま)。本家では、時間切れの印が一度立つと以後のすべての行動が時間切れ扱いになっていた (時間の上限が実際には使われていなかったため表に出なかった) ので、行動ごとに戻すようにした。単体テスト <code>tests/unit/action_timeout.test.js</code> (2 件)</td></tr>
       <tr><td>無効のコード生成を見せない</td><td>設定 <code>hide_disabled_new_action</code> (本家と同じく既定は OFF。このプロジェクトは <code>settings/common.json</code> で ON)<br><small><code>agent.js</code>、<code>models/prompter.js</code>、<code>commands/index.js</code>、<code>settings.js</code>、<code>settings_spec.json</code></small></td>
@@ -193,6 +193,19 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <td>正確な位置と周りの状況が大事な短い作業 (液体を狙った所に置く、壊してはいけない物の横でブロックを置く・壊す、小さな正確な形を作る) を、<b>画面を見ながらマウスとキーで</b>行うモード。下段が <code>!fineWork</code> (やること、完了の条件、役立つ事実) で入る。中では、専用の短いプロンプト (役割、座標の約束、6 つの操作の説明) と、やること・事実・このモードでの直近 12 手 (操作と結果)・今の状態 (位置、向き、手と持ち物、照準の先のブロックと面と距離、その手前の液体)・<b>今の画面</b> (照準と、クリックが働くブロックの輪郭を描いたボットの視点の画像) だけを渡し、下段のコマンドの説明・会話・記憶は渡さない。操作は「点を見る」「左右のクリック (押す時間)」「移動キー」「持ち替え」「完了」「諦め」。各操作のあと、何に当たったか、周り 3 マスで変わったブロック (1.5 秒後)、持ち物の変化を返し、次の画面で確かめさせる。完了・諦め・操作数の上限・時間の上限で終わり、結果の要約と最後の 3 手を下段の会話に 1 件だけ返す。<b>同じ日に足したもの</b>: クリックの報告に持ち物の増減 (例: bucket -1, water_bucket +1。重ねたバケツでくむと手のバケツの名前が変わらず、水場は無限に湧いてブロックも変わらないため、くめたことが伝わっていなかった)。「見る」の報告に、狙った点が固いブロックの中にある・手前で視線が遮られる・空中で先へ抜ける、のどれか。状態に立っているブロックとその上面の高さ。同じ点を 3 回見たら「見直しても何も変わらない」と知らせる。API が入力を規約違反の疑いで断ったら画像なしで 1 回送り直す。読めなかった応答の末尾をログに残す。操作ごとに必須の「意図」(計画のどの手順のための 1 手か) を書かせて履歴に残し、モデルが書き換えられる「計画」(番号つきの手順と済んだ印) を毎手見せ、終わったときの報告にも入れる。作業中は、頭や体を勝手に動かす反射動作 (アイテム拾い、詰まり脱出、見回し、松明、ドア閉めなど) を止める (危険回避と自衛は残す)。モデルは既定で下段と同じ (使用量は役割 <code>fine_work</code> として記録)。画像は <code>bots/&lt;名前&gt;/fine_work/</code> に保存し、実験の実行が試行ごとに写す。ON のときは、低いレベルの 3 コマンドの代わりに <code>!fineWork</code> をコマンドの説明に出し、限界の一文も「正確な位置と周りが大事なときは fineWork」に変える。詳しくは 3 ページ目の luna-luna-fine のタブ</td></tr>
       <tr><td>繊細作業の速い手 (fast hand) <span class="pill">研究上の改善</span></td><td>プロファイルの <code>"fine_work"</code> の中に <code>"fast_hand": {"model": "gemini-decision-1", "max_steps": 15}</code>。無ければ OFF。<b>使っているプロファイルは無い</b><br><small><code>src/agent/fast_hand.js</code> (新規)、<code>fine_work.js</code>。キーは環境変数 <code>GEMINI_API_KEY</code> (講義のキーとは別の、Google AI Studio の無料ティア)</small></td>
         <td>繊細作業のモデルが <code>{"action": "fast", "target": 目標の見た目, "then": 最後の操作}</code> で頼むと、選択専用の速いモデル (Gemini Decision、Decisions API) が毎回画面を見て「照準は目標の上か」「目標は照準から見てどちらか」の 2 問に答え (1 回 約 1 秒)、コードがその向きへ 10 度 (行き過ぎたら 5 度) 回し、乗ったら最後の操作 (右クリック 1 回など) をして結果を返す。画面に無ければ、または 15 回で戻す。モデルには「次の操作」を選ばせない (回転・クリック・キーなど 29 択から選ばせた最初の版は、照準を合わせる前にクリックした。<code>docs/records.html</code> の計測 13)。使用量は <code>usage.jsonl</code> に <code>"api": "gemini"</code> つきで書き、講義の予算のトークンとは分けて数える (指標 <code>tokens.other_apis</code>)。無料ティアは送った内容が使われうるので、送るのはゲームの画像と目標の見た目の文だけ。試験では、溶岩溜まりの横の石は 4 回中 3 回、穴の底は 4 回中 1 回で、残りは同じ向きの往復から抜けなかった</td></tr>
+      <tr><td><b>確認付き操作 (checked actions)</b> <span class="pill">研究上の改善</span></td><td>プロファイルに <code>"checked_actions": {…}</code>。無ければ OFF (本家どおり)<br><small><code>src/agent/checked_actions.js</code> (新規)、<code>commands/actions.js</code>、<code>commands/index.js</code>、<code>agent.js</code>、<code>library/low_level.js</code>、<code>vision/camera.js</code></small></td>
+        <td>繊細さが要る瞬間 (正確なマスに置く・壊す・液体を入れる) だけを、位置を指定する高いレベルの 2 コマンドにしたもの (2026-12-21。繊細作業の試し打ちで、1 手ずつの操作では作業が進まなかったことから)。
+        <b><code>!rightClickAt</code></b> (持つ物、x、y、z、面、意図、面の中の位置 = center・upper・lower): 指定したブロックの指定した面を、指定した物を持って右クリックする。
+        <b><code>!breakAt</code></b> (x、y、z、意図、道具 = best・hand・物の名前): 指定したブロックを壊す (面はコードが選ぶ)。どちらも次の順に動く。
+        ① 事前の確かめ: 持ち物があるか。空気や液体のマスを指定したら、そのマスに物を入れられる隣のブロックの面を挙げて断る。面が別のブロックでふさがっていたら断る。壊すのに 60 秒を超えるなら断る。
+        ② 立ち位置: 目標から 5 ブロック以内で、体が入り、足場があり、液体の中でなく、置く先のマスでない所のうち、目から面の点へ視線を引いたときに最初に当たるのがその面になる所を探す (今の位置でよければ動かない)。<b>掘らず・置かずに</b>歩いて行く (周りを変えないため)。無ければ、面の前で視線をさえぎる物 (面の上の小麦など) を挙げて断る。
+        ③ 照準を面の点に合わせ、照準の先がそのブロックのその面か確かめる。
+        ④ 予想 (ゲームの規則で決まる分だけをコードで計算): 置く物や液体の行き先は面の前のマス (草・雪・液体のマスならそのマス自体)。液体は、水 7・溶岩 3 マスまでの広がりの上限、落ちる所、押し流す物 (作物、松明など当たり判定の無いブロック)、もう一方の液体と触れる所 (黒曜石・丸石・石ができる)。水入りにできるブロックには入る。空のバケツは視線の上で最初に当たる液体の源を取る。火打石は面の前に火 (黒曜石の枠の中ならゲートが灯る)。チェストなど開く・使うブロックには置かれない。それ以外の物 (骨粉など) は「何が起きるかは計算しない」と言う。壊すときは、上の砂・砂利が落ちる、上に立つ物 (作物、松明、ドアなど) や横に掛かる物 (壁の松明、はしごなど) が落ちる、隣の液体が流れ込む、その道具で物が落ちるか。
+        ⑤ 2 枚の画像: 今の視点 (照準と輪郭つき) と、予想した変化を<b>描画の中だけで</b>描き入れた同じ視点 (変わるマスを黄色い枠で示す。ボットの世界のデータには手を付けない。流れや落下は描かず文で伝える)。
+        ⑥ 実行前の確認: 別のモデル呼び出し (既定は下段と同じモデル) に、意図・操作・予想の文・2 枚の画像を渡す。まず「何がどこで変わるか」を書かせてから、意図に合うか・残すべき物を害さないかを判断させ、go か stop で答えさせる。stop なら実行せず、見えたこと・理由・予想を下段に返す。
+        ⑦ 実行 (低いレベルの click と同じ処理)。周り 3 マスの変化と持ち物の増減を調べる。
+        ⑧ 実行後の確認 (<code>check_after</code>、既定 ON): 前と後の画像と実際の変化を見せ、意図どおりだったかを答えさせる。
+        壊すときの足場と危険は、<b>本家 Mindcraft の採掘 (<code>!collectBlocks</code>) と同じ判定</b>を使う (2026-12-21 の portal-build の試し打ち 5 で、溶岩の上の丸石に立ったまま壊して落ちたため): 足元のブロックで、下が落ちる高さ (4 ブロック以内に溶岩・火・マグマ以外の足場が無い) で、ほかのブロックにも支えられていなければ、その上には立たない (本家の mineflayer-collectblock の修正にある <code>OwnFooting</code> の条件をそのまま移した)。本家の危険度 (経路探索の <code>liquidRisk</code> による。1: 水が 3 マスより先へ流れ出す、2: 横に溶岩、3: 真下に溶岩。本家はこれが 1 以上なら、液体をせき止めるかふさいでから掘る) を予想の文に入れ、確認の判断に使わせる (一律には断らない。ゲート作りでは溶岩の上のブロックを意図して取ることがあるため)。物や液体を入れるときは、入れる先のマスに体が入っている所には立たない。反射動作 (危険回避など) や上段の <code>!stop</code> が止めようとしたら、移動のあと・確認の呼び出しの待ちの間・実行の直前・直後のどこでもすぐに終える (反射動作がすぐ動けるように)。下段に返すのは文だけ (画像は下段の会話に入れない)。カメラが使えないときは確認なしで実行し、そう伝える。使用量は役割 <code>checked_actions</code> として記録。画像は <code>bots/andy/checked/&lt;回&gt;_now・expected・after.jpg</code>。作業中は繊細作業と同じ反射動作を止める。単体テスト <code>tests/unit/checked_actions.test.js</code> (17 件)。あわせて、繊細作業の報告の部品 (周りのブロックの記録と比べ方、持ち物の増減) と止める反射動作の一覧を <code>low_level.js</code> に移して共有した (繊細作業の動作は同じ)。カメラに、描画の中だけでブロックを変えて撮る機能 (<code>renderChanged</code>) と色の枠 (<code>marks</code>) を足した (使うのはこの機能だけ)</td></tr>
     </tbody>
   </table></div>
 
@@ -201,11 +214,11 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
-        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す)・確認付き操作の画像 (<code>checked/</code>、同じく開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
       <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
-        <td>人がゲーム内で観戦するときだけ使う。観戦者が試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち、入ったら管理者・スペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
+        <td>人がゲーム内で観戦するときだけ使う。観戦者が試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち、入ったら管理者・スペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、確認付き操作の内容と意図・予想・実行前後の確認・結果、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業と確認付き操作の確認の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
-        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)。繊細作業のある構成では、繊細作業に入った回数・終わり方・操作の数・秒数・読めなかった応答の数も記録する (<code>fine_work</code>。入らなければ null)。反射動作 (モード) が LLM の判断なしに動いた回数を、全体と種類ごとに数える (<code>bot.mode_runs</code>、<code>bot.mode_runs_by_name</code>。Mindcraft が動作のたびに出す「Mode 〇〇 finished executing」から。中断されたものも含む)</td></tr>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)。繊細作業のある構成では、繊細作業に入った回数・終わり方・操作の数・秒数・読めなかった応答の数も記録する (<code>fine_work</code>。入らなければ null)。確認付き操作のある構成では、呼び出しの回数 (コマンドごと)・終わり方 (実行した・確認で止めた・試さなかった・確認できなかった)・秒数・実行後に意図どおりでないとされた回数・読めなかった確認の数も記録する (<code>checked</code>。使わなければ null)。反射動作 (モード) が LLM の判断なしに動いた回数を、全体と種類ごとに数える (<code>bot.mode_runs</code>、<code>bot.mode_runs_by_name</code>。Mindcraft が動作のたびに出す「Mode 〇〇 finished executing」から。中断されたものも含む)</td></tr>
       <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、反射動作の設定 (<code>modes</code>: survival と同じで hunting だけ OFF)、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は 1 ページ目の <code>base_profile</code> (survival)、<code>low_level_controls</code> (true)、<code>action_timeout_mins</code> (3)、<code>hide_disabled_new_action</code> (true)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止</small></td>
@@ -233,6 +246,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" data-sp="s-luna-luna">luna-luna</button>
     <button role="tab" data-sp="s-sol-luna">sol-luna</button>
     <button role="tab" data-sp="s-luna-luna-fine">luna-luna-fine</button>
+    <button role="tab" data-sp="s-luna-luna-checked">luna-luna-checked</button>
     <button role="tab" data-sp="s-planned">今後のプロファイル</button>
     <span class="grp">ベンチマーク</span>
     <button role="tab" data-sp="s-enter-nether">enter-nether</button>
@@ -526,7 +540,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-luna-luna-fine" role="tabpanel" hidden>
     <h3>luna-luna-fine <span class="hint">プロファイル ／ <code>profiles/luna-luna-fine.json</code> ／ luna-luna + 繊細作業</span></h3>
     <p>luna-luna に<b>繊細作業</b> (2 ページ目) を足した構成です。ふだんの行動 (採集、クラフト、移動) は luna-luna と同じ高いレベルのコマンドで行い、正確な位置と周りの状況が大事な短い作業だけ、下段が <code>!fineWork</code> で繊細作業に入ります。繊細作業の中では、画面 (ボットの視点の画像) を見て、点を見る・クリック・キー・持ち替えの操作を 1 つずつ行い、操作のたびに結果を画面と文で確かめます。luna-luna と比べると、繊細作業の効果だけを比べられます。</p>
-    <div class="box warn"><b>状態: 試し打ちのみ。</b> 2026-12-17 に作成。開発用サーバーで繊細作業だけを取り出して動かしたあと (<code>docs/records.html</code> の計測 11 の後の動作確認)、portal-build で監視付きの試し打ちを 4 回行い、どれも途中で停止した。繊細作業は 1 回に 40 手・約 6 分を使っても枠づくりが進まず、ユーザの判断で、繊細作業は「正確な位置に置く・壊す」瞬間だけにする方向で見直すことになった。</div>
+    <div class="box warn"><b>状態: 試し打ちのみ。</b> 2026-12-17 に作成。開発用サーバーで繊細作業だけを取り出して動かしたあと (<code>docs/records.html</code> の計測 11 の後の動作確認)、portal-build で監視付きの試し打ちを 4 回行い、どれも途中で停止した。繊細作業は 1 回に 40 手・約 6 分を使っても枠づくりが進まず、ユーザの判断で、繊細作業は「正確な位置に置く・壊す」瞬間だけにする方向で見直すことになった。その結果として 2026-12-21 に確認付き操作 (luna-luna-checked) を作った。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -596,6 +610,76 @@ Respond with only one JSON object, with these fields:
       <li>溶岩の源を水で黒曜石にする: 1 回目は完了 (19 手、170 秒)。黒曜石は 4 手目にできたが、水をバケツに戻すのに、照準の文が水を通り抜けて「石」としか言わないため、同じ所を 10 手近く見続けた。照準の手前の液体を文で伝えるようにした 2 回目は完了 (10 手、105 秒)。</li>
       <li>乾いた畑の横に水の穴を掘る: 完了 (5 手、36 秒)。畑の隣の床を掘って水を入れ、小麦は残った。</li>
       <li>1 手あたり、入力 約 2,000 トークン (画像込み)、応答 約 8 秒。固定部分が短く、入力のキャッシュは効かなかった。1 回目の作業全体で約 5 万トークン。</li>
+    </ul>
+  </div>
+
+  <!-- ---------- luna-luna-checked ---------- -->
+  <div class="sub" id="s-luna-luna-checked" role="tabpanel" hidden>
+    <h3>luna-luna-checked <span class="hint">プロファイル ／ <code>profiles/luna-luna-checked.json</code> ／ luna-luna + 確認付き操作</span></h3>
+    <p>luna-luna に<b>確認付き操作</b> (2 ページ目) を足した構成です。ふだんの行動は luna-luna と同じ高いレベルのコマンドで行い、正確なマスが大事な瞬間だけ、下段が <code>!rightClickAt</code> (このブロックのこの面を、この物を持って右クリック) と <code>!breakAt</code> (このブロックを壊す) を使います。どこに立ち、どこを見るかはコードが決め、実行の前に、今の画像と予想した変化を描き入れた画像を別の呼び出しが見て、意図に合うかを判断します。luna-luna と比べると、確認付き操作の効果だけを比べられます。luna-luna-fine (1 手ずつの繊細作業) を見直した後継です。</p>
+    <div class="box warn"><b>状態: 試し打ち 2 回。</b> 2026-12-21 に作成。開発用サーバーで、確認付き操作だけを取り出して決まった呼び出し (わざと間違えたもの・害のあるものを含む) を試し、ボット全体でも 90 秒起動して確かめた (<code>docs/records.html</code> の計測 14)。portal-build で監視付きの試し打ちを 1 回行い、黒曜石を 1 つ作ったが、立ち位置の不具合で溶岩に落ちて死亡し、停止した (records.html の portal-build の試し打ち 5)。不具合を直した試し打ち 6 は、死亡 0 で 30 分動き、黒曜石を 3 つ作ったが、ゲートには届かなかった。</div>
+
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;model&quot;: {
+        &quot;api&quot;: &quot;openai&quot;,
+        &quot;model&quot;: &quot;gpt-6-luna&quot;,
+        &quot;params&quot;: {
+            &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+            &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+            &quot;reasoning_effort&quot;: &quot;medium&quot;
+        }
+    },
+    &quot;planner&quot;: {
+        &quot;model&quot;: {
+            &quot;api&quot;: &quot;openai&quot;,
+            &quot;model&quot;: &quot;gpt-6-luna&quot;,
+            &quot;params&quot;: {
+                &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+                &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+                &quot;reasoning_effort&quot;: &quot;high&quot;
+            }
+        },
+        &quot;plan_max_chars&quot;: 3000,
+        &quot;log_max&quot;: 30,
+        &quot;notes_max&quot;: 100,
+        &quot;notes_prune&quot;: 25
+    },
+    &quot;memory_summary_async&quot;: true,
+    &quot;checked_actions&quot;: {
+        &quot;check_after&quot;: true
+    }
+}</code></pre>
+    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、反射動作 (hunting は OFF)、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+
+    <h4>luna-luna との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>luna-luna</th><th>luna-luna-checked</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>確認付き操作 <code>checked_actions</code></td><td>なし</td><td class="new">あり</td><td>下段のコマンドに <code>!rightClickAt</code> と <code>!breakAt</code> が加わる。コマンドの説明の冒頭の限界の文のあとに「正確なマスが大事なとき (1 つのマスにブロックや液体を入れる、残すべき物の横で 1 つのブロックを取る) は rightClickAt と breakAt を使う。ブロックと面を指定し、実行前に画像で確認される」の一文が加わる。低いレベルの 3 コマンド (<code>!aim</code>・<code>!click</code>・<code>!holdKeys</code>) は luna-luna と同じく残る。上段もコマンドの説明を見るので、小目標でこれらを指示できる</td></tr>
+        <tr><td>実行後の確認 <code>checked_actions.check_after</code></td><td>―</td><td class="new">true</td><td>実行後にも前後の画像で意図どおりかを確かめる (1 回の操作でモデルの呼び出しが 2 回)。false なら実行前の確認だけ</td></tr>
+        <tr><td>確認のモデル <code>checked_actions.model</code></td><td>―</td><td>(書かない = 下段と同じ gpt-6-luna、推論 medium)</td><td>別のモデルにしたいときだけ書く</td></tr>
+        <tr><td>それ以外</td><td colspan="2">同じ</td><td>下段・上段のモデル、上段の設定、<code>memory_summary_async</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>1 回の確認付き操作 (実際の動き)</h4>
+    <ol class="facts">
+      <li>事前の確かめ (持ち物、指定したマスと面、かかる時間)。だめならその場で理由を返す (モデルは呼ばない)。</li>
+      <li>クリックできる立ち位置へ、掘らず・置かずに歩く (今の位置でよければ動かない)。照準を面の点に合わせる。</li>
+      <li>ゲームの規則から予想を計算し、今の画像と予想の画像 (800×512) を撮る。</li>
+      <li>確認の呼び出し 1 回目 (実行前): go なら実行、stop なら実行しない。</li>
+      <li>実行し、0.5 秒 (バケツは 1.5 秒、壊すときは 0.7 秒) 待って周りの変化と持ち物の増減を調べる。</li>
+      <li>確認の呼び出し 2 回目 (実行後): 意図どおりか。</li>
+      <li>下段には、確認で見えたこと、実行の結果、予想、変わったブロック、持ち物の増減、実行後の確認を 1 つの文で返す。</li>
+    </ol>
+    <p class="hint">1 回あたり 10〜30 秒 (動作確認では 8〜28 秒)。全条件共通のコマンドの時間の上限 (3 分) ではなく、このコマンドの上限 4 分がかかる。</p>
+
+    <h4>記録する指標 (luna-luna の指標に加えて)</h4>
+    <ul class="facts">
+      <li><code>checked</code>: 呼び出しの回数 (コマンドごと)、終わり方ごとの回数 (<code>done</code> 実行した、<code>stopped</code> 確認で止めた、<code>refused</code> 試さなかった、<code>failed</code> 確認の呼び出しが失敗、<code>interrupted</code> 外から止められた)、合計秒数、実行後に意図どおりでないとされた回数、読めなかった確認の数。</li>
+      <li>トークン: 役割 <code>checked_actions</code> (<code>tokens.by_role.checked_actions</code>)。</li>
+      <li>画像: 試行のフォルダの <code>bot/checked/&lt;回&gt;_now.jpg</code>・<code>_expected.jpg</code>・<code>_after.jpg</code>。</li>
     </ul>
   </div>
 

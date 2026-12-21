@@ -140,18 +140,20 @@ def stop_group(proc, grace):
 
 def clear_bot_memory():
     """A trial starts with no memory file, so a restart within it can only load what this trial saved, and with no
-    fine-work pictures of an earlier one."""
+    fine-work or checked-action pictures of an earlier one."""
     (BOT_DIR / 'memory.json').unlink(missing_ok=True)
     shutil.rmtree(BOT_DIR / 'fine_work', ignore_errors=True)
+    shutil.rmtree(BOT_DIR / 'checked', ignore_errors=True)
 
 
 def keep_bot_files(trial_dir, since):
-    """Copy what Mindcraft kept of this trial (memory, full history, prompt logs, fine-work pictures) into the trial's folder."""
+    """Copy what Mindcraft kept of this trial (memory, full history, prompt logs, fine-work and checked-action pictures)
+    into the trial's folder."""
     out = trial_dir / 'bot'
     if (BOT_DIR / 'memory.json').exists():
         out.mkdir(exist_ok=True)
         shutil.copy2(BOT_DIR / 'memory.json', out / 'memory.json')
-    for sub in ('histories', 'logs', 'fine_work'):
+    for sub in ('histories', 'logs', 'fine_work', 'checked'):
         for f in sorted((BOT_DIR / sub).glob('*')) if (BOT_DIR / sub).is_dir() else []:
             if f.is_file() and f.stat().st_mtime >= since:
                 (out / sub).mkdir(parents=True, exist_ok=True)

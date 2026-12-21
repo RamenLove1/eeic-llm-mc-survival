@@ -163,6 +163,30 @@ class ChatRelay:
                 self.say(F, part(f'{m[1]}: ', 'gray'), part(f'[{short(m[2], 120)}] ' if m[2] else '', 'aqua'), part(f'{m[3]} {m[4]}', 'gray'),
                          part(' → ' + short(changed[1], 160), 'yellow') if changed else part('', 'gray'),
                          part(' 持ち物: ' + inv[1], 'green') if inv else part('', 'gray'))
+        elif s.startswith('[checked] '):
+            s = s[len('[checked] '):]
+            C = part('[確認付き操作] ', 'light_purple', True)
+            if m := re.match(r'(\d+) ((?:rightClickAt|breakAt) .*?) \[(.*)\]$', s):
+                self.say(C, part(f'{m[1]}: ', 'gray'), part(short(m[2], 200), 'white'), part(f' [{short(m[3], 200)}]', 'aqua'))
+            elif m := re.match(r'(\d+) expected: (.*)$', s):
+                self.say(C, part(f'{m[1]}: 予想: ', 'light_purple'), part(short(m[2], 300), 'gray'))
+            elif m := re.match(r'(\d+) check: (\w+): (.*)$', s):
+                go = m[2] == 'go'
+                self.say(C, part(f'{m[1]}: 実行前の確認: {"実行する" if go else "止める"} ', 'green' if go else 'red', True),
+                         part(short(m[3], 300), 'white'))
+            elif m := re.match(r'(\d+) after: (as intended|NOT as intended): (.*)$', s):
+                ok = m[2] == 'as intended'
+                self.say(C, part(f'{m[1]}: 実行後の確認: {"意図どおり" if ok else "意図どおりでない"} ', 'green' if ok else 'red', True),
+                         part(short(m[3], 300), 'white'))
+            elif m := re.match(r'(\d+) end \((\w+)\) after (\d+) s: (.*)$', s):
+                words = {'done': '実行した', 'stopped': '確認で止めた', 'refused': '試さなかった', 'failed': '確認できなかった',
+                         'interrupted': '外から止められた'}
+                if m[2] != 'done':
+                    self.say(C, part(f'{m[1]}: {words.get(m[2], m[2])} ({m[3]} 秒): ', 'yellow', True), part(short(m[4], 300), 'white'))
+                else:
+                    changed = re.search(r'Blocks that changed nearby: (.*?)(?: Inventory|$)', m[4])
+                    self.say(C, part(f'{m[1]}: 実行した ({m[3]} 秒)', 'green', True),
+                             part(' → ' + short(changed[1], 200), 'yellow') if changed else part('', 'gray'))
         elif s.startswith('Planner declared the overall goal complete.'):
             self.say(part('[上段] ', 'aqua', True), part('全体の目標の完了を宣言した', 'green', True))
         elif m := re.match(r'Summarizing (\d+) turns in the background', s):
@@ -186,17 +210,17 @@ class ChatRelay:
             return
         total = sum(r['prompt'] + r['completion'] for r in rows)
         planner = [r for r in rows if (r.get('role') or '').startswith('planner')]
-        fine = [r for r in rows if r.get('role') == 'fine_work']
+        fine = [r for r in rows if r.get('role') in ('fine_work', 'checked_actions')]
         cached = sum(r.get('cached') or 0 for r in rows)
         prompt = sum(r['prompt'] for r in rows) or 1
         text = f'トークン 計 {total / 10000:.1f} 万'
         if self.has_planner:
             text += f' (上段 {sum(r["prompt"] + r["completion"] for r in planner) / 10000:.1f} 万)'
         if fine:
-            text += f' (繊細作業 {sum(r["prompt"] + r["completion"] for r in fine) / 10000:.1f} 万)'
+            text += f' (繊細作業・確認 {sum(r["prompt"] + r["completion"] for r in fine) / 10000:.1f} 万)'
         text += f' / 呼び出し 下段 {len(rows) - len(planner) - len(fine)}'
         if fine:
-            text += f'・繊細作業 {len(fine)}'
+            text += f'・繊細作業・確認 {len(fine)}'
         if self.has_planner:
             text += f'・上段 {len(planner)}'
         text += f' / キャッシュ {100 * cached / prompt:.0f}%'

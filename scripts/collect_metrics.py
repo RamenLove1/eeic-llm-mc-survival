@@ -160,6 +160,24 @@ def fine_work_activity(path):
             'unreadable_steps': len(re.findall(r'^\[fine\] step \d+: unreadable', text, re.M))}
 
 
+def checked_activity(path):
+    """Checked actions (mindcraft src/agent/checked_actions.js prints '[checked] ...'). None if the bot never used one."""
+    text = path.read_text(errors='replace') if path.exists() else ''
+    calls = re.findall(r'^\[checked\] \d+ (rightClickAt|breakAt) ', text, re.M)
+    if not calls:
+        return None
+    ends = re.findall(r'^\[checked\] \d+ end \((\w+)\) after (\d+) s', text, re.M)
+    hows = [h for h, _ in ends]
+    return {'calls': len(calls),
+            'calls_by_command': {c: calls.count(c) for c in sorted(set(calls))},
+            # done: checked and done; stopped: the check said no; refused: not tried (no place to click from, ...);
+            # failed: the check call itself failed; interrupted: stopped from outside (a reflex, the planner)
+            'ended_by': {h: hows.count(h) for h in sorted(set(hows))},
+            'seconds': sum(int(t) for _, t in ends),
+            'after_not_as_intended': len(re.findall(r'^\[checked\] \d+ after: NOT as intended', text, re.M)),
+            'unreadable_checks': len(re.findall(r'^\[checked\] \d+: unreadable check reply', text, re.M))}
+
+
 def planner_activity(path):
     """What the planner did (mindcraft src/agent/planner.js prints '[planner] ...'). None without a planner."""
     text = path.read_text(errors='replace') if path.exists() else ''
@@ -211,6 +229,7 @@ def collect(trial_dir, bench, join, stopped=None):
         'bot': bot_activity(trial_dir / 'console.log'),
         'planner': planner_activity(trial_dir / 'console.log'),
         'fine_work': fine_work_activity(trial_dir / 'console.log'),
+        'checked': checked_activity(trial_dir / 'console.log'),
     }
 
 
