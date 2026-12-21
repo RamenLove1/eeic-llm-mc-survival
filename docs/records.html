@@ -354,7 +354,17 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <section id="r-portal" role="tabpanel" aria-labelledby="t6" hidden>
   <h2>portal-build <span class="hint">目標固定・ゲート作成能力 ／ <code>benches/portal-build.json</code></span></h2>
   <p class="lead">平らな石の広場で、水場と溶岩の池のそばから、ネザーゲートを作って入るまで。素材集めを除いた、ゲート作成の能力だけを見ます。2026-12-17 作成。</p>
-  <div class="box warn">どの試し打ちも、監視していたユーザの判断で止めた。試し打ち 1〜4 (luna-luna-fine) は黒曜石を 1 つも作れず、試し打ち 5 (luna-luna-checked) は黒曜石を 1 つ作ったあと、私の不具合で溶岩に落ちて死亡した。試し打ち 6 (luna-luna-checked、不具合を直したあと) は 30 分の上限まで動き、黒曜石を 3 つ (枠の下の辺) 作った。どれも未コミットの変更を含む状態で回した (<code>--allow-dirty</code>、差分は各試行の <code>meta.json</code> と <code>*.diff</code>)。生データ: <code>runs/adhoc-20261217-*/</code>、<code>runs/adhoc-20261221-134350/</code>、<code>runs/adhoc-20261221-142352/</code> (このPCのみ)。</div>
+  <div class="box warn">どの試し打ちも、監視していたユーザの判断で止めた。試し打ち 1〜4 (luna-luna-fine) は黒曜石を 1 つも作れず、試し打ち 5 (luna-luna-checked) は黒曜石を 1 つ作ったあと、私の不具合で溶岩に落ちて死亡した。試し打ち 6 (luna-luna-checked、不具合を直したあと) は 30 分の上限まで動き、黒曜石を 3 つ (枠の下の辺) 作った。試し打ち 7 (確認を本家のコマンドにも広げたあと) は同じく 30 分で、黒曜石 5 つ。どれも未コミットの変更を含む状態で回した (<code>--allow-dirty</code>、差分は各試行の <code>meta.json</code> と <code>*.diff</code>)。生データ: <code>runs/adhoc-20261217-*/</code>、<code>runs/adhoc-20261221-134350/</code>、<code>runs/adhoc-20261221-142352/</code>、<code>runs/adhoc-20261221-154734/</code> (このPCのみ)。</div>
+
+  <h3>試し打ち 7: 監視付き、luna-luna-checked (確認を本家の useOn・placeHere・fillBlocks にも広げたあと) <span class="pill">到達できず (30 分で打ち切り)、黒曜石 5</span></h3>
+  <ul class="facts">
+    <li>2026-12-21 15:48〜16:19。試し打ち 5・6 と同じコマンド・条件。コミット: 親・mindcraft とも作業中のコード (未コミット。<code>meta.json</code> に差分)。試し打ち 6 から変わったのは、確認を本家の 3 コマンドにも広げたこと (計測 15)。</li>
+    <li>結果: 進捗 0/2、死亡 0。30 分の上限で終了。目標を与え直した回数 0。トークン 147.9 万 (下段 116.0 万、上段 14.7 万、確認 17.1 万。1 分あたり 4.9 万)。下段のコマンド: <code>!rightClickAt</code> 51、<code>!scanBlocks</code> 24、<code>!blockAt</code> 16、<code>!breakAt</code> 10、<code>!fillBlocks</code> 9、<code>!goTo</code> 5、<code>!describeBlocks</code> 5、<code>!useOn</code> 4 ほか。</li>
+    <li><b>黒曜石が 5 つ</b>: (1017〜1020, 100, 1016) の 4 つ (枠の下の辺) と (1017, 101, 1016) (左の柱の 2 段目)。やり方は 5・6 と同じく、丸石の型の中で溶岩を黒曜石にする。上段の計画は「4×5 の枠の後ろに丸石の壁を立て、その前で 1 マスずつ流し込む」。</li>
+    <li>確認付き操作 70 回: 実行 40、確認で止めた 14、試さなかった 15 (うち「クリックできる立ち位置が無い」7)、試行の終わりに途中 1。1 回の中央値は、実行 16.5 秒、止めた 13 秒。試し打ち 6 (実行 25、試さなかった 21、うち立ち位置が無い 15) より、実行が多く、立ち位置が無いことが少なかった。</li>
+    <li>本家のコマンドへの確認: <code>!fillBlocks</code> 9 回すべてに確認がかかった。最初の 1 回は枠の後ろの壁 (4×5) で、残り 8 回は<b>1 マスだけの <code>!fillBlocks</code></b> で、型の穴をふさぐ・水が広がらないよう囲うのに使われた (下段が丸石を 1 つ置く手段として選んだ)。<code>!useOn</code> 4 回はどれも空のバケツで液体をくむもので、設計どおり確認はかからなかった。<code>!placeHere</code> は使われなかった。</li>
+    <li>分かったこと: 試し打ち 6 より黒曜石が多く、トークンは少なかった (1 分あたり 6.1 万 → 4.9 万)。ただし試行は 1 回ずつで、ばらつきの範囲かもしれない。30 分でゲートの 10 マスには届かない。</li>
+  </ul>
 
   <h3>試し打ち 6: 監視付き、luna-luna-checked (試し打ち 5 の不具合を直したあと) <span class="pill">到達できず (30 分で打ち切り)、黒曜石 3</span></h3>
   <ul class="facts">
@@ -766,6 +776,21 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
         <li>事前の確かめで断った呼び出しが記録 (<code>[checked]</code> の行) に出ず、指標から漏れていた。呼び出しの始まりから記録するようにした。</li>
       </ul></li>
     <li>分かったこと: 「ゲームの規則で決まる予想を描いた画像」を見せると、Luna は予測ではなく確認をすればよく、間違いと害を正しく止めた。繊細作業で何十手もかかった黒曜石が、正しい呼び出しなら 1 回 15 秒で済んだ。ただし、どの呼び出しをするか (どのマスのどの面か) は下段が決める。実際の試行の中で下段が適切に使えるかは、まだ確かめていない。</li>
+  </ul>
+
+  <h3>計測 15: 本家のコマンド (useOn・placeHere・fillBlocks) への確認の動作確認 <span class="hint">2026-12-21 15:29〜15:46</span></h3>
+  <ul class="facts">
+    <li>目的: 確認付き操作の確認を、本家の高いレベルだが繊細なコマンドにも広げた (位置指定のコマンドにしか確認が無く、下段が本家のコマンドを選ぶと確認がまったく効かなかったため。portal-build の試し打ち 6 では <code>!fillBlocks</code> を 18 回使っていた)。それが働くか、計測 5 の失敗 (<code>!useOn</code> で自分に溶岩をかける) を止めるかを確かめる。方法: 開発用サーバー (石の床、深さ 1 の溝、床の中の水の源) で、luna-luna-checked のボットを目標なしで起動し、MindServer から ADMIN としてコマンドを 1 つずつ実行させた (計測 5 と同じやり方)。生データ: <code>runs/design-20261221-checked/upstream*/</code> (<code>drive.sh</code>、<code>console.log</code>)。コミット: 作業中のコード (未コミット。<code>5856768</code> として入れた。そのあとの修正も含む)。</li>
+    <li>1 回目の実行: 5 つのコマンドのうち、溶岩の <code>!useOn</code> は確認の途中で反射動作の「詰まり脱出」に止められた (確認を待つ約 20 秒、ボットが動かないため)。→ 確認を待つ間は反射動作を止めるようにした。ボットは目標なしでも、止められたことを受けて自分で <code>!rightClickAt</code> などを使い始めた (確認は「溶岩が型の外へ流れ出す」として止めた)。</li>
+    <li>直したあとの実行:
+      <ul>
+        <li><code>!useOn lava_bucket</code> (溝の底の石へ): 本家の <code>!useOn</code> は溝のそのマスにボットを立たせた (計測 5 と同じ)。予想に「そのマスに自分が立っている」が入り、確認は「自分のいるマスに溶岩が入り、燃える」として<b>止めた</b>。</li>
+        <li><code>!useOn water_bucket</code> (意図は「溶岩を黒曜石に」。溶岩は置かれていない): 確認は「そのマスは空気で、黒曜石にならない」として止めた。</li>
+        <li><code>!placeHere cobblestone</code>: 確認は「置く所が立っている所と違う」として止めた。<code>!placeHere</code> はコマンドを始めたときに立っていたマスに、そこから一歩下がって置くが、確認には下がった後の立ち位置しか伝えていなかった。→ 始めたときのマスを伝えるようにした。直したあとは go、意図どおりに置けた。</li>
+        <li><code>!fillBlocks cobblestone</code> (床の上に 5 個の壁): 全体を 1 回確認して go、5 個置けた。実行後の確認も「意図どおり」。1 つずつの確認は無かった。</li>
+        <li><code>!fillBlocks air</code> (水の源の隣の床 2 個を取る、意図は「水を床にこぼさずに」): 予想に「水が流れ込む」が入り、確認は止めた。</li>
+      </ul></li>
+    <li>分かったこと: 本家のコマンドがどこに立ちどの面に使うかを決めたあとに確認するので、位置指定のコマンドを使わなくても、計測 5 の「自分に溶岩をかける」を実行前に止められた。1 回の確認は 10〜37 秒。</li>
   </ul>
 
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>

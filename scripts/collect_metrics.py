@@ -163,7 +163,8 @@ def fine_work_activity(path):
 def checked_activity(path):
     """Checked actions (mindcraft src/agent/checked_actions.js prints '[checked] ...'). None if the bot never used one."""
     text = path.read_text(errors='replace') if path.exists() else ''
-    calls = re.findall(r'^\[checked\] \d+ (rightClickAt|breakAt) ', text, re.M)
+    # rightClickAt and breakAt, and the checks on Mindcraft's own useOn, placeHere and fillBlocks
+    calls = re.findall(r'^\[checked\] \d+ (rightClickAt|breakAt|useOn|placeHere|fillBlocks) ', text, re.M)
     if not calls:
         return None
     ends = re.findall(r'^\[checked\] \d+ end \((\w+)\) after (\d+) s', text, re.M)

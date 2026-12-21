@@ -166,7 +166,7 @@ class ChatRelay:
         elif s.startswith('[checked] '):
             s = s[len('[checked] '):]
             C = part('[確認付き操作] ', 'light_purple', True)
-            if m := re.match(r'(\d+) ((?:rightClickAt|breakAt) .*?) \[(.*)\]$', s):
+            if m := re.match(r'(\d+) ((?:rightClickAt|breakAt|useOn|placeHere|fillBlocks) .*?) \[(.*)\]$', s):
                 self.say(C, part(f'{m[1]}: ', 'gray'), part(short(m[2], 200), 'white'), part(f' [{short(m[3], 200)}]', 'aqua'))
             elif m := re.match(r'(\d+) expected: (.*)$', s):
                 self.say(C, part(f'{m[1]}: 予想: ', 'light_purple'), part(short(m[2], 300), 'gray'))

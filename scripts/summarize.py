@@ -37,7 +37,7 @@ NUMERIC = [
     ('fine_work.sessions', '繊細作業に入った回数 (繊細作業のある構成)'),
     ('fine_work.actions', '繊細作業で行った操作の数'),
     ('tokens.by_role.fine_work.total', '繊細作業のトークン'),
-    ('checked.calls', '確認付き操作 (rightClickAt・breakAt) の回数 (確認付き操作のある構成)'),
+    ('checked.calls', '確認付き操作の回数 (rightClickAt・breakAt と、確認のかかった useOn・placeHere・fillBlocks。確認付き操作のある構成)'),
     ('checked.ended_by.done', '確認付き操作: 確認を通って実行した回数'),
     ('checked.ended_by.stopped', '確認付き操作: 確認で止めた回数'),
     ('checked.ended_by.refused', '確認付き操作: 試さなかった回数 (クリックできる位置がない等)'),
