@@ -24,6 +24,7 @@
         "notes_prune": 25
     },
     "memory_summary_async": true,
+    "checked_actions": null,
     "fine_work": {
         "max_steps": 40,
         "max_minutes": 8,

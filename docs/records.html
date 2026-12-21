@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>実験の記録</h1>
-    <p class="sub">eeic-llm-mc-survival ／ ベンチマークごとの試行の記録 ／ 最終更新 2026-12-21</p>
+    <p class="sub">eeic-llm-mc-survival ／ ベンチマークごとの試行の記録 ／ 最終更新 2026-12-22</p>
   </div>
 </header>
 
@@ -76,7 +76,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" id="t0" data-p="r-about">記録の見方</button>
     <button role="tab" id="t1" data-p="r-nether">enter-nether</button>
     <button role="tab" id="t4" data-p="r-cake">cake</button>
-    <button role="tab" id="t6" data-p="r-portal">portal-build</button>
+    <button role="tab" id="t6" data-p="r-portal">portal-build (検証用)</button>
     <button role="tab" id="t2" data-p="r-items">items-20min</button>
     <button role="tab" id="t3" data-p="r-survival">survival-basic (参考)</button>
     <button role="tab" id="t5" data-p="r-design">設計のための計測</button>
@@ -352,7 +352,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 </section>
 
 <section id="r-portal" role="tabpanel" aria-labelledby="t6" hidden>
-  <h2>portal-build <span class="hint">目標固定・ゲート作成能力 ／ <code>benches/portal-build.json</code></span></h2>
+  <h2>portal-build <span class="hint">検証用の場面 (比較には使わない)・ゲート作成能力 ／ <code>benches/portal-build.json</code></span></h2>
   <p class="lead">平らな石の広場で、水場と溶岩の池のそばから、ネザーゲートを作って入るまで。素材集めを除いた、ゲート作成の能力だけを見ます。2026-12-17 作成。</p>
   <div class="box warn">どの試し打ちも、監視していたユーザの判断で止めた。試し打ち 1〜4 (luna-luna-fine) は黒曜石を 1 つも作れず、試し打ち 5 (luna-luna-checked) は黒曜石を 1 つ作ったあと、私の不具合で溶岩に落ちて死亡した。試し打ち 6 (luna-luna-checked、不具合を直したあと) は 30 分の上限まで動き、黒曜石を 3 つ (枠の下の辺) 作った。試し打ち 7 (確認を本家のコマンドにも広げたあと) は同じく 30 分で、黒曜石 5 つ。どれも未コミットの変更を含む状態で回した (<code>--allow-dirty</code>、差分は各試行の <code>meta.json</code> と <code>*.diff</code>)。生データ: <code>runs/adhoc-20261217-*/</code>、<code>runs/adhoc-20261221-134350/</code>、<code>runs/adhoc-20261221-142352/</code>、<code>runs/adhoc-20261221-154734/</code> (このPCのみ)。</div>
 
@@ -814,6 +814,14 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>結果 (要塞は x 1360, z −784): 3 か所からの向きはどれも要塞の方向 (方位 315 度、45 度、264 度)。目は約 12 ブロック飛んで 7 ブロックほど上がり、多くはアイテムとして落ちた (1 回割れた)。2 回目と 3 回目に添えた交点は、どちらも (1360, −784) で、<code>/locate</code> と一致した。</li>
     <li>直したこと: 1 回目の実行の 3 回目の投げで、目は投げられた (持ち物から減った) のに見つけられず「目が飛ばなかった」と返した (出現の知らせが来なかったと考えられる。原因は確かめられなかった)。出現の知らせに加えて、投げる前に無かった目をエンティティの一覧から探すようにした。直したあとの実行 (run3) は 3 回とも成功。1 回目の実行の 1 回目は、試験のスクリプトがアイテムを渡す前に投げた (コマンドの問題ではない)。</li>
     <li>確かめていないこと: 要塞まで 12 ブロック以内で目が下がる場合、下段が実際の試行でこのコマンドを使い、交点まで行けるか。</li>
+  </ul>
+
+  <h3>計測 19: 確認付き操作を全条件共通にした後の、上段の無い構成の動作確認 <span class="hint">2026-12-22 01:53〜01:56</span></h3>
+  <ul class="facts">
+    <li>目的: 確認付き操作を全プロファイル共通 (<code>settings/common-profile.json</code>) にしたので、これまで試していない「上段の無い構成 (baseline-luna) + 確認付き操作」が起動して動くかを、比較実験の前に確かめる。方法: <code>scripts/run-experiment.sh --bench smoke --profile baseline-luna --repeats 1 --allow-dirty</code> (動作確認。未コミットの変更あり)。生データ: <code>runs/adhoc-20261222-015330/</code> (このPCのみ)。</li>
+    <li>結果: 2 分で 3/8 段階、死亡 0、トークン 8.8 万 (下段 8.1 万、確認 0.7 万)。合わせたプロファイルに <code>checked_actions</code> が入り、下段が <code>!placeHere</code> で作業台を置くときに確認がかかった (2 回)。1 回目は、置く先のマスに豚がいるとして確認が止め (15 秒)、下段が隣のマスを選び直した 2 回目は通って置けた (25 秒。実行後の確認も意図どおり)。エラーは無かった。</li>
+    <li>分かったこと: 上段が無くても確認付き操作は動く。この時点の作りでは、<code>!placeHere</code> で作業台やかまどを置くたびに確認がかかり、1 回 15〜25 秒かかっていた (下段は意図も書いていなかった)。確認は LLM が選んで入れるもの、というユーザの意図とずれていたので、この後、本家の 3 コマンドの確認は LLM が引数 <code>check</code> を true にしたときだけにした (下の確認)。</li>
+    <li>直したあとの確認 (2026-12-22 02:08〜02:11、同じコマンド、<code>runs/adhoc-20261222-020844/</code>): 2 分で 4/8 段階、死亡 0、トークン 11.7 万、エラーなし。下段は <code>!craftRecipe</code> 10 回、<code>!collectBlocks</code> 2 回などで、<code>!placeHere</code>・<code>!useOn</code>・<code>!fillBlocks</code> は使わなかった (作業台は <code>!craftRecipe</code> が途中で置いた)。確認は 0 回。<code>check</code> を true にしたときに確認がかかること、省略や false では確認なしで本家どおり動くことは、単体テスト (<code>tests/unit/checked_actions.test.js</code>、139 件すべて成功) で確かめた。この試行では、<code>check</code> を true にして実際に確認がかかる場面は出ていない。</li>
   </ul>
 
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>

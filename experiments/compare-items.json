@@ -1,0 +1,7 @@
+{
+    "description": "比較実験 (正式): items-20min で、上段の有無 (baseline-luna と luna-luna) と上段のモデル (luna-luna と sol-luna) を比べる。20 分で得たアイテムの種類数。",
+    "benches": ["items-20min"],
+    "profiles": ["baseline-luna", "luna-luna", "sol-luna"],
+    "repeats": 3,
+    "require_clean": true
+}

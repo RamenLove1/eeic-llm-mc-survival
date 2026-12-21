@@ -1,0 +1,7 @@
+{
+    "description": "比較実験 (正式): enter-nether (上限 2 時間) で、baseline-luna・luna-luna・sol-luna を 1 回ずつ。ネザーに入るまでの時間とトークン。",
+    "benches": ["enter-nether"],
+    "profiles": ["baseline-luna", "luna-luna", "sol-luna"],
+    "repeats": 1,
+    "require_clean": true
+}
