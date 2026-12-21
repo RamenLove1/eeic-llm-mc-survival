@@ -793,6 +793,21 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>分かったこと: 本家のコマンドがどこに立ちどの面に使うかを決めたあとに確認するので、位置指定のコマンドを使わなくても、計測 5 の「自分に溶岩をかける」を実行前に止められた。1 回の確認は 10〜37 秒。</li>
   </ul>
 
+  <h3>計測 16: Mineflayer と Mindcraft の攻撃はエンダードラゴンに効くか <span class="hint">2026-12-21 16:26〜16:35</span></h3>
+  <ul class="facts">
+    <li>目的: エンダードラゴンを倒すまでの壁を見積もるため、ドラゴンへの攻撃が効くかを確かめる (ドラゴンは複数の当たり判定の部位からできており、ゲームの画面では部位を叩く)。方法: 開発用サーバー (難易度ノーマル) の空中の石の床で、AI を止めたドラゴン (<code>{NoAI:1b}</code>) をボットの 4 ブロック先に呼び出し、ダイヤの剣で叩いた。ボットには耐性 V を付けた。体力はサーバーの <code>/data</code> で読んだ。生データ: <code>runs/design-20261221-dragon/</code> (<code>raw_attack.mjs</code>、<code>raw/log.txt</code>、<code>mindcraft/</code>)。コミット: mindcraft <code>5856768</code>。</li>
+    <li>素の Mineflayer (<code>bot.attack</code>): ドラゴン本体の番号に 5 回 → 体力 200 → 186.25 (1 回 2.75。剣の攻撃力 7 を 4 で割って 1 を足した値で、ゲームの「頭以外への攻撃」と同じ)。部位の番号 (本体の番号 +1〜+8) に 2 回ずつ → 減らなかった。エンドクリスタルは 1 回叩くと壊れた (耐性 V のため、爆発のダメージは受けなかった)。</li>
+    <li>本家の <code>!attack</code> (baseline-luna を目標なしで起動し、MindServer から ADMIN として <code>!attack</code> <code>{"entity_type": "ender_dragon"}</code>): 30 秒で体力 194.5 → 114.75 (始める前に反射動作の「攻撃」がすでに叩いていた)。途中で反射動作の「詰まり脱出」が攻撃を止め、ボットを床の外へ動かして約 120 ブロック落とした (止まった相手を叩き続けるボットを「詰まった」と判断したと考えられる)。</li>
+    <li>分かったこと: Mineflayer と本家の <code>!attack</code> の攻撃は、ドラゴンに効く (頭以外への攻撃として、ダメージは 1/4+1)。確かめていないのは、飛んでいるドラゴン (近接で叩けるのは止まり木に降りたときだけ)、柱の上や鉄格子の中のクリスタルを壊すこと、本家の弓の処理がドラゴンやクリスタルを狙うか。</li>
+  </ul>
+
+  <h3>計測 17: 本家の <code>!goTo</code> は溶岩の上に橋をかけて渡れるか <span class="hint">2026-12-21 16:34〜16:37</span></h3>
+  <ul class="facts">
+    <li>目的: ネザーでほぼ必須の、溶岩の上の橋かけができるかを確かめる。方法: 開発用サーバー (オーバーワールド。溶岩の扱いはネザーと同じ) の空中に、石の岸に挟まれた幅 12・深さ 3 の溶岩の湖を作った (湖は岸の全幅にわたり、回り道は無い)。baseline-luna を目標なしで起動し、丸石 64・ネザーラック 64 を持たせ、MindServer から ADMIN として向こう岸への <code>!goTo</code> を実行させた。生データ: <code>runs/design-20261221-bridge/</code>。コミット: mindcraft <code>5856768</code>。</li>
+    <li>結果: ボットは 2 分以内に向こう岸 (3165.4, 200, 3100.5) に着いた。湖の中の線 (z=3100) の溶岩の表面 (y=199) は、調べた 3 か所 (x=3152、3156、3160) とも丸石になっていた。経路探索が溶岩の表面のマスに丸石を置きながら、まっすぐ渡った。</li>
+    <li>分かったこと: 本家の経路探索は、足場のブロックを持っていれば溶岩の上に橋をかけて渡れる。実際のネザー (ガストの火の玉で橋から落とされる、溶岩の海が広い、足場のブロックの数) では確かめていない。</li>
+  </ul>
+
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>
   <p>2026-12-16 16:28、<code>scripts/run-experiment.sh --bench enter-nether --profile baseline-luna --repeats 1 --duration-s 300 --allow-dirty</code> (低いレベルの操作 ON、5 分)。生データ: <code>runs/adhoc-20261216-162829/</code>。下段が使ったコマンド 24 回 (<code>!craftRecipe</code> 11、<code>!collectBlocks</code> 5、<code>!inventory</code> 4、<code>!describeBlocks</code> 2、<code>!goTo</code> 1、<code>!smeltItem</code> 1) で、<b>低いレベルの操作は 0 回</b>。序盤の採集・クラフトでは普段使いしなかった。トークン 13.2 万 (キャッシュ 8.7 万)。</p>
 
