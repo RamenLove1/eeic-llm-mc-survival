@@ -1,0 +1,11 @@
+{
+    "description": "参考: items-20min で sol-only (行動を決めるモデルも Sol) を 2 回。Sol の予算を抑えるため少ない回数にする。compare-items の 3 条件 (3 回ずつ) の参照点。",
+    "benches": [
+        "items-20min"
+    ],
+    "profiles": [
+        "sol-only"
+    ],
+    "repeats": 2,
+    "require_clean": true
+}

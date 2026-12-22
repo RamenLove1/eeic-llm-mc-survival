@@ -252,6 +252,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" data-sp="s-baseline-luna">baseline-luna</button>
     <button role="tab" data-sp="s-luna-luna">luna-luna</button>
     <button role="tab" data-sp="s-sol-luna">sol-luna</button>
+    <button role="tab" data-sp="s-sol-only">sol-only (参考)</button>
     <button role="tab" data-sp="s-luna-luna-fine">luna-luna-fine</button>
     <button role="tab" data-sp="s-luna-luna-checked">luna-luna-checked (廃止)</button>
     <button role="tab" data-sp="s-planned">今後のプロファイル</button>
@@ -544,6 +545,37 @@ Respond with only one JSON object, with these fields:
     <p>luna-luna と同じ (baseline-luna の指標に、役割ごとのトークンと上段の活動を加えたもの)。<code>tokens.models</code> に、実際に応答した 2 つのモデルの版が残る。</p>
   </div>
 
+  <!-- ---------- sol-only ---------- -->
+  <div class="sub" id="s-sol-only" role="tabpanel" hidden>
+    <h3>sol-only <span class="hint">プロファイル ／ <code>profiles/sol-only.json</code> ／ 行動を決めるモデルも Sol (参考)</span></h3>
+    <p>baseline-luna の行動を決めるモデルを gpt-6.1-sol に変えただけの構成です。上段はありません。高価だが強いモデルにすべてを任せたときの参照点として使い、安価な構成 (Luna) や、上段だけを Sol にした構成 (sol-luna) がどこまで迫れるかを見ます。</p>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。まだ動かしていない。Sol の予算 (1,000 万トークン) を使うため、参考として少ない回数だけ回す (計画 <code>reference-sol-only</code>)。</div>
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;model&quot;: {
+        &quot;api&quot;: &quot;openai&quot;,
+        &quot;model&quot;: &quot;gpt-6.1-sol&quot;,
+        &quot;params&quot;: {
+            &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+            &quot;api_key_env&quot;: &quot;EEIC_SOL_API_KEY&quot;,
+            &quot;reasoning_effort&quot;: &quot;medium&quot;
+        }
+    }
+}</code></pre>
+    <p>これに全プロファイル共通の項目 (<code>settings/common-profile.json</code>: 名前 andy、埋め込み none、反射動作 (hunting は OFF)、確認付き操作、プロンプトの雛形) を合わせたものが Mindcraft に渡る。</p>
+    <h4>baseline-luna との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>baseline-luna</th><th>sol-only</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>行動を決めるモデル <code>model.model</code></td><td>gpt-6-luna</td><td class="new">gpt-6.1-sol</td><td>推論の深さは baseline-luna と同じ medium。確認付き操作の確認と、画像の説明・記憶の要約も、下段のモデルを使う作りなので Sol になる</td></tr>
+        <tr><td>API キー <code>api_key_env</code></td><td>EEIC_LUNA_API_KEY</td><td class="new">EEIC_SOL_API_KEY</td><td>講義の API はモデルごとにキーが違う</td></tr>
+        <tr><td>それ以外</td><td colspan="2">同じ</td><td>上段なし。履歴の要約の間はボットが待つ (本家どおり)</td></tr>
+      </tbody>
+    </table></div>
+    <h4>記録する指標</h4>
+    <p>baseline-luna と同じ。</p>
+  </div>
+
   <!-- ---------- luna-luna-fine ---------- -->
   <div class="sub" id="s-luna-luna-fine" role="tabpanel" hidden>
     <h3>luna-luna-fine <span class="hint">プロファイル ／ <code>profiles/luna-luna-fine.json</code> ／ luna-luna + 繊細作業</span></h3>
@@ -701,7 +733,6 @@ Respond with only one JSON object, with these fields:
     <div class="scroll"><table class="stack">
       <thead><tr><th>プロファイル (仮)</th><th>baseline-luna からの違い</th><th>ねらい</th></tr></thead>
       <tbody>
-        <tr><td>sol-only</td><td>行動を決めるモデルを gpt-6.1-sol にする</td><td>高価だが強いモデルによる参照点。安価な構成がどこまで迫れるかを見る。予算 (1,000 万トークン) に注意</td></tr>
         <tr><td>+decision</td><td>Gemini Decision 1 が、どの反射動作を使うか・上位のモデルを呼ぶかを判定する</td><td>呼び出しの遅れを補い、呼び出し回数を減らす</td></tr>
         <tr><td>+fair-perception</td><td>壁の向こうのブロックやモブを知覚から外す</td><td>人間と同等の条件で測る</td></tr>
       </tbody>
@@ -1000,7 +1031,9 @@ Respond with only one JSON object, with these fields:
         <tr><td>smoke</td><td>smoke × baseline-luna</td><td>1</td><td>許可 (動作確認用)</td><td>約 3 分、約 5 万トークン</td></tr>
         <tr><td>compare-items</td><td>items-20min × baseline-luna・luna-luna・sol-luna</td><td>3</td><td>あれば実行しない (比較用)</td><td>9 試行、約 3.5 時間</td></tr>
         <tr><td>compare-nether</td><td>enter-nether (上限 2 時間) × baseline-luna・luna-luna・sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>3 試行、最長約 6 時間 (到達すれば早く終わる)</td></tr>
-        <tr><td>compare-cake</td><td>cake (上限 2 時間) × baseline-luna・luna-luna・sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>3 試行、最長約 6 時間 (到達すれば早く終わる)</td></tr>
+        <tr><td>compare-cake-1</td><td>cake (上限 2 時間) × sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間。PC を使える時間の都合で compare-cake-2 と分けた。2 つを合わせて 1 組</td></tr>
+        <tr><td>compare-cake-2</td><td>cake (上限 2 時間) × baseline-luna・luna-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>2 試行、最長約 4 時間</td></tr>
+        <tr><td>reference-sol-only</td><td>items-20min × sol-only</td><td>2</td><td>あれば実行しない (参考)</td><td>2 試行、約 45 分</td></tr>
       </tbody>
     </table></div>
   </div>

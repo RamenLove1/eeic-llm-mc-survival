@@ -1,0 +1,11 @@
+{
+    "model": {
+        "api": "openai",
+        "model": "gpt-6.1-sol",
+        "params": {
+            "base_url_env": "EEIC_API_BASE",
+            "api_key_env": "EEIC_SOL_API_KEY",
+            "reasoning_effort": "medium"
+        }
+    }
+}
