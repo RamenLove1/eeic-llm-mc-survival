@@ -1,0 +1,11 @@
+{
+    "description": "比較実験 (正式): cake (上限 2 時間) の 3 つ目、baseline-luna を 1 回。compare-cake-1 (sol-luna)・compare-cake-2 (luna-luna)・compare-cake-3 (baseline-luna) を合わせて 1 組として読む。PC を使える時間の都合で分けて回す。",
+    "benches": [
+        "cake"
+    ],
+    "profiles": [
+        "baseline-luna"
+    ],
+    "repeats": 1,
+    "require_clean": true
+}
