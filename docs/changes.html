@@ -549,7 +549,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-only" role="tabpanel" hidden>
     <h3>sol-only <span class="hint">プロファイル ／ <code>profiles/sol-only.json</code> ／ 行動を決めるモデルも Sol (参考)</span></h3>
     <p>baseline-luna の行動を決めるモデルを gpt-6.1-sol に変えただけの構成です。上段はありません。高価だが強いモデルにすべてを任せたときの参照点として使い、安価な構成 (Luna) や、上段だけを Sol にした構成 (sol-luna) がどこまで迫れるかを見ます。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。まだ動かしていない。Sol の予算 (1,000 万トークン) を使うため、参考として少ない回数だけ回す (計画 <code>reference-sol-only</code>)。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。まだ動かしていない。Sol の予算 (1,000 万トークン) を使うため、参考として items-20min だけを 3 回回す (計画 <code>reference-sol-only</code>)。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -1033,7 +1033,7 @@ Respond with only one JSON object, with these fields:
         <tr><td>compare-nether</td><td>enter-nether (上限 2 時間) × baseline-luna・luna-luna・sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>3 試行、最長約 6 時間 (到達すれば早く終わる)</td></tr>
         <tr><td>compare-cake-1</td><td>cake (上限 2 時間) × sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間。PC を使える時間の都合で compare-cake-2 と分けた。2 つを合わせて 1 組</td></tr>
         <tr><td>compare-cake-2</td><td>cake (上限 2 時間) × baseline-luna・luna-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>2 試行、最長約 4 時間</td></tr>
-        <tr><td>reference-sol-only</td><td>items-20min × sol-only</td><td>2</td><td>あれば実行しない (参考)</td><td>2 試行、約 45 分</td></tr>
+        <tr><td>reference-sol-only</td><td>items-20min × sol-only</td><td>3</td><td>あれば実行しない (参考)</td><td>3 試行、約 65 分</td></tr>
       </tbody>
     </table></div>
   </div>
