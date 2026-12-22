@@ -6,6 +6,9 @@ It only shows things: the messages go out with tellraw to every player except th
 bot never receives them, and nothing is sent to the bot or its model. The watcher is made an operator and put in
 spectator mode with night vision when they join, as in the earlier watched trials. run_experiment.py waits for them
 to join before it starts the bot, so they see everything from the start.
+
+With --lock-view the watcher is also kept in the bot's own view (/spectate), for recording with nobody at the PC. The
+game drops the view whenever the bot dies, changes dimension or reconnects, and does not take it up again by itself.
 """
 import json
 import re
@@ -26,6 +29,9 @@ DECISIONS = {
 }
 
 
+VIEW_REFRESH_S = 2  # --lock-view: how often the bot's view is asked for again
+
+
 def part(text, color, bold=False):
     p = {'text': text, 'color': color}
     if bold:
@@ -39,7 +45,7 @@ def short(text, n=320):
 
 
 class ChatRelay:
-    def __init__(self, console, bot, player, console_log, usage_log, has_planner):
+    def __init__(self, console, bot, player, console_log, usage_log, has_planner, lock_view=False):
         self.console = console          # sends one command to the server console
         self.bot = bot
         self.player = player
@@ -52,6 +58,8 @@ class ChatRelay:
         self.last_status = 0.0
         self.answered = {}
         self.joins_seen = 0
+        self.lock_view = lock_view
+        self.last_view = 0.0
 
     def say(self, *parts):
         elapsed = ''
@@ -69,11 +77,21 @@ class ChatRelay:
     def on_server_log(self, text):
         """Put the watcher in spectator mode near the bot each time they join."""
         joins = text.count(f'{self.player} joined the game')
+        # the server starts a new latest.log at midnight: count from there, or the next join would go unnoticed
+        # and leave the watcher in survival
+        self.joins_seen = min(self.joins_seen, joins)
         if joins > self.joins_seen:
             self.joins_seen = joins
             self.console(f'gamemode spectator {self.player}')
             self.console(f'effect give {self.player} minecraft:night_vision infinite 0 true')
             self.console(f'tp {self.player} {self.bot}')
+
+    def keep_view(self, now):
+        """Ask for the bot's view again every VIEW_REFRESH_S. This takes the watcher back into it (and into the bot's
+        dimension) when it was dropped; while they are in it, it changes and shows nothing for them."""
+        if now - self.last_view >= VIEW_REFRESH_S:
+            self.last_view = now
+            self.console(f'spectate {self.bot} {self.player}')
 
     # ---- runner events ----
 
@@ -92,6 +110,8 @@ class ChatRelay:
     # ---- the bot's console ----
 
     def poll(self, now):
+        if self.lock_view:
+            self.keep_view(now)
         if self.console_log.exists():
             with open(self.console_log, 'rb') as f:
                 f.seek(self.offset)

@@ -119,7 +119,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   </table></div>
   <ul class="facts">
     <li>途中経過の「黒曜石を手に入れる」(進捗 Ice Bucket Challenge) は、3 条件とも未達成。この進捗は黒曜石を<b>持ち物に入れた</b>ときに出るもので、型抜きで枠の位置に黒曜石を作っても出ない (ボットは作っていた)。ベンチの段階の名前どおりの判定だが、どこまで進んだかは表さない。</li>
-    <li>ゲートの枠の黒曜石は、試行の終わりに保存されたワールドの地域ファイルを直接読み (元のファイルは変えない)、ボットが確認付き操作で触ったマスの近くで、溶岩溜まりの表面 (y=39) より上にある黒曜石を数えた。<b>この数え方は結果を見てから決めたもので、比較実験の前に決めた指標ではない (参考)</b>。3 条件とも、同じ地下の溶岩溜まりの表面 (y=39) を水で固めた黒曜石の床も作っていた (x −136〜−118、z 55〜70 の範囲で baseline-luna 27、luna-luna 44、sol-luna 36 マス。同じシードで誰も触っていない items-20min のワールドでは、同じ範囲は溶岩 80 マスで黒曜石 0)。枠ではないので数えていない。luna-luna は枠を作らないまま、後半は地表に出ている溶岩を探して 4,000 ブロック以上離れた所まで移動していた。</li>
+    <li>ゲートの枠の黒曜石は、試行の終わりに保存されたワールドの地域ファイルを直接読み (元のファイルは変えない)、ボットが確認付き操作で触ったマスの近くで、溶岩溜まりの表面 (y=39) より上にある黒曜石を数えた。<b>この数え方は結果を見てから決めたもので、比較実験の前に決めた指標ではない (参考)</b>。3 条件とも、同じ地下の溶岩溜まりの表面 (y=39) を水で固めた黒曜石の床も作っていた (x −136〜−118、z 55〜70 の範囲で baseline-luna 27、luna-luna 44、sol-luna 36 マス。同じシードで誰も触っていない items-20min のワールドでは、同じ範囲は溶岩 80 マスで黒曜石 0)。枠ではないので数えていない (luna-luna の床のうち 2 マスは、枠の下の辺としても使える位置にある。発表のスライドではこれを 2 と数えている)。luna-luna は枠を作らないまま、後半は地表に出ている溶岩を探して 4,000 ブロック以上離れた所まで移動していた。</li>
     <li>3 条件とも 2 時間でネザーに届かず、目標固定のベンチとしての比較 (到達までの時間・トークン) はできなかった。1 回ずつなので、条件の差として読むことはできない。</li>
   </ul>
   <h3>参考記録 1: 監視付きの試し打ち、baseline-luna <span class="pill">到達できず、途中で停止</span></h3>
@@ -279,7 +279,25 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 
 <section id="r-cake" role="tabpanel" aria-labelledby="t4" hidden>
   <h2>cake <span class="hint">目標固定・コスト比較 ／ <code>benches/cake.json</code></span></h2>
-  <p class="lead">素手から、ケーキを作るまでの時間・死亡数・トークンを比べます。ピースフル、安全のための上限は 30 分です。</p>
+  <p class="lead">素手から、ケーキを作るまでの時間・死亡数・トークンを比べます。ピースフル、安全のための上限は 2 時間です (2026-12-22 から。それまでの試し打ちは 30 分)。</p>
+
+  <h3>比較実験 1: sol-luna・luna-luna・baseline-luna を 1 回ずつ (上限 2 時間) <span class="pill">正式</span> <span class="pill">途中 (1 / 3)</span></h3>
+  <ul class="facts">
+    <li>種別: <b>正式</b> (<code>require_clean: true</code> の計画。介入なし、ゲーム内の観戦なし)。計画は <code>experiments/compare-cake-1.json</code> (sol-luna)・<code>-2</code> (luna-luna)・<code>-3</code> (baseline-luna) の 3 つで 1 組。luna-luna と baseline-luna はまだ回していない。</li>
+    <li>sol-luna: 2026-12-22 13:27:02 から。コミット: 親 <code>35a38a7</code> ／ mindcraft <code>ea55a83</code>。応答したモデル: gpt-6-luna-2026-09-22 (下段、確認付き操作の確認)、gpt-6.1-sol-2026-09-29 (上段)。生データ: <code>runs/compare-cake-1-20261222-132629/</code> (このPCのみ)。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>条件</th><th>ケーキ</th><th>バケツ</th><th>砂糖</th><th>牛乳</th><th>卵</th><th>小麦</th><th>トークン (入力 + 出力)</th><th>API 呼び出し</th><th>死亡</th></tr></thead>
+    <tbody>
+      <tr><td>sol-luna</td><td><b>79:35</b></td><td>5:35</td><td>6:51</td><td>12:13</td><td>15:50</td><td>65:30</td><td>255 万 (うち上段 Sol 32 万、確認 8 万)</td><td>317 (上段 27)</td><td>0</td></tr>
+      <tr><td>luna-luna</td><td colspan="9">まだ回していない</td></tr>
+      <tr><td>baseline-luna</td><td colspan="9">まだ回していない</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>目標固定のベンチで、初めて目標に届いた試行。小麦以外の材料は 16 分でそろい、残りの約 64 分は小麦を得てケーキにするまでの時間だった。</li>
+    <li>試行の途中 (13:47〜13:51)、同じ PC で視点の固定の確認用に別のサーバーを動かした。API の応答時間に変化は見られなかった。</li>
+  </ul>
 
   <h3>試し打ち 2: sol-luna を 1 回 (監視なし) <span class="pill">到達できず (30 分で打ち切り)</span></h3>
   <ul class="facts">
@@ -468,6 +486,27 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>sol-luna は 3 回とも、ほかの 2 条件のどの回よりも多く得た (最少 50 に対し、ほかの最多は 46)。baseline-luna と luna-luna は回ごとのばらつきが大きく、3 回ずつでは差ははっきりしない。</li>
     <li>同じ条件でも、下段の API の呼び出しの数は 39〜176 回と大きく違った。下段の応答時間の中央値は、どの試行も 2.4〜3.6 秒でほぼ同じだったので、API の速さの違いではなく、ボットの動き方 (時間のかかるコマンドの使い方) の違いと考えられる。種類数の多い試行ほど呼び出しも多い傾向がある。</li>
     <li>確認付き操作 (全条件共通) は、9 試行とも一度も使われなかった。上段の呼び出しは luna-luna 5〜13 回、sol-luna 10〜18 回。</li>
+  </ul>
+
+  <h3>参考記録 1: sol-only を 3 回 <span class="pill">参考</span></h3>
+  <ul class="facts">
+    <li>2026-12-22 14:46〜15:48、<code>experiments/reference-sol-only.json</code> (<code>require_clean: true</code>、介入・観戦なし)。コミット: 親 <code>2c490d1</code> (1 回目)・<code>e7e869a</code> (2・3 回目。間に足したのはプロファイル luna-sol・sol-sol とその計画・文書だけ) ／ mindcraft <code>ea55a83</code>。応答したモデル: gpt-6.1-sol-2026-09-29。生データ: <code>runs/reference-sol-only-20261222-144642/</code> (このPCのみ)。</li>
+    <li>結果: <b>55・75・66 種類 (65.3 ± 10.0)</b>、死亡 0。トークンの平均 67.7 万 (キャッシュを除くと 23.2 万)、API 呼び出しの平均 103。</li>
+  </ul>
+
+  <h3>参考記録 2: luna-sol と sol-sol を 1 回ずつ <span class="pill">参考</span></h3>
+  <ul class="facts">
+    <li>2026-12-22 15:48〜16:29、<code>experiments/reference-sol-executor.json</code> (<code>require_clean: true</code>、介入・観戦なし)。コミット: 親 <code>e7e869a</code> ／ mindcraft <code>ea55a83</code>。生データ: <code>runs/reference-sol-executor-20261222-154823/</code> (このPCのみ)。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>条件</th><th>種類数</th><th>トークン (入力 + 出力)</th><th>API 呼び出し</th><th>死亡</th></tr></thead>
+    <tbody>
+      <tr><td>luna-sol</td><td>48</td><td>82.9 万 (うち上段 Luna 12.4 万)</td><td>105 (上段 13)</td><td>0</td></tr>
+      <tr><td>sol-sol</td><td>75</td><td>114.5 万 (うち上段 Sol 16.3 万)</td><td>140 (上段 16)</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>どちらも 1 回だけ。sol-only の 3 回だけでも 55〜75 と揺れているので、条件の差とは言えない。比較実験 1 とは時間帯も違う。</li>
   </ul>
 
   <h3>動作確認 1: 3 分に縮めて 1 回、baseline-luna</h3>
@@ -861,6 +900,29 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>結果: 2 分で 3/8 段階、死亡 0、トークン 8.8 万 (下段 8.1 万、確認 0.7 万)。合わせたプロファイルに <code>checked_actions</code> が入り、下段が <code>!placeHere</code> で作業台を置くときに確認がかかった (2 回)。1 回目は、置く先のマスに豚がいるとして確認が止め (15 秒)、下段が隣のマスを選び直した 2 回目は通って置けた (25 秒。実行後の確認も意図どおり)。エラーは無かった。</li>
     <li>分かったこと: 上段が無くても確認付き操作は動く。この時点の作りでは、<code>!placeHere</code> で作業台やかまどを置くたびに確認がかかり、1 回 15〜25 秒かかっていた (下段は意図も書いていなかった)。確認は LLM が選んで入れるもの、というユーザの意図とずれていたので、この後、本家の 3 コマンドの確認は LLM が引数 <code>check</code> を true にしたときだけにした (下の確認)。</li>
     <li>直したあとの確認 (2026-12-22 02:08〜02:11、同じコマンド、<code>runs/adhoc-20261222-020844/</code>): 2 分で 4/8 段階、死亡 0、トークン 11.7 万、エラーなし。下段は <code>!craftRecipe</code> 10 回、<code>!collectBlocks</code> 2 回などで、<code>!placeHere</code>・<code>!useOn</code>・<code>!fillBlocks</code> は使わなかった (作業台は <code>!craftRecipe</code> が途中で置いた)。確認は 0 回。<code>check</code> を true にしたときに確認がかかること、省略や false では確認なしで本家どおり動くことは、単体テスト (<code>tests/unit/checked_actions.test.js</code>、139 件すべて成功) で確かめた。この試行では、<code>check</code> を true にして実際に確認がかかる場面は出ていない。</li>
+  </ul>
+
+  <h3>計測 20: 同じ場面で、Luna と Sol の上段は違う判断をするか (上段を 5 回ずつ呼ぶ) <span class="hint">2026-12-22</span></h3>
+  <ul class="facts">
+    <li>目的: 比較実験 1 の enter-nether の luna-luna では、上段が 29 分ごろに地下の溶岩溜まりを捨て、地表の溶岩を約 90 分探し続けた。同じ場面で Sol ならどう判断するかを見る。方法: その上段の呼び出し (23 回目) のプロンプトを記録から組み立て直し、同じ文を Luna と Sol に 5 回ずつ送った (推論 high)。組み立て直せなかった部分がある (上段の計画のメモと、状態の大部分)。スクリプトと応答: <code>runs/design-20261222-abandon/</code> (このPCのみ)。</li>
+    <li>結果: Luna は <b>5 回とも洞窟を捨てる</b>、Sol は <b>5 回とも残ってやり方を変える</b>と判断した。</li>
+    <li>分かること: この 1 場面では判断がはっきり分かれた。元のプロンプトと同じではなく、場面も 1 つなので、ほかの場面でも同じとは言えない。</li>
+  </ul>
+
+  <h3>調査: enter-nether の luna-luna は、なぜ地表の溶岩を見つけられなかったか <span class="hint">2026-12-22</span></h3>
+  <ul class="facts">
+    <li>方法: 比較実験 1 の luna-luna の保存されたワールドを直接読み (元のファイルは変えない)、空が見える溶岩溜まりの場所と、ボットが探した場所を照らし合わせた。</li>
+    <li>結果: ボットは約 27 か所で溶岩を見つけたが、ほとんどを地下のものとして退けた。通った範囲には、空の見える溶岩溜まりが 11 か所あった。いちばん近いものは、探した場所から 36 ブロックだった。</li>
+    <li>理由として考えられること: <code>!describeBlocks</code> は 64 ブロック以内の近い 10 個しか挙げないので、近くの地下の溶岩で埋まる。また、探す場所を約 300 ブロックずつ飛ばしていた。</li>
+  </ul>
+
+  <h3>計測 21: 観戦者の視点の固定と、画面の録画の動作確認 <span class="hint">2026-12-22</span></h3>
+  <ul class="facts">
+    <li>視点の固定 (<code>--lock-view</code>): 確認用のサーバーで、LLM を使わないボットと観戦者 (どちらもプログラム) を動かした。死亡、ネザー・エンドへの移動、ボットの再起動、観戦者の入り直しのあと、どれも 0.3〜1.4 秒で視点に戻った。視点に入っている間の入れ直しでは、視点の切り替えは 0 回。</li>
+    <li>録画 (<code>scripts/record_screen.py</code>): 録画のプログラムをわざと落とすと、約 1 秒で始め直した。</li>
+    <li>実際のゲーム画面での確認 (2026-12-22 23:56 から 15 分の予定、ender-dragon × baseline-luna、<code>--allow-dirty --duration-s 900 --watch kawaminec02468 --lock-view</code>。生データ: <code>runs/adhoc-20261222-234410/</code>、このPCのみ): 3 分の録画は 1920×1200、29.8 fps、187 MB (8.3 Mbps。24 時間で約 90 GB の計算)。抜き出した 4 場面とも、ボットの視点だった。0 時にサーバーのログが分割されたあとも、固定は続いた。</li>
+    <li>音: 上の録画には音が入っていなかった (GNOME の画面録画に音を録る機能が無い) ので、PC の再生音を別に録るようにした。白く光る小さな窓と音を同時に出して測ると、合わせた動画では音が 0.10〜0.14 秒早かったので、0.12 秒遅らせて合わせる。録音のプログラムをわざと落とすと、自動で録り直しが始まった。実際のゲームの音は、4 分の試行 (2026-12-23 00:19 から、ender-dragon × baseline-luna、<code>--allow-dirty --duration-s 240 --watch kawaminec02468 --lock-view</code>。生データ: <code>runs/adhoc-20261223-001850/</code>、このPCのみ) の 2 分間で確かめ、録れていた (最大 -6.3 dB)。聴いた人の感想では、ずれは気になるほどではない。長時間でずれが広がらないかは確かめていない。</li>
+    <li>到達後に続ける機能 (<code>linger_s</code>) と sol-luna の起動: 目標を「石を手に入れる」に変えた一時的なベンチ (リポジトリには無い) で sol-luna を動かした。109.8 秒で到達し、30 秒続けてから終わった。到達までの時間に、続けた分は入っていない。生データ: <code>runs/adhoc-20261223-001124/</code> (このPCのみ)。</li>
   </ul>
 
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>

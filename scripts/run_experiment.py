@@ -160,7 +160,7 @@ def keep_bot_files(trial_dir, since):
                 shutil.copy2(f, out / sub / f.name)
 
 
-def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
+def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lock_view=False):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
     # goal: start self-prompting toward it on spawn (mindcraft init_goal). init_message: optional extra first message.
@@ -199,11 +199,18 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
         has_planner = 'planner' in json.loads(merged_profile.read_text())
         relay = None
         if watch:  # --watch: show what happens in the in-game chat, for a person watching (the bot never gets it)
-            relay = ChatRelay(console, BOT, watch, trial_dir / 'console.log', trial_dir / 'usage.jsonl', has_planner)
+            relay = ChatRelay(console, BOT, watch, trial_dir / 'console.log', trial_dir / 'usage.jsonl', has_planner,
+                              lock_view)
             relay.setup()
             # messages only reach players who are on the server, so the bot starts once the watcher is in
             log(f'  waiting for {watch} to join (localhost:{SERVER_PORT}) before starting the bot')
-            wait_for(sdir / 'logs' / 'latest.log', f'{watch} joined the game', 1800, server)
+            try:
+                wait_for(sdir / 'logs' / 'latest.log', f'{watch} joined the game', 1800, server)
+            except TimeoutError:
+                if not lock_view:
+                    raise
+                # an unattended recording: rather lose the picture until they join than the whole trial
+                log(f'  {watch} did not join within 30 min, starting without them')
             relay.on_server_log((sdir / 'logs' / 'latest.log').read_text(errors='replace'))
         # time and weather last, right before the bot starts, so waiting for a watcher does not shift them
         console(f'time set {w["time"]}')
@@ -262,10 +269,17 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None):
             time.sleep(1)
         if reached:
             bot_exit = 'goal reached'
-            log('  goal reached, ending the trial')
+            log('  goal reached, ending the trial' + (f' in {bench["linger_s"]} s' if bench.get('linger_s') else ''))
         else:
             bot_exit = 'ran to the time limit' if bot.poll() is None else f'exited early (code {bot.returncode})'
         stopped = datetime.now().astimezone()
+        # bench['linger_s']: go on this long after the goal was reached (to film what comes after); not in the times
+        linger_end = time.time() + (bench.get('linger_s', 0) if reached else 0)
+        while time.time() < linger_end and bot.poll() is None:
+            if relay:
+                relay.on_server_log(server_log.read_text(errors='replace'))
+                relay.poll(time.time())
+            time.sleep(1)
         stop_group(bot, 10)
         time.sleep(2)  # let the server save the player's stats and advancements on disconnect
         console('save-all')
@@ -299,7 +313,11 @@ def main():
     ap.add_argument('--watch', metavar='PLAYER', help='a person watches in the game as PLAYER: make them an operator '
                     'and a spectator when they join, and show what happens in their chat (the bot never gets it). '
                     'Recorded as watched_by')
+    ap.add_argument('--lock-view', action='store_true', help='with --watch: keep the person in the bot\'s own view, '
+                    'and take them back into it when the bot dies, changes dimension or reconnects (for recording)')
     args = ap.parse_args()
+    if args.lock_view and not args.watch:
+        ap.error('--lock-view needs --watch PLAYER')
 
     if args.plan:
         plan = load(args.plan)
@@ -332,7 +350,7 @@ def main():
     exp_dir.mkdir(parents=True)
     (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty,
                                                    'duration_override_s': args.duration_s,
-                                                   'watched_by': args.watch},
+                                                   'watched_by': args.watch, 'lock_view': args.lock_view},
                                                   ensure_ascii=False, indent=2) + '\n')
     log(f'experiment dir: {exp_dir}')
 
@@ -343,7 +361,7 @@ def main():
         trial_dir.mkdir()
         log(f'trial {i}/{len(trials)}: bench={b} profile={p} repeat={r}')
         try:
-            m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch)
+            m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch, lock_view=args.lock_view)
             log(f'  done: deaths={m["deaths"]} milestones={m["milestones_reached"]}/{len(benches[b]["milestones"])} '
                 f'tokens={m["tokens"].get("total", 0)}')
         except Exception as e:  # keep going; the failure is recorded and shows up in the summary

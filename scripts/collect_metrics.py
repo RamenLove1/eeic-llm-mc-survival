@@ -10,6 +10,7 @@ Sources, in order of trust:
 usage (standalone): python3 -I collect_metrics.py <trial_dir> <bench.json> <join_time_iso>
 """
 import hashlib
+import gzip
 import json
 import re
 import statistics
@@ -61,18 +62,37 @@ def milestone_status(m, stats, adv, join):
     return {'reached': True, 't_s': _seconds_since(join, min(times))}
 
 
+def server_log_lines(log_path):
+    """The whole server log. At midnight the server packs latest.log into <date>-<n>.log.gz and starts a new one."""
+    packed = sorted(log_path.parent.glob('*.log.gz'),
+                    key=lambda p: (p.name[:10], int(p.name[11:].split('.')[0])))
+    for p in packed:
+        yield from gzip.decompress(p.read_bytes()).decode('utf-8', errors='replace').splitlines()
+    if log_path.exists():
+        yield from log_path.read_text(errors='replace').splitlines()
+
+
 def death_events(log_path, join):
     events = []
-    if not log_path.exists():
-        return events
     pat = re.compile(r'^\[(\d\d:\d\d:\d\d)\] \[Server thread/INFO\]: ' + BOT + r' (.+)$')
-    for line in log_path.read_text(errors='replace').splitlines():
+    last = None  # lines have a time but no date: a clock that jumps back means the next day
+    for line in server_log_lines(log_path):
+        clock = re.match(r'^\[(\d\d:\d\d:\d\d)\]', line)
+        if not clock:
+            continue
+        clock = datetime.strptime(clock.group(1), '%H:%M:%S').time()
+        if last is None:
+            t = datetime.combine(join.date(), clock, join.tzinfo)
+            if t > join + timedelta(hours=1):  # the server started before midnight, the bot joined after it
+                t -= timedelta(days=1)
+        else:
+            t = datetime.combine(last.date(), clock, join.tzinfo)
+            if t < last - timedelta(hours=1):
+                t += timedelta(days=1)
+        last = t
         m = pat.match(line)
         if not m or NOT_DEATH.match(m.group(2)):
             continue
-        t = datetime.combine(join.date(), datetime.strptime(m.group(1), '%H:%M:%S').time(), join.tzinfo)
-        if t < join - timedelta(hours=1):  # the log crossed midnight
-            t += timedelta(days=1)
         events.append({'t_s': _seconds_since(join, t), 'message': f'{BOT} {m.group(2)}'})
     return events
 

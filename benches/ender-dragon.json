@@ -1,0 +1,82 @@
+{
+    "kind": "fixed-target",
+    "description": "撮影と参考記録のための 12 時間の挑戦。比較には使わない。素手・空の持ち物から、エンダードラゴンを倒すことを目指し、どの段階まで進むかを記録する。難易度は Easy (ピースフルではエンダーマンもブレイズも湧かず、達成できない)。溶岩などで 1 回死ぬだけで何時間分もの装備を失わないよう、キープインベントリ。リスポーン地点は普通のベッドとリスポーンアンカーだけ。手順と 12 時間の上限はボットに伝えない。倒したあとも 10 分続ける (撮影のため)。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. The game is on Easy difficulty. You keep your items when you die. Your goal is to defeat the Ender Dragon.",
+    "duration_s": 43200,
+    "reissue_goal": true,
+    "finish_on": {
+        "milestone": "kill_dragon",
+        "log": "has made the advancement [Free the End]"
+    },
+    "linger_s": 600,
+    "world": {
+        "seed": "20261215",
+        "difficulty": "easy",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false,
+            "keepInventory": true
+        }
+    },
+    "inventory": [],
+    "milestones": [
+        {
+            "id": "iron_pickaxe",
+            "label": "鉄のツルハシを作る",
+            "advancement": "minecraft:story/iron_tools"
+        },
+        {
+            "id": "diamond",
+            "label": "ダイヤモンドを手に入れる",
+            "advancement": "minecraft:story/mine_diamond"
+        },
+        {
+            "id": "enter_nether",
+            "label": "ネザーに入る",
+            "advancement": "minecraft:story/enter_the_nether"
+        },
+        {
+            "id": "find_fortress",
+            "label": "ネザー要塞を見つける",
+            "advancement": "minecraft:nether/find_fortress"
+        },
+        {
+            "id": "blaze_rod",
+            "label": "ブレイズロッドを手に入れる",
+            "advancement": "minecraft:nether/obtain_blaze_rod"
+        },
+        {
+            "id": "ender_pearl",
+            "label": "エンダーパールを拾う",
+            "stat": {
+                "type": "minecraft:picked_up",
+                "match": "^minecraft:ender_pearl$"
+            }
+        },
+        {
+            "id": "ender_eye",
+            "label": "エンダーアイを作る",
+            "stat": {
+                "type": "minecraft:crafted",
+                "match": "^minecraft:ender_eye$"
+            }
+        },
+        {
+            "id": "stronghold",
+            "label": "要塞に入る",
+            "advancement": "minecraft:story/follow_ender_eye"
+        },
+        {
+            "id": "enter_end",
+            "label": "エンドに入る",
+            "advancement": "minecraft:story/enter_the_end"
+        },
+        {
+            "id": "kill_dragon",
+            "label": "エンダードラゴンを倒す (目標)",
+            "advancement": "minecraft:end/kill_dragon"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "description": "撮影と参考記録: ender-dragon (上限 12 時間、Easy、キープインベントリ) の 2 本目、baseline-luna を 1 回。比較には使わない。1 本ごとに区切り、観戦者が入り直してから次を始めるため、ender-dragon-1 (sol-luna) と ender-dragon-2 (baseline-luna) に分ける。--watch PLAYER --lock-view を付けて回し、画面は scripts/record_screen.py で録画する。",
+    "benches": [
+        "ender-dragon"
+    ],
+    "profiles": [
+        "baseline-luna"
+    ],
+    "repeats": 1,
+    "require_clean": true
+}

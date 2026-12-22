@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ea55a83</code> (work ブランチ) ／ 最終更新 2026-12-22</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ea55a83</code> (work ブランチ) ／ 最終更新 2026-12-23</p>
   </div>
 </header>
 
@@ -221,11 +221,13 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <thead><tr><th>道具</th><th>使い方</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
-        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する (計画ファイルを使わない <code>--bench</code>・<code>--profile</code> の単発の実行は拒否しない。そのときも未コミットの変更は記録される)。単発の実行の結果は <code>runs/adhoc-&lt;日時&gt;/</code>。目標を与え直すのは、残り時間が 5 秒より多いときだけ。失敗した試行は <code>error.txt</code> を書き、計画の次の試行へ進む。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す)・確認付き操作の画像 (<code>checked/</code>、同じく開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
+        <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める (ベンチに <code>linger_s</code> があれば、目標に到達したあともその秒数だけ続ける。撮影用で、到達までの時間には入らない。続けた間のトークンや統計は指標に入る。2026-12-23 から)。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する (計画ファイルを使わない <code>--bench</code>・<code>--profile</code> の単発の実行は拒否しない。そのときも未コミットの変更は記録される)。単発の実行の結果は <code>runs/adhoc-&lt;日時&gt;/</code>。目標を与え直すのは、残り時間が 5 秒より多いときだけ。失敗した試行は <code>error.txt</code> を書き、計画の次の試行へ進む。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す)・確認付き操作の画像 (<code>checked/</code>、同じく開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
       <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
-        <td>人がゲーム内で観戦するときだけ使う。観戦者を管理者にしておき、試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち (最長 30 分。入らなければその試行は失敗)、入ったらスペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、確認付き操作の内容と意図・予想・実行前後の確認・結果、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業と確認付き操作の確認の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない</td></tr>
+        <td>人がゲーム内で観戦するときだけ使う。観戦者を管理者にしておき、試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち (最長 30 分。入らなければその試行は失敗。<code>--lock-view</code> のときは、観戦者なしで始める)、入ったらスペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、確認付き操作の内容と意図・予想・実行前後の確認・結果、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業と確認付き操作の確認の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない。<b>視点の固定</b> (<code>--lock-view</code>、2026-12-23 から。<code>--watch</code> と一緒に使う): 観戦者をボット本人の視点に入れ (<code>/spectate</code>)、2 秒ごとに入れ直す。ゲームは、ボットの死亡・ディメンションの移動・再接続のたびに視点を外し、自分では戻さないため。視点に入っている間の入れ直しでは、画面に変化は無い。使ったことは <code>plan.json</code> の <code>lock_view</code> に残る</td></tr>
+      <tr><td>画面の録画</td><td><code>scripts/record_screen.py 保存先</code><br><small><code>--total-min</code>・<code>--segment-min</code>・<code>--area</code>・<code>--min-free-gb</code></small></td>
+        <td>無人で長時間、PC の画面を録画する (2026-12-23 から)。GNOME の標準の画面録画を呼び出し、1 時間ごとに新しいファイルに分け、録画が止まったら始め直す。ディスクの空きが 15 GB を切ったら終える (サーバーがワールドを保存できるように)。各ファイルの始まりと終わりの時刻を <code>segments.jsonl</code> に書くので、試行のログの時刻から場面を探せる。標準の録画には音が無いので、PC の再生音 (ゲーム以外の音も入る) を ffmpeg で別のファイルに録る。<code>--join 動画</code> で、必要な動画だけ音と合わせたファイル (<code>…_sound.mp4</code>) を作る。録音が失敗しても映像は止まらない。ボットにも実験の実行にもつながっていない。動画は git の管理外</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
-        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)。繊細作業のある構成では、繊細作業に入った回数・終わり方・操作の数・秒数・読めなかった応答の数も記録する (<code>fine_work</code>。入らなければ null)。確認付き操作のある構成では、呼び出しの回数 (コマンドごと)・終わり方 (実行した・確認で止めた・試さなかった・確認できなかった・外から止められた。<code>summary.md</code> に載るのは前の 3 つ)・秒数・実行後に意図どおりでないとされた回数・読めなかった確認の数も記録する (<code>checked</code>。使わなければ null)。下段が使ったコマンドの数からは、上段が下段に実行させたコマンド (<code>!goal</code>・<code>!stop</code>) を除く。得たアイテムの時刻の一覧 (<code>items</code>) は、種類数を数えるベンチ (items-20min) だけで作る (cake では段階の時刻だけ)。反射動作 (モード) が LLM の判断なしに動いた回数を、全体と種類ごとに数える (<code>bot.mode_runs</code>、<code>bot.mode_runs_by_name</code>。Mindcraft が動作のたびに出す「Mode 〇〇 finished executing」から。中断されたものも含む)</td></tr>
+        <td>ゲーム本体の統計 (死亡・撃破・被ダメージ・採掘・クラフト) と進捗の達成時刻、サーバーログの死亡メッセージ、トークン使用量、ボットが使ったコマンド、自律モードが止まった回数から、試行ごとに <code>metrics.json</code> を作る。条件ごとに平均・標準偏差と各段階の到達率をまとめた <code>summary.md</code> / <code>.csv</code> / <code>.json</code> を作る。サーバーのログは午前 0 時に分割して圧縮されるので、死亡メッセージは分割された分も合わせて読む (2026-12-23 から。日付をまたぐ試行のため。それまでの試行の結果は変わらない)。統計と進捗は、ボットのファイルをオフライン認証の UUID で選んで読む (観戦者がいると、ワールドにファイルが 2 人分できるため)。トークンは呼び出しの用途 (<code>role</code>) ごとにも分けて数える (<code>tokens.by_role</code>)。上段のある構成では、上段の呼び出し回数 (きっかけ別)、応答時間、与えた小目標の数、行動を止めた回数、読めなかった応答・失敗した呼び出し、完了の宣言、横の処理の回数も記録する (<code>planner</code>。上段が無ければ null)。繊細作業のある構成では、繊細作業に入った回数・終わり方・操作の数・秒数・読めなかった応答の数も記録する (<code>fine_work</code>。入らなければ null)。確認付き操作のある構成では、呼び出しの回数 (コマンドごと)・終わり方 (実行した・確認で止めた・試さなかった・確認できなかった・外から止められた。<code>summary.md</code> に載るのは前の 3 つ)・秒数・実行後に意図どおりでないとされた回数・読めなかった確認の数も記録する (<code>checked</code>。使わなければ null)。下段が使ったコマンドの数からは、上段が下段に実行させたコマンド (<code>!goal</code>・<code>!stop</code>) を除く。得たアイテムの時刻の一覧 (<code>items</code>) は、種類数を数えるベンチ (items-20min) だけで作る (cake では段階の時刻だけ)。反射動作 (モード) が LLM の判断なしに動いた回数を、全体と種類ごとに数える (<code>bot.mode_runs</code>、<code>bot.mode_runs_by_name</code>。Mindcraft が動作のたびに出す「Mode 〇〇 finished executing」から。中断されたものも含む)</td></tr>
       <tr><td>全プロファイル共通の項目</td><td><code>settings/common-profile.json</code>、<code>scripts/merge_profile.py</code></td><td>ボットの名前 (andy)、埋め込みの無効化、反射動作の設定 (<code>modes</code>: survival と同じで hunting だけ OFF)、確認付き操作 (<code>checked_actions</code>、2026-12-22 から)、プロンプトの雛形 (並び替えた <code>conversing</code>) を 1 か所に置く。起動時に各プロファイルと合わせ (プロファイル側の項目が優先)、合わせた結果を試行ごとに保存する (<code>profile.merged.json</code>、手動確認では <code>runs/&lt;日時&gt;/merged/</code>)。各プロファイルには、条件ごとに違う項目 (モデル、推論の深さ、研究上の改善) だけを書く</td></tr>
       <tr><td>共通の実行設定</td><td><code>settings/common.json</code></td><td>全条件に共通する Mindcraft の設定。中身は <code>base_profile</code> (survival。1 ページ目)、<code>low_level_controls</code> (true。1 ページ目)、<code>ender_eye_command</code> (true、2026-12-21 から。2 ページ目)、<code>action_timeout_mins</code> (3。1 ページ目)、<code>hide_disabled_new_action</code> (true。1 ページ目)、本家の既定と同じ値を明示しているだけの <code>render_bot_view</code> (true)。実験の実行とボットの起動の両方がここから読み、接続先ポート・最初の指示 (空)・目標 (<code>init_goal</code>) を加えて Mindcraft に渡す</td></tr>
       <tr><td>ボットの起動 (手動確認用)</td><td><code>scripts/run-bot.sh profiles/&lt;名前&gt;.json</code><br><small><code>DURATION=秒数</code> で自動停止、<code>BENCH=名前</code> で目標を選ぶ (既定は survival-basic)</small></td>
@@ -263,6 +265,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" data-sp="s-cake">cake</button>
     <button role="tab" data-sp="s-portal-build">portal-build (検証用)</button>
     <button role="tab" data-sp="s-items-20min">items-20min</button>
+    <button role="tab" data-sp="s-ender-dragon">ender-dragon (撮影・参考)</button>
     <button role="tab" data-sp="s-survival-basic">survival-basic (参考)</button>
     <button role="tab" data-sp="s-smoke">smoke</button>
     <span class="grp">実行</span>
@@ -346,7 +349,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <div class="sub" id="s-luna-luna" role="tabpanel" hidden>
     <h3>luna-luna <span class="hint">プロファイル ／ <code>profiles/luna-luna.json</code> ／ 上下 2 段の構成 (上段も Luna)</span></h3>
     <p>行動を決めるモデル (<b>下段</b>) は baseline-luna と同じ gpt-6-luna (推論 medium) のまま、その上に<b>計画を立てるモデル (上段)</b> を置いた構成です。上段も gpt-6-luna (推論 high)。後で作る sol-luna (上段だけを gpt-6.1-sol にする) と比べると、<b>上段のモデルの違いだけ</b>で、全体を見る力の差を比べられます。先に Luna で作ったのは、仕組みを確かめる段階の消費 (Sol の予算は 1,000 万トークン) を抑えるためです。</p>
-    <div class="box"><b>状態: 試し打ちのみ。</b> enter-nether を 5 分に縮めた動作確認のあと、enter-nether (試し打ち 1〜4) と cake (試し打ち 1) で試した (<code>docs/records.html</code>)。比較実験はまだ。</div>
+    <div class="box"><b>状態: 比較に使用中。</b> 2026-12-22 に比較実験で回した (items-20min を 3 回、enter-nether を 1 回。cake はこれから)。それより前: enter-nether を 5 分に縮めた動作確認のあと、enter-nether (試し打ち 1〜4) と cake (試し打ち 1) で試した (<code>docs/records.html</code>)。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -495,7 +498,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-luna" role="tabpanel" hidden>
     <h3>sol-luna <span class="hint">プロファイル ／ <code>profiles/sol-luna.json</code> ／ 上下 2 段の構成 (上段が Sol)</span></h3>
     <p>luna-luna の<b>上段のモデルだけ</b>を gpt-6.1-sol (推論 high) に変えた構成です。下段 (行動を決めるモデル) は baseline-luna・luna-luna と同じ gpt-6-luna (推論 medium)。上段の仕組み (呼ばれるとき、見るもの・返すもの、下段への伝え方、履歴と記録の整理、うまくいかないとき) とプロンプトは luna-luna とまったく同じなので、説明は luna-luna のタブを見てください。luna-luna と比べると、全体を見る力 (上段のモデル) の差だけを比べられます。</p>
-    <div class="box"><b>状態: 試し打ちのみ。</b> 2026-12-16 に作成し、cake で 1 回試した (<code>docs/records.html</code> の cake 試し打ち 2)。上段の呼び出し 15 回はすべて読める応答で、応答時間の中央値 23 秒、上段のトークンは 30 分で約 14 万だった。比較実験はまだ。</div>
+    <div class="box"><b>状態: 比較に使用中。</b> 2026-12-22 に比較実験で回した (items-20min を 3 回、enter-nether と cake を 1 回ずつ。<code>docs/records.html</code>)。それより前: 2026-12-16 に作成し、cake で 1 回試した (<code>docs/records.html</code> の cake 試し打ち 2)。上段の呼び出し 15 回はすべて読める応答で、応答時間の中央値 23 秒、上段のトークンは 30 分で約 14 万だった。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -551,7 +554,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-only" role="tabpanel" hidden>
     <h3>sol-only <span class="hint">プロファイル ／ <code>profiles/sol-only.json</code> ／ 行動を決めるモデルも Sol (参考)</span></h3>
     <p>baseline-luna の行動を決めるモデルを gpt-6.1-sol に変えただけの構成です。上段はありません。高価だが強いモデルにすべてを任せたときの参照点として使い、安価な構成 (Luna) や、上段だけを Sol にした構成 (sol-luna) がどこまで迫れるかを見ます。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。まだ動かしていない。Sol の予算 (1,000 万トークン) を使うため、参考として items-20min だけを 3 回回す (計画 <code>reference-sol-only</code>)。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。Sol の予算 (1,000 万トークン) を使うため、参考として items-20min だけを 3 回回した (計画 <code>reference-sol-only</code>)。結果は 55・75・66 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 1)。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -582,7 +585,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-luna-sol" role="tabpanel" hidden>
     <h3>luna-sol <span class="hint">プロファイル ／ <code>profiles/luna-sol.json</code> ／ 上段が Luna、下段が Sol (参考)</span></h3>
     <p>luna-luna の行動を決めるモデル (下段) を gpt-6.1-sol に変えただけの構成です。上段は luna-luna と同じ Luna (推論 high)。sol-luna の上下を入れ替えた構成で、比べると「Sol を上段と下段のどちらに置くと効くか」の手がかりになります。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回す (計画 <code>reference-sol-executor</code>)。1 回なので、条件の差とは言えない。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回した (計画 <code>reference-sol-executor</code>)。結果は 48 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。1 回なので、条件の差とは言えない。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -629,7 +632,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-sol" role="tabpanel" hidden>
     <h3>sol-sol <span class="hint">プロファイル ／ <code>profiles/sol-sol.json</code> ／ 上段が Sol、下段が Sol (参考)</span></h3>
     <p>sol-luna の行動を決めるモデル (下段) を gpt-6.1-sol に変えただけの構成です。上段は sol-luna と同じ Sol (推論 high)。sol-luna・sol-only と比べると、「両方に Sol を置くとさらに伸びるか」の手がかりになります。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回す (計画 <code>reference-sol-executor</code>)。1 回なので、条件の差とは言えない。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回した (計画 <code>reference-sol-executor</code>)。結果は 75 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。1 回なので、条件の差とは言えない。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -839,7 +842,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-enter-nether" role="tabpanel" hidden>
     <h3>enter-nether <span class="hint">ベンチマーク ／ <code>benches/enter-nether.json</code> ／ 目標固定・コスト比較</span></h3>
     <p>素手・持ち物なしから始めて、<b>ネザーに入るまでに、どれだけの時間・死亡・トークンがかかるか</b>を比べます。手順は示しません。黒曜石をどう手に入れるか (ダイヤのツルハシで掘る、水と溶岩で作る、既存の壊れたポータルを使う)、火打石と打ち金の材料 (鉄と、砂利から出る火打石)、ポータルの枠の組み方と着火を、ボットが自分で考える必要があります。Mindcraft にはポータルを作る専用の機能は無く、汎用のコマンドを組み合わせることになります。</p>
-    <div class="box warn"><b>状態: 難しい課題として維持。</b> 監視付きの試し打ち (2026-12-15、難易度 Normal) では、基準条件の Luna は鉄の精錬と溶岩の入手までは進んだが、黒曜石を作る段取りで詰まり、約 19 分で到達の見込みが無いと判断して止めた (<code>docs/records.html</code>)。基準条件では到達が難しいが、方針を決める層 (Sol など) の効果が出やすい課題として残す。その後、luna-luna で試し打ちを 4 回行い (2026-12-16。30 分の上限まで 2 回、途中で停止 2 回)、どれもネザーに届かず、黒曜石もできなかった。2026-12-22 に上限を 2 時間にし、比較実験 (計画 <code>compare-nether</code>) を行う。</div>
+    <div class="box warn"><b>状態: 難しい課題として維持。</b> 比較実験 (2026-12-22、上限 2 時間、3 条件を 1 回ずつ) では、どの条件もネザーに届かなかった。それより前の監視付きの試し打ち (2026-12-15、難易度 Normal) では、基準条件の Luna は鉄の精錬と溶岩の入手までは進んだが、黒曜石を作る段取りで詰まり、約 19 分で到達の見込みが無いと判断して止めた (<code>docs/records.html</code>)。基準条件では到達が難しいが、方針を決める層 (Sol など) の効果が出やすい課題として残す。その後、luna-luna で試し打ちを 4 回行い (2026-12-16。30 分の上限まで 2 回、途中で停止 2 回)、どれもネザーに届かず、黒曜石もできなかった。2026-12-22 に上限を 2 時間にし、比較実験 (計画 <code>compare-nether</code>) を行う。</div>
 
     <h4>ボットに与える目標</h4>
     <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to enter the Nether.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はピースフルなので、敵対モブは湧かない。目標はネザーに入ること)</small></div>
@@ -884,7 +887,7 @@ Respond with only one JSON object, with these fields:
       <li>卵 1: ニワトリが産む (時間がかかる)</li>
       <li>小麦 3: 種を植えて育てるか、村の畑から取る</li>
     </ul>
-    <div class="box warn"><b>状態: 試し打ちのみ。</b> 2026-12-16 に監視なしで 3 回試した (試し打ち 1: baseline-luna と luna-luna を 1 回ずつ、試し打ち 2: sol-luna を 1 回)。3 回とも 30 分でケーキに届かず、最高は 6 段階中 3 段階 (<code>docs/records.html</code> の cake タブ)。卵と小麦の待ち時間と、動物を探して歩く時間が 30 分に収まらない。2026-12-22 に上限を 2 時間に延ばした。</div>
+    <div class="box warn"><b>状態: 比較の途中。</b> 上限 2 時間で sol-luna を 1 回回し、79 分 35 秒でケーキに届いた (2026-12-22)。luna-luna と baseline-luna はこれから。それより前の試し打ち: 2026-12-16 に監視なしで 3 回試した (試し打ち 1: baseline-luna と luna-luna を 1 回ずつ、試し打ち 2: sol-luna を 1 回)。3 回とも 30 分でケーキに届かず、最高は 6 段階中 3 段階 (<code>docs/records.html</code> の cake タブ)。卵と小麦の待ち時間と、動物を探して歩く時間が 30 分に収まらない。2026-12-22 に上限を 2 時間に延ばした。</div>
 
     <h4>ボットに与える目標</h4>
     <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to make a cake.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はピースフルなので、敵対モブは湧かない。目標はケーキを作ること)</small></div>
@@ -1039,6 +1042,127 @@ Respond with only one JSON object, with these fields:
     <p class="hint">全プロファイルで同じ設定を使う (比較はこの設定を共有するプロファイルの間で行う)。今は、ベンチ固有の設定は無く、全条件の共通の設定 (<code>settings/common.json</code>: <code>base_profile</code> survival、<code>low_level_controls</code> true、<code>ender_eye_command</code> true、<code>action_timeout_mins</code> 3、<code>hide_disabled_new_action</code> true、<code>render_bot_view</code> true。<code>settings/common-profile.json</code>: hunting OFF、確認付き操作など) と、このベンチの目標 (<code>init_goal</code>) だけを使う。</p>
   </div>
 
+  <!-- ---------- ender-dragon ---------- -->
+  <div class="sub" id="s-ender-dragon" role="tabpanel" hidden>
+    <h3>ender-dragon <span class="hint">ベンチマーク ／ <code>benches/ender-dragon.json</code> ／ 撮影と参考記録 (比較には使わない)</span></h3>
+    <p>素手・持ち物なしから、<b>エンダードラゴンを倒すことを目指し、12 時間でどの段階まで進むか</b>を記録します。発表用の動画を撮るための長い挑戦です。1 条件 1 回ずつなので、条件の比較には使いません。</p>
+    <div class="box"><b>状態:</b> 2026-12-23 作成。sol-luna と baseline-luna を 1 回ずつ回す (計画 <code>ender-dragon-1</code>・<code>ender-dragon-2</code>)。</div>
+
+    <h4>ファイルの中身</h4>
+    <pre><code>{
+    "kind": "fixed-target",
+    "description": "撮影と参考記録のための 12 時間の挑戦。比較には使わない。素手・空の持ち物から、エンダードラゴンを倒すことを目指し、どの段階まで進むかを記録する。難易度は Easy (ピースフルではエンダーマンもブレイズも湧かず、達成できない)。溶岩などで 1 回死ぬだけで何時間分もの装備を失わないよう、キープインベントリ。リスポーン地点は普通のベッドとリスポーンアンカーだけ。手順と 12 時間の上限はボットに伝えない。倒したあとも 10 分続ける (撮影のため)。",
+    "goal": "You are playing Minecraft survival alone, starting with nothing. The game is on Easy difficulty. You keep your items when you die. Your goal is to defeat the Ender Dragon.",
+    "duration_s": 43200,
+    "reissue_goal": true,
+    "finish_on": {
+        "milestone": "kill_dragon",
+        "log": "has made the advancement [Free the End]"
+    },
+    "linger_s": 600,
+    "world": {
+        "seed": "20261215",
+        "difficulty": "easy",
+        "time": 1000,
+        "weather": "clear",
+        "gamerules": {
+            "spawnRadius": 0,
+            "doWeatherCycle": false,
+            "keepInventory": true
+        }
+    },
+    "inventory": [],
+    "milestones": [
+        {
+            "id": "iron_pickaxe",
+            "label": "鉄のツルハシを作る",
+            "advancement": "minecraft:story/iron_tools"
+        },
+        {
+            "id": "diamond",
+            "label": "ダイヤモンドを手に入れる",
+            "advancement": "minecraft:story/mine_diamond"
+        },
+        {
+            "id": "enter_nether",
+            "label": "ネザーに入る",
+            "advancement": "minecraft:story/enter_the_nether"
+        },
+        {
+            "id": "find_fortress",
+            "label": "ネザー要塞を見つける",
+            "advancement": "minecraft:nether/find_fortress"
+        },
+        {
+            "id": "blaze_rod",
+            "label": "ブレイズロッドを手に入れる",
+            "advancement": "minecraft:nether/obtain_blaze_rod"
+        },
+        {
+            "id": "ender_pearl",
+            "label": "エンダーパールを拾う",
+            "stat": {
+                "type": "minecraft:picked_up",
+                "match": "^minecraft:ender_pearl$"
+            }
+        },
+        {
+            "id": "ender_eye",
+            "label": "エンダーアイを作る",
+            "stat": {
+                "type": "minecraft:crafted",
+                "match": "^minecraft:ender_eye$"
+            }
+        },
+        {
+            "id": "stronghold",
+            "label": "要塞に入る",
+            "advancement": "minecraft:story/follow_ender_eye"
+        },
+        {
+            "id": "enter_end",
+            "label": "エンドに入る",
+            "advancement": "minecraft:story/enter_the_end"
+        },
+        {
+            "id": "kill_dragon",
+            "label": "エンダードラゴンを倒す (目標)",
+            "advancement": "minecraft:end/kill_dragon"
+        }
+    ]
+}</code></pre>
+
+    <h4>ボットに与える目標</h4>
+    <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Easy difficulty. You keep your items when you die. Your goal is to defeat the Ender Dragon.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はイージー。死んでも持ち物は失わない。目標はエンダードラゴンを倒すこと)</small></div>
+    <p class="hint">難易度とキープインベントリは、人のプレイヤーなら知っている条件なので伝える。手順と 12 時間の上限は伝えない。倒す前にボットが目標をやめたら、「目標にまだ到達していない」と前置きして与え直す (<code>reissue_goal</code>)。</p>
+
+    <h4>ゲームの条件</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>値</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>ワールド・シード</td><td>試行ごとに新しく作る。シード 20261215</td><td>ほかのベンチと同じ地形</td></tr>
+        <tr><td>難易度</td><td><b>イージー</b></td><td>ピースフルではエンダーマンもブレイズも湧かず、達成できない</td></tr>
+        <tr><td>キープインベントリ</td><td><b>ON</b> (<code>keepInventory</code>)</td><td>溶岩などで 1 回死ぬだけで、何時間分もの装備を失わないように。ほかのベンチは OFF</td></tr>
+        <tr><td>リスポーン地点</td><td>ゲームの普通の仕組みだけ (ベッド、リスポーンアンカー)</td><td>特別な仕組みは足さない</td></tr>
+        <tr><td>開始時刻・天候・スポーン</td><td>1000 (朝)、晴れで固定、スポーン地点の散らばりなし</td><td>ほかのベンチと同じ</td></tr>
+        <tr><td>終了</td><td>進捗 Free the End (ドラゴンを倒す) がログに出たら到達。撮影のため、そのあと 10 分続けて終える (<code>linger_s</code> 600)。出なければ 12 時間で打ち切り</td><td>到達までの秒数に、続けた 10 分は入らない</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>判定と記録</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>段階</th><th>判定に使う記録</th></tr></thead>
+      <tbody>
+        <tr><td>鉄のツルハシ、ダイヤモンド、ネザーに入る、ネザー要塞を見つける、ブレイズロッド、要塞に入る、エンドに入る、ドラゴンを倒す (目標)</td><td>ゲームの進捗</td></tr>
+        <tr><td>エンダーパールを拾う、エンダーアイを作る</td><td>ゲームの統計 (拾った数・作った数)。時刻は残らない</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">段階はボットに伝えない。ほかのベンチと同じ指標 (死亡、トークン、コマンドなど) も残る。</p>
+
+    <h4>このベンチで使う設定</h4>
+    <p class="hint">ベンチ固有の Mindcraft の設定は無く、全条件の共通の設定だけを使う。観戦者 (<code>--watch</code>・<code>--lock-view</code>) がワールドにいる点が、比較用の試行と違う。</p>
+  </div>
+
   <!-- ---------- survival-basic ---------- -->
   <div class="sub" id="s-survival-basic" role="tabpanel" hidden>
     <h3>survival-basic <span class="hint">ベンチマーク ／ <code>benches/survival-basic.json</code> ／ 参考用</span></h3>
@@ -1130,6 +1254,8 @@ Respond with only one JSON object, with these fields:
         <tr><td>compare-cake-1</td><td>cake (上限 2 時間) × sol-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間。PC を使える時間の都合で 3 つに分けた。3 つを合わせて 1 組</td></tr>
         <tr><td>compare-cake-2</td><td>cake (上限 2 時間) × luna-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間</td></tr>
         <tr><td>compare-cake-3</td><td>cake (上限 2 時間) × baseline-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間</td></tr>
+        <tr><td>ender-dragon-1</td><td>ender-dragon (上限 12 時間) × sol-luna</td><td>1</td><td>あれば実行しない (参考)</td><td>1 試行、最長約 12 時間、Sol は最大で約 460 万トークンの見込み (enter-nether の 2 時間からの計算)。<code>--watch</code> と <code>--lock-view</code> を付けて回す。1 本ごとに区切り、観戦者が入り直してから次を始めるため、2 つに分けた</td></tr>
+        <tr><td>ender-dragon-2</td><td>ender-dragon (上限 12 時間) × baseline-luna</td><td>1</td><td>あれば実行しない (参考)</td><td>1 試行、最長約 12 時間。同上</td></tr>
         <tr><td>reference-sol-only</td><td>items-20min × sol-only</td><td>3</td><td>あれば実行しない (参考)</td><td>3 試行、約 65 分</td></tr>
         <tr><td>reference-sol-executor</td><td>items-20min × luna-sol・sol-sol</td><td>1</td><td>あれば実行しない (参考)</td><td>2 試行、約 45 分</td></tr>
       </tbody>
