@@ -102,7 +102,26 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 
 <section id="r-nether" role="tabpanel" aria-labelledby="t1" hidden>
   <h2>enter-nether <span class="hint">目標固定・コスト比較 ／ <code>benches/enter-nether.json</code></span></h2>
-  <p class="lead">素手から、ネザーに入るまでの時間・死亡数・トークンを比べます。安全のための上限は 30 分です。</p>
+  <p class="lead">素手から、ネザーに入るまでの時間・死亡数・トークンを比べます。安全のための上限は 2 時間です (2026-12-22 から。それまでの試し打ちは 30 分)。</p>
+  <h3>比較実験 1: baseline-luna・luna-luna・sol-luna を 1 回ずつ (上限 2 時間) <span class="pill">正式</span> <span class="pill">3 条件とも到達できず</span></h3>
+  <ul class="facts">
+    <li>種別: <b>正式</b> (<code>require_clean: true</code> の計画を <code>scripts/run-experiment.sh</code> で実行。試行ごとに新しいワールド、未コミットの変更なし、介入なし。ゲーム内の観戦なし (<code>watched_by</code> なし)。ブラウザ (MindServer、8090) での観察は、ボットに何も送らない見るだけのもの)。</li>
+    <li>コミット: 親 <code>cf917d6</code> ／ mindcraft <code>ea55a83</code>。応答したモデル: gpt-6-luna-2026-09-22 (下段・上段、確認付き操作の確認)、gpt-6.1-sol-2026-09-29 (sol-luna の上段)。全条件共通の設定は <code>docs/changes.html</code> の 1 ページ目 (確認付き操作を含む)。</li>
+    <li>計画: <code>experiments/compare-nether.json</code>。2026-12-22 06:04〜12:05、3 試行 (baseline-luna → luna-luna → sol-luna)。生データ: <code>runs/compare-nether-20261222-060416/</code> (このPCのみ)。止まった・失敗した試行は無い。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>条件</th><th>ネザー</th><th>火打石と打ち金</th><th>ゲートの枠の黒曜石 (参考、後から数えた)</th><th>トークン (入力 + 出力)</th><th>API 呼び出し</th><th>確認付き操作 (実行・止めた・試さなかった)</th><th>死亡</th></tr></thead>
+    <tbody>
+      <tr><td>baseline-luna</td><td>届かず</td><td>作った</td><td>5 (地上 y=64〜66。左の柱 3 段、右の柱 2 段。下の辺なし)</td><td>558 万 (うち確認 39 万)</td><td>893</td><td>185 回 (90・34・61)</td><td>0</td></tr>
+      <tr><td>luna-luna</td><td>届かず</td><td>作った</td><td>0</td><td>535 万 (うち上段 88 万、確認 5 万)</td><td>606 (上段 72)</td><td>49 回 (8・10・31)</td><td>0</td></tr>
+      <tr><td>sol-luna</td><td>届かず</td><td>作った</td><td>6 / 10 (地下 y=42〜44。下の辺 2、左右の柱 2 段ずつ)</td><td>867 万 (うち上段 Sol 112 万、確認 55 万)</td><td>1,072 (上段 69)</td><td>235 回 (153・16・64、外から止められた 1)</td><td>1 (66 分、溶岩)</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>途中経過の「黒曜石を手に入れる」(進捗 Ice Bucket Challenge) は、3 条件とも未達成。この進捗は黒曜石を<b>持ち物に入れた</b>ときに出るもので、型抜きで枠の位置に黒曜石を作っても出ない (ボットは作っていた)。ベンチの段階の名前どおりの判定だが、どこまで進んだかは表さない。</li>
+    <li>ゲートの枠の黒曜石は、試行の終わりに保存されたワールドの地域ファイルを直接読み (元のファイルは変えない)、ボットが確認付き操作で触ったマスの近くで、溶岩溜まりの表面 (y=39) より上にある黒曜石を数えた。<b>この数え方は結果を見てから決めたもので、比較実験の前に決めた指標ではない (参考)</b>。3 条件とも、同じ地下の溶岩溜まり (y=39 付近) の表面を水で固めた黒曜石の床 (24〜38 マス) も作っていたが、枠ではないので数えていない。</li>
+    <li>3 条件とも 2 時間でネザーに届かず、目標固定のベンチとしての比較 (到達までの時間・トークン) はできなかった。1 回ずつなので、条件の差として読むことはできない。</li>
+  </ul>
   <h3>参考記録 1: 監視付きの試し打ち、baseline-luna <span class="pill">到達できず、途中で停止</span></h3>
   <div class="scroll"><table class="stack">
     <thead><tr><th>項目</th><th>内容</th></tr></thead>
@@ -429,7 +448,27 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <section id="r-items" role="tabpanel" aria-labelledby="t2" hidden>
   <h2>items-20min <span class="hint">時間固定・成果比較 ／ <code>benches/items-20min.json</code></span></h2>
   <p class="lead">20 分の間に得たアイテムの種類数を比べます。</p>
-  <div class="box">正式・参考の記録はまだありません。</div>
+  <div class="box">正式の記録: 比較実験 1 (2026-12-22)。</div>
+
+  <h3>比較実験 1: baseline-luna・luna-luna・sol-luna を 3 回ずつ <span class="pill">正式</span></h3>
+  <ul class="facts">
+    <li>種別: <b>正式</b> (<code>require_clean: true</code> の計画を <code>scripts/run-experiment.sh</code> で実行。試行ごとに新しいワールド、未コミットの変更なし、介入なし。ゲーム内の観戦なし (<code>watched_by</code> なし)。ブラウザ (MindServer、8090) での観察は、ボットに何も送らない見るだけのもの)。</li>
+    <li>コミット: 親 <code>cf917d6</code> ／ mindcraft <code>ea55a83</code>。応答したモデル: gpt-6-luna-2026-09-22 (下段・上段、確認付き操作の確認)、gpt-6.1-sol-2026-09-29 (sol-luna の上段)。全条件共通の設定は <code>docs/changes.html</code> の 1 ページ目 (確認付き操作を含む)。</li>
+    <li>計画: <code>experiments/compare-items.json</code>。2026-12-22 03:01〜06:04、9 試行 (条件の順番は回ごとに baseline-luna → luna-luna → sol-luna)。生データ: <code>runs/compare-items-20261222-030103/</code> (このPCのみ。<code>summary.md</code> に集計)。止まった・失敗した試行は無い。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>条件</th><th>得たアイテムの種類数 (1・2・3 回目)</th><th>平均 ± 標準偏差</th><th>トークン (平均、入力 + 出力)</th><th>API 呼び出し (平均)</th><th>死亡</th></tr></thead>
+    <tbody>
+      <tr><td>baseline-luna</td><td>21・28・46</td><td>31.7 ± 12.9</td><td>52.6 万</td><td>81.7</td><td>0・0・0</td></tr>
+      <tr><td>luna-luna</td><td>25・45・44</td><td>38.0 ± 11.3</td><td>72.2 万 (うち上段 9.1 万)</td><td>92.0</td><td>0・0・1 (3 回目、14 分にスケルトン。そのあと目標の与え直し 1 回)</td></tr>
+      <tr><td>sol-luna</td><td>50・55・67</td><td>57.3 ± 8.7</td><td>125.9 万 (うち上段 Sol 13.5 万)</td><td>144.3</td><td>0・0・0</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>sol-luna は 3 回とも、ほかの 2 条件のどの回よりも多く得た (最少 50 に対し、ほかの最多は 46)。baseline-luna と luna-luna は回ごとのばらつきが大きく、3 回ずつでは差ははっきりしない。</li>
+    <li>同じ条件でも、下段の API の呼び出しの数は 39〜176 回と大きく違った。下段の応答時間の中央値は、どの試行も 2.4〜3.6 秒でほぼ同じだったので、API の速さの違いではなく、ボットの動き方 (時間のかかるコマンドの使い方) の違いと考えられる。種類数の多い試行ほど呼び出しも多い傾向がある。</li>
+    <li>確認付き操作 (全条件共通) は、9 試行とも一度も使われなかった。上段の呼び出しは luna-luna 5〜13 回、sol-luna 10〜18 回。</li>
+  </ul>
 
   <h3>動作確認 1: 3 分に縮めて 1 回、baseline-luna</h3>
   <ul class="facts">
