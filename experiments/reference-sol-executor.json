@@ -1,0 +1,12 @@
+{
+    "description": "参考: items-20min で、下段も Sol にした 2 つの構成 (luna-sol: 上段 Luna、sol-sol: 上段も Sol) を 1 回ずつ。上段 (なし・Luna・Sol) × 下段 (Luna・Sol) の残りの 2 つ。1 回なので、条件の差とは言えない。",
+    "benches": [
+        "items-20min"
+    ],
+    "profiles": [
+        "luna-sol",
+        "sol-sol"
+    ],
+    "repeats": 1,
+    "require_clean": true
+}

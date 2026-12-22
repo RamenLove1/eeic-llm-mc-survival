@@ -1,0 +1,27 @@
+{
+    "model": {
+        "api": "openai",
+        "model": "gpt-6.1-sol",
+        "params": {
+            "base_url_env": "EEIC_API_BASE",
+            "api_key_env": "EEIC_SOL_API_KEY",
+            "reasoning_effort": "medium"
+        }
+    },
+    "planner": {
+        "model": {
+            "api": "openai",
+            "model": "gpt-6.1-sol",
+            "params": {
+                "base_url_env": "EEIC_API_BASE",
+                "api_key_env": "EEIC_SOL_API_KEY",
+                "reasoning_effort": "high"
+            }
+        },
+        "plan_max_chars": 3000,
+        "log_max": 30,
+        "notes_max": 100,
+        "notes_prune": 25
+    },
+    "memory_summary_async": true
+}
