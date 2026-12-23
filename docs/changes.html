@@ -633,7 +633,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-luna-sol" role="tabpanel" hidden>
     <h3>luna-sol <span class="hint">プロファイル ／ <code>profiles/luna-sol.json</code> ／ 上段が Luna、下段が Sol (参考)</span></h3>
     <p>luna-luna の行動を決めるモデル (下段) を gpt-6.1-sol に変えただけの構成です。上段は luna-luna と同じ Luna (推論 high)。sol-luna の上下を入れ替えた構成で、比べると「Sol を上段と下段のどちらに置くと効くか」の手がかりになります。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回した (計画 <code>reference-sol-executor</code>)。結果は 48 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。1 回なので、条件の差とは言えない。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 3 回回した (12/22 に計画 <code>reference-sol-executor</code> で 1 回、12/24 に <code>--repeats 2</code> で 2 回)。結果は 48・63・49 (平均 53.3 ± 標準偏差 8.4) 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -680,7 +680,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-sol" role="tabpanel" hidden>
     <h3>sol-sol <span class="hint">プロファイル ／ <code>profiles/sol-sol.json</code> ／ 上段が Sol、下段が Sol (参考)</span></h3>
     <p>sol-luna の行動を決めるモデル (下段) を gpt-6.1-sol に変えただけの構成です。上段は sol-luna と同じ Sol (推論 high)。sol-luna・sol-only と比べると、「両方に Sol を置くとさらに伸びるか」の手がかりになります。</p>
-    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 1 回だけ回した (計画 <code>reference-sol-executor</code>)。結果は 75 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。1 回なので、条件の差とは言えない。</div>
+    <div class="box"><b>状態:</b> 2026-12-22 作成。参考として items-20min を 3 回回した (12/22 に計画 <code>reference-sol-executor</code> で 1 回、12/24 に <code>--repeats 2</code> で 2 回)。結果は 75・83・62 (平均 73.3 ± 標準偏差 10.6) 種類 (<code>docs/records.html</code> の items-20min タブ、参考記録 2)。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {

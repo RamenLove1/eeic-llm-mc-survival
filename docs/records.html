@@ -529,19 +529,30 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>結果: <b>55・75・66 種類 (65.3 ± 10.0)</b>、死亡 0。トークンの平均 67.7 万 (キャッシュを除くと 23.2 万)、API 呼び出しの平均 103。</li>
   </ul>
 
-  <h3>参考記録 2: luna-sol と sol-sol を 1 回ずつ <span class="pill">参考</span></h3>
+  <h3>参考記録 2: luna-sol と sol-sol を 3 回ずつ <span class="pill">参考</span></h3>
   <ul class="facts">
-    <li>2026-12-22 15:48〜16:29、<code>experiments/reference-sol-executor.json</code> (<code>require_clean: true</code>、介入・観戦なし)。コミット: 親 <code>e7e869a</code> ／ mindcraft <code>ea55a83</code>。生データ: <code>runs/reference-sol-executor-20261222-154823/</code> (このPCのみ)。</li>
+    <li>1 回目: 2026-12-22 15:48〜16:29、<code>experiments/reference-sol-executor.json</code> (<code>require_clean: true</code>、介入・観戦なし)。コミット: 親 <code>e7e869a</code> ／ mindcraft <code>ea55a83</code>。生データ: <code>runs/reference-sol-executor-20261222-154823/</code> (このPCのみ)。</li>
+    <li>2・3 回目: 2026-12-24 03:04〜04:26、<code>scripts/run-experiment.sh --bench items-20min --profile luna-sol --profile sol-sol --repeats 2</code> (条件の順番は luna-sol → sol-sol を 2 巡。未コミットの変更なし、介入・観戦なし)。コミット: 親 <code>e41b4d1</code> ／ mindcraft <code>ea55a83</code>。生データ: <code>runs/adhoc-20261224-030454/</code> (このPCのみ)。発表の表で全条件を 3 回にそろえるために足した。</li>
+    <li>1 回目と 2・3 回目の間に、mindcraft のコード、ベンチ、共通の設定は変わっていない。変わったのは、実行スクリプトの観戦・録画などの機能と、撮影用のプロファイル・ベンチと、文書。</li>
   </ul>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>条件</th><th>種類数</th><th>トークン (入力 + 出力)</th><th>API 呼び出し</th><th>死亡</th></tr></thead>
+    <thead><tr><th>条件</th><th>得たアイテムの種類数 (1・2・3 回目)</th><th>平均 ± 標準偏差</th><th>トークン (平均、入力 + 出力)</th><th>API 呼び出し (平均)</th><th>死亡</th></tr></thead>
     <tbody>
-      <tr><td>luna-sol</td><td>48</td><td>82.9 万 (うち上段 Luna 12.4 万)</td><td>105 (上段 13)</td><td>0</td></tr>
-      <tr><td>sol-sol</td><td>75</td><td>114.5 万 (うち上段 Sol 16.3 万)</td><td>140 (上段 16)</td><td>0</td></tr>
+      <tr><td>luna-sol</td><td>48・63・49</td><td>53.3 ± 8.4</td><td>104.8 万 (うち上段 Luna 14.4 万)</td><td>132.3 (上段 15.0)</td><td>0・0・2 (3 回目、15 分ごろにスケルトンとエンダーマン)</td></tr>
+      <tr><td>sol-sol</td><td>75・83・62</td><td>73.3 ± 10.6</td><td>106.9 万 (うち上段 Sol 14.2 万)</td><td>130.7 (上段 14.3)</td><td>0・0・0</td></tr>
+    </tbody>
+  </table></div>
+  <p>比較実験 1 と参考記録 1 を合わせた、上段と下段の組み合わせごとの種類数 (平均 ± 標準偏差、どれも 3 回):</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>上段なし</th><th>上段 Luna</th><th>上段 Sol</th></tr></thead>
+    <tbody>
+      <tr><td>下段 Luna</td><td>31.7 ± 12.9 (baseline-luna)</td><td>38.0 ± 11.3 (luna-luna)</td><td>57.3 ± 8.7 (sol-luna)</td></tr>
+      <tr><td>下段 Sol</td><td>65.3 ± 10.0 (sol-only)</td><td>53.3 ± 8.4 (luna-sol)</td><td>73.3 ± 10.6 (sol-sol)</td></tr>
     </tbody>
   </table></div>
   <ul class="facts">
-    <li>どちらも 1 回だけ。sol-only の 3 回だけでも 55〜75 と揺れているので、条件の差とは言えない。比較実験 1 とは時間帯も違う。</li>
+    <li>平均で見ると、上段が同じなら下段は Sol のほうが多く、下段が同じなら上段は Sol がいちばん多い。上段を Luna にすると、下段が Luna なら上段なしより多く、下段が Sol なら上段なしより少ない。</li>
+    <li>3 回ずつで、範囲の重なる組が多い (sol-only 55〜75、luna-sol 48〜63、sol-sol 62〜83)。下段が Sol の 3 条件の間の差は、はっきりしたものとは言えない。比較実験 1 とは日時も違う。</li>
   </ul>
 
   <h3>動作確認 1: 3 分に縮めて 1 回、baseline-luna</h3>

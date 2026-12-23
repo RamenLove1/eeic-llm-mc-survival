@@ -142,7 +142,7 @@
 | ~~luna-luna-checked~~ | (2026-12-22 に廃止: 確認付き操作を全条件共通にしたため luna-luna と同じになった) luna-luna に確認付き操作 (`checked_actions`) を足す。正確なマスが大事な瞬間だけ、ブロックと面を指定する `!rightClickAt`・`!breakAt` を使い、実行前に「今」と「予想した変化を描いた」画像を別の呼び出しが見て意図に合うか判断する。同じ確認を本家の `!useOn`・`!placeHere`・`!fillBlocks` にもかける (2026-12-21 から)。luna-luna との差は確認付き操作だけ | 廃止 (2026-12-22) |
 | sol-luna-nocheck | sol-luna から確認付き操作 (`checked_actions`) を抜く (`!rightClickAt`・`!breakAt` も無くなる)。発表用の撮影と参考のための構成で、比較には使わない | 実装済み (2026-12-24、portal-build の撮影用) |
 | sol-only | 行動決定も Sol で行う (baseline-luna のモデルだけを変える。上段なし)。高価だが強いモデルによる参照点 | 実装済み (2026-12-22、参考として items-20min だけを 3 回) |
-| luna-sol | 上段が Luna、下段が Sol (luna-luna の下段のモデルだけを変える)。Sol を上段と下段のどちらに置くと効くかの参考 | 実装済み (2026-12-22、参考として items-20min を 1 回) |
-| sol-sol | 上段も下段も Sol (sol-luna の下段のモデルだけを変える)。両方に置いたときの参考 | 実装済み (2026-12-22、参考として items-20min を 1 回) |
+| luna-sol | 上段が Luna、下段が Sol (luna-luna の下段のモデルだけを変える)。Sol を上段と下段のどちらに置くと効くかの参考 | 実装済み (2026-12-22、参考として items-20min を 3 回) |
+| sol-sol | 上段も下段も Sol (sol-luna の下段のモデルだけを変える)。両方に置いたときの参考 | 実装済み (2026-12-22、参考として items-20min を 3 回) |
 | +decision | Gemini Decision 1 による反射の調停・上位層の呼び出し判定 | 未実装 |
 | +fair-perception | 視線の通らないブロック・エンティティを知覚から除外 (人間と同等の条件) | 未実装 |
