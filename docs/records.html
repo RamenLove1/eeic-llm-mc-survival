@@ -399,7 +399,34 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <section id="r-portal" role="tabpanel" aria-labelledby="t6" hidden>
   <h2>portal-build <span class="hint">検証用の場面 (比較には使わない)・ゲート作成能力 ／ <code>benches/portal-build.json</code></span></h2>
   <p class="lead">平らな石の広場で、水場と溶岩の池のそばから、ネザーゲートを作って入るまで。素材集めを除いた、ゲート作成の能力だけを見ます。2026-12-17 作成。</p>
-  <div class="box warn">どの試し打ちも、監視していたユーザの判断で止めた。試し打ち 1〜4 (luna-luna-fine) は黒曜石を 1 つも作れず、試し打ち 5 (luna-luna-checked) は黒曜石を 1 つ作ったあと、私の不具合で溶岩に落ちて死亡した。試し打ち 6 (luna-luna-checked、不具合を直したあと) は 30 分の上限まで動き、黒曜石を 3 つ (枠の下の辺) 作った。試し打ち 7 (確認を本家のコマンドにも広げたあと) は同じく 30 分で、黒曜石 5 つ。どれも未コミットの変更を含む状態で回した (<code>--allow-dirty</code>、差分は各試行の <code>meta.json</code> と <code>*.diff</code>)。生データ: <code>runs/adhoc-20261217-*/</code>、<code>runs/adhoc-20261221-134350/</code>、<code>runs/adhoc-20261221-142352/</code>、<code>runs/adhoc-20261221-154734/</code> (このPCのみ)。</div>
+  <div class="box warn">2026-12-24 の発表用の撮影 2 本 (sol-luna と sol-luna-nocheck) は、どちらも 30 分の上限まで動き、枠の黒曜石は 5 つずつ。以下は 2026-12-21 までの試し打ち。試し打ち 1〜5 は、監視していたユーザの判断で止めた。試し打ち 1〜4 (luna-luna-fine) は黒曜石を 1 つも作れず、試し打ち 5 (luna-luna-checked) は黒曜石を 1 つ作ったあと、私の不具合で溶岩に落ちて死亡した。試し打ち 6 (luna-luna-checked、不具合を直したあと) は 30 分の上限まで動き、黒曜石を 3 つ (枠の下の辺) 作った。試し打ち 7 (確認を本家のコマンドにも広げたあと) は同じく 30 分で、黒曜石 5 つ。どれも未コミットの変更を含む状態で回した (<code>--allow-dirty</code>、差分は各試行の <code>meta.json</code> と <code>*.diff</code>)。生データ: <code>runs/adhoc-20261217-*/</code>、<code>runs/adhoc-20261221-134350/</code>、<code>runs/adhoc-20261221-142352/</code>、<code>runs/adhoc-20261221-154734/</code> (このPCのみ)。</div>
+
+  <h3>撮影 2 本: 監視付き、sol-luna と sol-luna-nocheck (発表用) <span class="pill">参考 (各 1 回)、どちらも 30 分で枠の黒曜石 5 / 10</span></h3>
+  <ul class="facts">
+    <li>2026-12-24 1:12〜1:42 (sol-luna) と 1:44〜2:14 (sol-luna-nocheck)。計画 <code>film-portal-1</code>・<code>-2</code> を <code>--watch kawaminec02468 --own-place</code> で実行。コミット: 親 <code>d6aad98</code>・mindcraft <code>ea55a83</code> (どちらも未コミットの変更なし)。生データ: <code>runs/film-portal-1-20261224-011050/</code>、<code>runs/film-portal-2-20261224-014252/</code> (このPCのみ)。</li>
+    <li>目的: 発表で、確認付き操作のある動きとない動きを並べて見せる。<b>比較実験ではなく、各 1 回なので、下の差を条件の差とは言えない。</b> sol-luna-nocheck では確認だけでなく <code>!rightClickAt</code>・<code>!breakAt</code> も無くなる。試し打ち 1〜7 とは、モデル・コミット・キープインベントリの有無が違うので比べない。</li>
+    <li>黒曜石の数は、試行後のワールドのファイルから数えた。指標の「黒曜石を作る」はどちらも未到達だが、これは持ち物に黒曜石が入ったときに達成になる進捗で、置いたまま固めた黒曜石では達成にならないため。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>項目</th><th>sol-luna (確認あり)</th><th>sol-luna-nocheck (確認なし)</th></tr></thead>
+    <tbody>
+      <tr><td>枠の黒曜石 (10 個必要)</td><td><b>5</b>: 下の辺 (1018〜1019, 101, 1005)、左の柱 (1017, 102〜104, 1005)</td><td><b>5</b>: 下の辺 (1023, 100, 1013〜1014)、左の柱 (1023, 101〜103, 1012)</td></tr>
+      <tr><td>枠の外の黒曜石</td><td>0</td><td>25: 溶岩の池の表面 24 (広がった水が触れて固まった)、枠のすぐ横 (1024, 101, 1014) に 1</td></tr>
+      <tr><td>死亡 / 受けたダメージ</td><td>0 / 4</td><td>0 / 40</td></tr>
+      <tr><td>トークン</td><td>152.9 万 (上段 15.2 万、下段 119.5 万、確認 18.3 万)</td><td>360.9 万 (上段 48.6 万、下段 312.2 万)</td></tr>
+      <tr><td>API 呼び出し / エラー</td><td>239 / 0</td><td>449 / 0</td></tr>
+      <tr><td>下段のコマンド</td><td>117: <code>!fillBlocks</code> 32、<code>!rightClickAt</code> 31、<code>!blockAt</code> 17、<code>!scanBlocks</code> 11、<code>!describeBlocks</code> 9、<code>!goTo</code> 6、<code>!breakAt</code> 5 ほか</td><td>382: <code>!blockAt</code> 92、<code>!click</code> 48、<code>!aim</code> 47、<code>!equip</code> 43、<code>!goTo</code> 36、<code>!stats</code> 33、<code>!scanBlocks</code> 19、<code>!inventory</code> 19、<code>!useOn</code> 14、<code>!fillBlocks</code> 11 ほか</td></tr>
+      <tr><td>確認付き操作</td><td>実行 51、試さなかった 8、確認で止めた 1 (呼び出しは 61 回。最後の 1 回は、確認を通った所で 30 分の上限になった)</td><td>なし</td></tr>
+      <tr><td>上段の小目標</td><td>4</td><td>17</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>sol-luna の詰まり方: 左の柱の一番上 (1017, 104, 1005) で、注ぐ先が見える立ち位置が無く、溶岩を入れる操作が何度も失敗した。上段が「足場の階段を作る」という小目標に替え、上から注いで解決した。</li>
+    <li>sol-luna-nocheck の詰まり方: 水を回収する立ち位置と、溶岩をくむ立ち位置を探すのに時間がかかった。17 個の小目標のうち 11 個が、水の回収か溶岩くみを含む。下段の記憶には「高いレベルのバケツの操作で、穴や溶岩に入ることが多かった」「移動の到着の報告と、実際の足場が違うことが多かった」「足場の丸石が視線をさえぎった」とある。</li>
+    <li>コマンドの数は、そのまま比べられない。<code>!rightClickAt</code> 1 回は、移動・持ち替え・狙い・クリック・結果の確認をまとめて行うが、確認なしでは <code>!equip</code>・<code>!aim</code>・<code>!click</code>・<code>!blockAt</code> に分かれる。</li>
+    <li>録画: どちらも約 30 分、途切れなし。先頭の 8 秒を切って 60 倍速にした動画を発表に使う。</li>
+    <li>撮影の前の動作確認 (どれも未コミットの変更がある状態、計測には使わない): <code>runs/adhoc-20261224-005552/</code> (sol-luna-nocheck、2 分、確認の呼び出し 0・エラー 0)、<code>runs/adhoc-20261224-010320/</code> (baseline-luna、25 秒、<code>--own-place</code> の確認)、<code>runs/adhoc-20261224-010854/</code> (baseline-luna、5 秒、キープインベントリと目標の文の確認)。ほかに 1:04 に起動した <code>film-portal-1</code> は、ボットが始まる前に、キープインベントリを足すため止めた (<code>runs/film-portal/not-started-010453/</code>)。</li>
+  </ul>
 
   <h3>試し打ち 7: 監視付き、luna-luna-checked (確認を本家の useOn・placeHere・fillBlocks にも広げたあと) <span class="pill">到達できず (30 分で打ち切り)、黒曜石 5</span></h3>
   <ul class="facts">

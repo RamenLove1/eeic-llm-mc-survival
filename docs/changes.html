@@ -555,7 +555,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-sol-luna-nocheck" role="tabpanel" hidden>
     <h3>sol-luna-nocheck <span class="hint">プロファイル ／ <code>profiles/sol-luna-nocheck.json</code> ／ sol-luna から確認付き操作を抜いたもの (撮影・参考)</span></h3>
     <p>sol-luna から、全条件に入れている<b>確認付き操作</b> (2 ページ目) だけを抜いた構成です。発表用に、確認付き操作のある動きとない動きを並べて見せるために作りました。上段と下段のモデルとプロンプトの雛形は sol-luna と同じです。</p>
-    <div class="box"><b>状態:</b> 2026-12-24 作成。portal-build で 2 分だけ動かし (<code>runs/adhoc-20261224-005552/</code>、このPCのみ)、確認が 1 回も呼ばれないこと、エラーが無いことを確かめた。撮影の計画は <code>film-portal-1</code> (sol-luna) と <code>film-portal-2</code> (この構成)。1 回ずつなので、条件の差とは言えない。比較実験には使わない。</div>
+    <div class="box"><b>状態:</b> 2026-12-24 作成。portal-build で 2 分だけ動かし (<code>runs/adhoc-20261224-005552/</code>、このPCのみ)、確認が 1 回も呼ばれないこと、エラーが無いことを確かめた。撮影の計画は <code>film-portal-1</code> (sol-luna) と <code>film-portal-2</code> (この構成)。どちらも同じ日に 30 分ずつ撮り終えた。枠の黒曜石はどちらも 5 つ / 10、枠の外の黒曜石は sol-luna が 0、この構成が 25、トークンは 152.9 万と 360.9 万 (<code>docs/records.html</code> の portal-build タブ)。1 回ずつなので、条件の差とは言えない。比較実験には使わない。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;model&quot;: {
@@ -974,7 +974,7 @@ Respond with only one JSON object, with these fields:
     <h3>portal-build <span class="hint">検証用の場面 (比較には使わない) ／ <code>benches/portal-build.json</code> ／ ゲート作成能力</span></h3>
     <div class="box"><b>比較には使わない:</b> 機能の動作確認と試し打ちのための場面。実験の実行の仕組みで同じ場面を作り直せるよう <code>benches/</code> に置いているが、比較実験の計画には入れない (2026-12-22 に位置づけを明記)。</div>
     <p>素材集めを除き、<b>ネザーゲートを作って入る能力だけ</b>を見る検証用の場面です。平らな石の広場で、すぐ近くに水場と大きな溶岩の池があり、バケツ・丸石・鉄のツルハシ・火打石と打ち金を持って始めます。ダイヤのツルハシは無いので、黒曜石は水と溶岩で作る (型抜き) しかありません。enter-nether の後半 (黒曜石の段取り) だけを取り出したものです。</p>
-    <div class="box warn"><b>状態: 2026-12-17 作成、試し打ちのみ。</b> 監視付きで 7 回試した (<code>docs/records.html</code> の portal-build タブ)。試し打ち 1〜4 (luna-luna-fine) は、どれも黒曜石を 1 つも作れないまま途中で止めた。試し打ち 5〜7 (luna-luna-checked、2026-12-21) は、5 が黒曜石 1 つのあと確認付き操作の不具合で溶岩に落ちて停止、不具合を直した 6 と 7 は死亡 0 で 30 分の上限まで動き、黒曜石はそれぞれ 3 つと 5 つ。ゲートの 10 マスにはどれも届いていない。どれも未コミットの変更を含む状態で回した。baseline-luna・luna-luna では、まだ試していない。2026-12-24 に、発表用の撮影として sol-luna と sol-luna-nocheck を 30 分ずつ回す (計画 <code>film-portal-1</code>・<code>-2</code>)。これから。</div>
+    <div class="box warn"><b>状態: 2026-12-17 作成、試し打ちのみ。</b> 監視付きで 7 回試した (<code>docs/records.html</code> の portal-build タブ)。試し打ち 1〜4 (luna-luna-fine) は、どれも黒曜石を 1 つも作れないまま途中で止めた。試し打ち 5〜7 (luna-luna-checked、2026-12-21) は、5 が黒曜石 1 つのあと確認付き操作の不具合で溶岩に落ちて停止、不具合を直した 6 と 7 は死亡 0 で 30 分の上限まで動き、黒曜石はそれぞれ 3 つと 5 つ。ゲートの 10 マスにはどれも届いていない。どれも未コミットの変更を含む状態で回した。baseline-luna・luna-luna では、まだ試していない。2026-12-24 に、発表用の撮影として sol-luna と sol-luna-nocheck を 30 分ずつ回した (計画 <code>film-portal-1</code>・<code>-2</code>、コミット済みの状態)。どちらも死亡 0、枠の黒曜石 5 つで、ゲートは完成していない。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;kind&quot;: &quot;fixed-target&quot;,
