@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>実験の記録</h1>
-    <p class="sub">eeic-llm-mc-survival ／ ベンチマークごとの試行の記録 ／ 最終更新 2026-12-22</p>
+    <p class="sub">eeic-llm-mc-survival ／ ベンチマークごとの試行の記録 ／ 最終更新 2026-12-24</p>
   </div>
 </header>
 
@@ -282,21 +282,28 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <h2>cake <span class="hint">目標固定・コスト比較 ／ <code>benches/cake.json</code></span></h2>
   <p class="lead">素手から、ケーキを作るまでの時間・死亡数・トークンを比べます。ピースフル、安全のための上限は 2 時間です (2026-12-22 から。それまでの試し打ちは 30 分)。</p>
 
-  <h3>比較実験 1: sol-luna・luna-luna・baseline-luna を 1 回ずつ (上限 2 時間) <span class="pill">正式</span> <span class="pill">途中 (1 / 3)</span></h3>
+  <h3>比較実験 1: sol-luna・luna-luna・baseline-luna を 1 回ずつ (上限 2 時間) <span class="pill">正式</span> <span class="pill">完了 (3 / 3)</span></h3>
   <ul class="facts">
-    <li>種別: <b>正式</b> (<code>require_clean: true</code> の計画。介入なし、ゲーム内の観戦なし)。計画は <code>experiments/compare-cake-1.json</code> (sol-luna)・<code>-2</code> (luna-luna)・<code>-3</code> (baseline-luna) の 3 つで 1 組。luna-luna と baseline-luna はまだ回していない。</li>
+    <li>種別: <b>正式</b> (<code>require_clean: true</code> の計画。介入なし、ゲーム内の観戦なし)。計画は <code>experiments/compare-cake-1.json</code> (sol-luna)・<code>-2</code> (luna-luna)・<code>-3</code> (baseline-luna) の 3 つで 1 組。3 つとも、mindcraft のコミット、<code>settings/</code>、ベンチと比べるプロファイルのファイル、<code>server.properties</code> が同じことを確かめた。親リポジトリは、sol-luna のあとに観戦・録画の機能と、ゲームルールを全ディメンションに設定する直しが入っている (cake は地上だけなので、効くルールは同じ)。</li>
     <li>sol-luna: 2026-12-22 13:27:02 から。コミット: 親 <code>35a38a7</code> ／ mindcraft <code>ea55a83</code>。応答したモデル: gpt-6-luna-2026-09-22 (下段、確認付き操作の確認)、gpt-6.1-sol-2026-09-29 (上段)。生データ: <code>runs/compare-cake-1-20261222-132629/</code> (このPCのみ)。</li>
+    <li>luna-luna: 2026-12-23 20:21:17 から、baseline-luna: 同 22:21:40 から。コミット: どちらも親 <code>6525d5d</code> ／ mindcraft <code>ea55a83</code>。応答したモデルはすべて gpt-6-luna-2026-09-22。生データ: <code>runs/compare-cake-2-20261223-202100/</code>、<code>runs/compare-cake-3-20261223-222121/</code> (このPCのみ)。</li>
   </ul>
   <div class="scroll"><table class="stack">
     <thead><tr><th>条件</th><th>ケーキ</th><th>バケツ</th><th>砂糖</th><th>牛乳</th><th>卵</th><th>小麦</th><th>トークン (入力 + 出力)</th><th>API 呼び出し</th><th>死亡</th></tr></thead>
     <tbody>
       <tr><td>sol-luna</td><td><b>79:35</b></td><td>5:35</td><td>6:51</td><td>12:13</td><td>15:50</td><td>65:30</td><td>255 万 (うち上段 Sol 32 万、確認 8 万)</td><td>317 (上段 27)</td><td>0</td></tr>
-      <tr><td>luna-luna</td><td colspan="9">まだ回していない</td></tr>
-      <tr><td>baseline-luna</td><td colspan="9">まだ回していない</td></tr>
+      <tr><td>luna-luna</td><td>届かず (2 時間、小麦 1 / 3)</td><td>5:18</td><td>7:15</td><td>6:05</td><td>15:50</td><td>67:02</td><td>306 万 (うち上段 Luna 37 万、確認 4 万)</td><td>413 (上段 36)</td><td>0</td></tr>
+      <tr><td>baseline-luna</td><td>届かず (2 時間、小麦 2 / 3)</td><td>11:50</td><td>27:07</td><td>12:17</td><td>17:21</td><td>65:01</td><td>160 万 (うち確認 2 万)</td><td>262</td><td>0</td></tr>
     </tbody>
   </table></div>
   <ul class="facts">
     <li>目標固定のベンチで、初めて目標に届いた試行。小麦以外の材料は 16 分でそろい、残りの約 64 分は小麦を得てケーキにするまでの時間だった。</li>
+    <li><b>届かなかった 2 つも、小麦以外の材料はそろっていた</b> (luna-luna は 16 分、baseline-luna は 27 分)。1 つ目の小麦が採れた時刻も 3 条件でほぼ同じ (65〜67 分)。差は、そのあと 3 つまでそろえられたかどうか。</li>
+    <li><b>sol-luna:</b> 上段が 6 分の小目標で「小麦は水のそばに早めに植える」と書き、卵がそろった時点で「水が届いて明るい畑を作る。種を 8〜12 個集める」という小目標に絞った。卵より先に植えていた最初の 1 株は消えていたので、実際に効いたのはこのあとの畑。水辺に 2 株を植え直し、たいまつを置き、成長が遅いと見て 5 株まで増やした (移動で 1 株を壊し、4 株が残った)。</li>
+    <li><b>luna-luna:</b> 高台の草地に植え、水は 6 ブロック下にしかなかった。湿り気は調べたすべての畑で 0。上段も 26 分ごろに「畑が乾いている」と気づいたが、広い範囲で村や水を探す、低い所に別の畑を作る (水が 1 段下で届かず)、株を増やす、コンポスターで骨粉を作る (レベル 4 まで。骨粉はできず) と小目標を替え続け、バケツで水を畑まで運ぶことは一度もしなかった。採れた小麦は 1 つ。</li>
+    <li><b>baseline-luna:</b> 種を 1 粒だけ植えて待った。35 分ごろに乾いていることに気づき、38 分に牛乳を 1 つ飲んでバケツを空け、水を運んで畑を湿らせた (湿り気 7)。2 株目を植えたのは 84 分。2 つ目を採ったのは終了の約 20 秒前で、「3 つそろった」と思い違いをしてケーキを作ろうとし、材料不足で失敗した。</li>
+    <li><b>読み方の注意:</b> 各条件 1 回だけで、小麦が育つ早さはゲームの乱数にもよる。届いたかどうかの違いを、構成の差とは言い切れない。言えるのは、畑の作り方の違いと、それを決めた記録が残っていることまで。</li>
+    <li>時間帯が違うので、API の応答時間も見た。下段と確認の Luna の中央値は、sol-luna 2.4 秒、baseline-luna 2.3 秒。luna-luna は上段の Luna も込みで 2.5 秒。大きな違いはない。</li>
     <li>試行の途中 (13:47〜13:51)、同じ PC で視点の固定の確認用に別のサーバーを動かした。API の応答時間に変化は見られなかった。</li>
   </ul>
 
@@ -535,7 +542,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>ネザーに入る</td><td>1:57:11</td></tr>
       <tr><td>ネザー要塞を見つける</td><td>3:31:10</td></tr>
       <tr><td>ブレイズロッド</td><td>3:34:13</td></tr>
-      <tr><td>エンダーパール、エンダーアイ</td><td>到達 (統計で判定するので時刻なし)</td></tr>
+      <tr><td>エンダーパール、エンダーアイ</td><td>10:36 ごろ、11:16 ごろ (指標は統計で判定するので時刻なし。ログの発言と作業の結果から)</td></tr>
       <tr><td>ダイヤモンド、要塞、エンド、ドラゴン</td><td>届かず</td></tr>
     </tbody>
   </table></div>
@@ -544,6 +551,29 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <li>トークン 4,697 万 (うち上段 Sol 695 万)。キャッシュを除いて数えると Luna 2,290 万、Sol 495 万。API 呼び出し 5,032、エラー 0、ボットの再起動 0、目標の与え直し 0。</li>
     <li>確認付き操作 559 回 (実行 397、確認で止めた 92、試さなかった 64、外から止められた 5 など)。型抜きで 10 個の黒曜石を作ってゲートを完成させ、火をつけてネザーに入った。enter-nether の比較実験 (上限 2 時間) では届かなかった段階。難易度とキープインベントリが違うので、比べることはできない。</li>
     <li>11:53 (11 時間 16 分) からエンダーアイを投げて要塞の方角を調べる段階まで進んだが、海で何度も溺れ、ボートもうまく使えず、エンダーアイを補充しようとしているところで時間切れになった。</li>
+  </ul>
+
+  <h3>参考記録 2: baseline-luna を 7 時間 (打ち切り) <span class="pill">参考</span> <span class="pill">10 段階中 3 段階</span></h3>
+  <ul class="facts">
+    <li>2026-12-23 13:19:10 から 20:20:38 (7 時間 1 分)。<code>scripts/run-experiment.sh experiments/ender-dragon-2.json --watch kawaminec02468 --lock-view --soft-limit-s 28800</code>。コミット: 親 <code>6525d5d</code> ／ mindcraft <code>ea55a83</code> (未コミットの変更なし)。生データ: <code>runs/ender-dragon-2-20261223-131622/</code>、録画: 1 時間ごとに 8 本 (どちらもこのPCのみ)。介入なし。</li>
+    <li><b>打ち切りの理由:</b> 始める前に決めた手順 (既定は 8 時間。7 時間ごろに一度確かめ、進まず同じことを繰り返しているだけなら打ち切る) による。ネザーに着いてから 5 時間、新しい段階がなかった。17:44 に溶岩だまりの下から逃げようと横穴を掘り始め、そのまま 2 時間 35 分、東へ約 265 ブロック、1 ブロックずつ掘り続けた。要塞を最後に探したのは 17:40。</li>
+    <li>参考記録 1 とは、キープインベントリの効き方 (2 本目は全ディメンションで有効) も長さも違い、どちらも 1 回なので、優劣は比べない。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>段階</th><th>到達 (ボットが入ってからの時間)</th></tr></thead>
+    <tbody>
+      <tr><td>鉄のツルハシ</td><td>0:07:05</td></tr>
+      <tr><td>ダイヤモンド</td><td>0:09:11</td></tr>
+      <tr><td>ネザーに入る</td><td>1:53:36</td></tr>
+      <tr><td>ネザー要塞より先</td><td>届かず</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>死亡 4 回: ホグリン 1、溶岩 2、溺死 1。ネザーで死んでも持ち物は残った。倒したモブ 79。</li>
+    <li>トークン 1,693 万 (キャッシュを除いて数えると約 826 万)。API 呼び出し 3,110、エラー 0。</li>
+    <li><b>壁の中で待ち続ける:</b> 敵から逃げるときに自分を壁で囲うと、24 マス以内の敵がいなくなるまで待つ。上限がなく、壁の外や地下の敵も数えるので、LLM も呼ばれずに止まる。5 分を超えて呼び出しが途切れたのは 4 回 (13.6、22.1、5.8、23.5 分、計 65 分) で、長い 3 回はログでこの待ちと確かめた。参考記録 1 では、5 分を超えて途切れたことはない。</li>
+    <li><b>サーバーからの切断とボットの再起動 9 回:</b> 8 回 (20:01〜20:06) は砂利を壊した直後の「Attempting to attack an invalid entity」、1 回 (17:02) は「I'm on fire!」の連投によるスパム扱い。どれも数秒で自動で復帰した。</li>
+    <li>視点の固定: 4 回の死亡の 14〜18 秒後と、ネザーへ移った 11 秒後の録画のコマは、すべてボットの視点だった (コマを抜き出しての確認)。</li>
   </ul>
 </section>
 

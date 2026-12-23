@@ -67,7 +67,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 <header class="band">
   <div class="wrap">
     <h1>Mindcraft 変更点一覧</h1>
-    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ea55a83</code> (work ブランチ) ／ 最終更新 2026-12-23</p>
+    <p class="sub">本家 <code>mindcraft-bots/mindcraft</code> <code>a678dd2</code> (2026-12-14) からの差分 ／ 対象: mindcraft <code>ea55a83</code> (work ブランチ) ／ 最終更新 2026-12-24</p>
   </div>
 </header>
 
@@ -349,7 +349,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   <div class="sub" id="s-luna-luna" role="tabpanel" hidden>
     <h3>luna-luna <span class="hint">プロファイル ／ <code>profiles/luna-luna.json</code> ／ 上下 2 段の構成 (上段も Luna)</span></h3>
     <p>行動を決めるモデル (<b>下段</b>) は baseline-luna と同じ gpt-6-luna (推論 medium) のまま、その上に<b>計画を立てるモデル (上段)</b> を置いた構成です。上段も gpt-6-luna (推論 high)。後で作る sol-luna (上段だけを gpt-6.1-sol にする) と比べると、<b>上段のモデルの違いだけ</b>で、全体を見る力の差を比べられます。先に Luna で作ったのは、仕組みを確かめる段階の消費 (Sol の予算は 1,000 万トークン) を抑えるためです。</p>
-    <div class="box"><b>状態: 比較に使用中。</b> 2026-12-22 に比較実験で回した (items-20min を 3 回、enter-nether を 1 回。cake はこれから)。それより前: enter-nether を 5 分に縮めた動作確認のあと、enter-nether (試し打ち 1〜4) と cake (試し打ち 1) で試した (<code>docs/records.html</code>)。</div>
+    <div class="box"><b>状態: 比較に使用中。</b> 2026-12-22 に比較実験で回した (items-20min を 3 回、enter-nether を 1 回)、2026-12-23 に cake を 1 回回した。それより前: enter-nether を 5 分に縮めた動作確認のあと、enter-nether (試し打ち 1〜4) と cake (試し打ち 1) で試した (<code>docs/records.html</code>)。</div>
 
     <h4>ファイルの中身</h4>
 <pre><code>{
@@ -887,7 +887,7 @@ Respond with only one JSON object, with these fields:
       <li>卵 1: ニワトリが産む (時間がかかる)</li>
       <li>小麦 3: 種を植えて育てるか、村の畑から取る</li>
     </ul>
-    <div class="box warn"><b>状態: 比較の途中。</b> 上限 2 時間で sol-luna を 1 回回し、79 分 35 秒でケーキに届いた (2026-12-22)。luna-luna と baseline-luna はこれから。それより前の試し打ち: 2026-12-16 に監視なしで 3 回試した (試し打ち 1: baseline-luna と luna-luna を 1 回ずつ、試し打ち 2: sol-luna を 1 回)。3 回とも 30 分でケーキに届かず、最高は 6 段階中 3 段階 (<code>docs/records.html</code> の cake タブ)。卵と小麦の待ち時間と、動物を探して歩く時間が 30 分に収まらない。2026-12-22 に上限を 2 時間に延ばした。</div>
+    <div class="box warn"><b>状態: 比較は完了 (3 条件を 1 回ずつ)。</b> 上限 2 時間で sol-luna を 1 回回し、79 分 35 秒でケーキに届いた (2026-12-22)。luna-luna と baseline-luna (2026-12-23) は 2 時間で届かず、どちらも小麦が足りなかった (1 / 3 と 2 / 3)。それより前の試し打ち: 2026-12-16 に監視なしで 3 回試した (試し打ち 1: baseline-luna と luna-luna を 1 回ずつ、試し打ち 2: sol-luna を 1 回)。3 回とも 30 分でケーキに届かず、最高は 6 段階中 3 段階 (<code>docs/records.html</code> の cake タブ)。卵と小麦の待ち時間と、動物を探して歩く時間が 30 分に収まらない。2026-12-22 に上限を 2 時間に延ばした。</div>
 
     <h4>ボットに与える目標</h4>
     <div class="box">You are playing Minecraft survival alone, starting with nothing. The game is on Peaceful difficulty, so no hostile mobs spawn. Your goal is to make a cake.<br><small>(訳: あなたは何も持たずに一人でサバイバルをしている。難易度はピースフルなので、敵対モブは湧かない。目標はケーキを作ること)</small></div>
@@ -1046,7 +1046,7 @@ Respond with only one JSON object, with these fields:
   <div class="sub" id="s-ender-dragon" role="tabpanel" hidden>
     <h3>ender-dragon <span class="hint">ベンチマーク ／ <code>benches/ender-dragon.json</code> ／ 撮影と参考記録 (比較には使わない)</span></h3>
     <p>素手・持ち物なしから、<b>エンダードラゴンを倒すことを目指し、12 時間でどの段階まで進むか</b>を記録します。発表用の動画を撮るための長い挑戦です。1 条件 1 回ずつなので、条件の比較には使いません。</p>
-    <div class="box"><b>状態:</b> 2026-12-23 作成。1 本目 (<code>ender-dragon-1</code>、sol-luna) は 12 時間で 10 段階中 6 段階まで進んだ (<code>docs/records.html</code>)。2 本目 (<code>ender-dragon-2</code>、baseline-luna) は、既定では 8 時間で終える (<code>--soft-limit-s 28800</code>)。7 時間ごろに一度確かめ、同じことの繰り返しなら打ち切り、遅くても進んでいれば 12 時間まで延ばす。これから。1 本目はキープインベントリが地上でしか効いておらず、2 本目から全ディメンションで効く。</div>
+    <div class="box"><b>状態:</b> 2026-12-23 作成。1 本目 (<code>ender-dragon-1</code>、sol-luna) は 12 時間で 10 段階中 6 段階まで進んだ (<code>docs/records.html</code>)。2 本目 (<code>ender-dragon-2</code>、baseline-luna) は、既定では 8 時間で終える (<code>--soft-limit-s 28800</code>)。7 時間ごろに一度確かめ、同じことの繰り返しなら打ち切り、遅くても進んでいれば 12 時間まで延ばす手順で回し、2026-12-23 に 7 時間 1 分で打ち切った (10 段階中 3 段階)。1 本目はキープインベントリが地上でしか効いておらず、2 本目から全ディメンションで効く。</div>
 
     <h4>ファイルの中身</h4>
     <pre><code>{
@@ -1299,6 +1299,8 @@ Respond with only one JSON object, with these fields:
   <ul class="facts">
     <li><b>本家の未マージの修正</b> (PR #868–875): 長時間動かしたときのクラッシュ・ハング、auto-eat の設定が上書きされて食料があるのに餓死する、エンダーマンを攻撃してしまう、など 15 件。取り込むなら 1 ページ目の「共通の変更」として全プロファイルに入れる。</li>
     <li><b>壁越しの知覚</b>: Mindcraft はブロックやモブを、視線が通るかどうかに関係なく見つけられる (人間とは違う)。+fair-perception で対応予定。</li>
+    <li><b>壁で囲って待つ動作に、時間の上限がない</b> (2026-12-23 に ender-dragon の 2 本目で見つけた): 敵から逃げる反射動作 (cowardice) が自分を壁で囲うと、24 マス以内の敵がいなくなるまで待ち、その間は LLM も呼ばれない。壁の外や地下の敵も数えるので、1 回 14〜24 分止まることがあった。比較実験の間はコードをそろえるため直していない。直すなら全条件共通の変更になる。</li>
+    <li><b>砂利を壊した直後にサーバーから切断される</b> (同じ試行で 8 回): 「Attempting to attack an invalid entity」。数秒で自動で復帰する。原因はまだ調べていない。</li>
     <li><b>視覚入力の画像で、新しいブロックが「?」の箱になる</b>: 画像を描く prismarine-viewer のテクスチャが 1.21.4 までしかなく、サーバーの 1.21.6 で追加されたブロック (森に多い落ち葉 leaf_litter など) を描けない。本家でも 1.21.6 なら同じ。テキストの観測は正しい。<b>方針 (2026-12-15):</b> 本家の推奨どおり 1.21.6 のまま、制約として明記する。評価で <code>!lookAt</code> の使用回数を記録し、頻繁に使われて判断を誤らせている場合や、視覚を主な入力にする条件を作る場合に再検討する。</li>
   </ul>
 </section>
