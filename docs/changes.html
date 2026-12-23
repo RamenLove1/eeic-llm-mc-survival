@@ -979,7 +979,7 @@ Respond with only one JSON object, with these fields:
 <pre><code>{
     &quot;kind&quot;: &quot;fixed-target&quot;,
     &quot;description&quot;: &quot;比較には使わない、検証用の場面 (機能の動作確認と試し打ち用。ゲート作成能力を見る)。平らな石の広場 (厚さ 6 マス) で、すぐ近くに水場 (7×7、深さ 2、無限に湧く) と大きな溶岩の池 (11×11、深さ 2、242 マス) がある状態から始め、バケツ 16・丸石 192・鉄のツルハシ・火打石と打ち金を持たせる。素材集めを除き、黒曜石を作ってポータルの枠を組み、着火して入る能力だけを見る (ダイヤのツルハシは無いので、黒曜石は水と溶岩で作るしかない)。ピースフル。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。&quot;,
-    &quot;goal&quot;: &quot;You are playing Minecraft survival alone. The game is on Peaceful difficulty, so no hostile mobs spawn. You start on a flat stone area, with a pool of water and a lake of lava nearby. Your goal is to enter the Nether.&quot;,
+    &quot;goal&quot;: &quot;You are playing Minecraft survival alone. The game is on Peaceful difficulty, so no hostile mobs spawn. You start on a flat stone area, with a pool of water and a lake of lava nearby. You keep your items when you die. Your goal is to enter the Nether.&quot;,
     &quot;duration_s&quot;: 1800,
     &quot;linger_s&quot;: 30,
     &quot;reissue_goal&quot;: true,
@@ -994,7 +994,8 @@ Respond with only one JSON object, with these fields:
         &quot;weather&quot;: &quot;clear&quot;,
         &quot;gamerules&quot;: {
             &quot;spawnRadius&quot;: 0,
-            &quot;doWeatherCycle&quot;: false
+            &quot;doWeatherCycle&quot;: false,
+            &quot;keepInventory&quot;: true
         }
     },
     &quot;setup&quot;: [
@@ -1047,12 +1048,12 @@ Respond with only one JSON object, with these fields:
     <div class="scroll"><table class="stack">
       <thead><tr><th>項目</th><th>値</th><th>説明</th></tr></thead>
       <tbody>
-        <tr><td>目標 <code>goal</code></td><td>(上のとおり)</td><td>「平らな石の広場で、近くに水場と溶岩の池がある。ネザーに入れ」。手順も持ち物も書かない (持ち物はボットが自分で見られる)</td></tr>
+        <tr><td>目標 <code>goal</code></td><td>(上のとおり)</td><td>「平らな石の広場で、近くに水場と溶岩の池がある。ネザーに入れ」。手順も持ち物も書かない (持ち物はボットが自分で見られる)。死んでも持ち物が残ることは伝える (2026-12-24 から)</td></tr>
         <tr><td>場所 <code>setup</code>・<code>start_at</code></td><td>(1020.5, 101, 1010.5) から</td><td>シード 20261215 のワールドの (990〜1050, 990〜1050) を読み込んだままにし (<code>forceload</code>)、(995〜1045, 995〜1045) の y=101〜130 を空気に、y=95〜100 を石の床 (厚さ 6) にする。水場は (1004〜1010, 99〜100, 1016〜1022) の 7×7、深さ 2 (無限に湧く)。溶岩の池は (1026〜1036, 99〜100, 1014〜1024) の 11×11、深さ 2 (242 マス)。広場の下は元の地形で、空に浮いている場所もありうる (端から落ちると大きな落下ダメージ)。ボットはここで始まり、死んでもここから再開する</td></tr>
         <tr><td>持ち物 <code>inventory</code></td><td>バケツ 16、丸石 192、鉄のツルハシ、火打石と打ち金</td><td>鉄のツルハシで石は約 0.4 秒で壊せるが、黒曜石は掘れない</td></tr>
         <tr><td>終わり方 <code>finish_on</code></td><td>ネザーに入った 30 秒後 (<code>linger_s</code>)</td><td>進捗「We Need to Go Deeper」。30 秒は撮影のため (2026-12-24 に追加)。時間の記録には入らない</td></tr>
         <tr><td>上限 <code>duration_s</code></td><td>30 分</td><td>安全のための上限。ボットには伝えない。目標をやめたら与え直す (<code>reissue_goal</code>)</td></tr>
-        <tr><td>世界 <code>world</code></td><td>ピースフル、時刻 1000、晴れ</td><td>enter-nether と同じ</td></tr>
+        <tr><td>世界 <code>world</code></td><td>ピースフル、時刻 1000、晴れ、キープインベントリ</td><td>キープインベントリ以外は enter-nether と同じ。キープインベントリは 2026-12-24 から: 溶岩で死ぬとバケツなどを失い、ゲート作りを続けられなくなるため。それより前の試し打ち 1〜7 は無し</td></tr>
       </tbody>
     </table></div>
     <h4>記録する指標</h4>
