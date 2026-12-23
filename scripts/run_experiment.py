@@ -160,7 +160,7 @@ def keep_bot_files(trial_dir, since):
                 shutil.copy2(f, out / sub / f.name)
 
 
-def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lock_view=False):
+def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lock_view=False, soft_limit_s=None):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
     # goal: start self-prompting toward it on spawn (mindcraft init_goal). init_message: optional extra first message.
@@ -189,7 +189,9 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
 
         w = bench['world']
         for rule, value in w.get('gamerules', {}).items():
-            console(f'gamerule {rule} {str(value).lower()}')
+            # Paper keeps the rules per dimension; without this they would only hold in the overworld
+            for dim in ('overworld', 'the_nether', 'the_end'):
+                console(f'execute in minecraft:{dim} run gamerule {rule} {str(value).lower()}')
         # setup: console commands that build the bench's place (e.g. forceload, fill), run before the bot starts
         for cmd in bench.get('setup', []):
             console(cmd)
@@ -240,6 +242,10 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
         server_log = sdir / 'logs' / 'latest.log'
         end = time.time() + bench['duration_s']
         reached = False
+        # --soft-limit-s: end here already, unless <trial>/extend exists by then. <trial>/stop ends the trial at once.
+        # Both are files a person makes while it runs; what they write in them is kept as the reason.
+        soft_end = time.time() + soft_limit_s if soft_limit_s else None
+        ended_by_hand = None
         # Benches with reissue_goal: if the bot stops working on its goal before the goal is reached (or, without a
         # goal to reach, before time is up), give it the same goal again and count it.
         reissue = bench.get('reissue_goal', False)
@@ -247,6 +253,12 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
         stops_seen, reissued = 0, 0
         console_log = trial_dir / 'console.log'
         while time.time() < end and bot.poll() is None:
+            if (trial_dir / 'stop').exists():
+                ended_by_hand = 'stopped by hand: ' + (trial_dir / 'stop').read_text().strip()
+                break
+            if soft_end and time.time() >= soft_end and not (trial_dir / 'extend').exists():
+                ended_by_hand = f'ended at the soft limit ({soft_limit_s} s), not extended'
+                break
             server_text = server_log.read_text(errors='replace')
             if relay:
                 relay.on_server_log(server_text)
@@ -270,6 +282,9 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
         if reached:
             bot_exit = 'goal reached'
             log('  goal reached, ending the trial' + (f' in {bench["linger_s"]} s' if bench.get('linger_s') else ''))
+        elif ended_by_hand:
+            bot_exit = ended_by_hand
+            log(f'  {ended_by_hand}')
         else:
             bot_exit = 'ran to the time limit' if bot.poll() is None else f'exited early (code {bot.returncode})'
         stopped = datetime.now().astimezone()
@@ -315,6 +330,8 @@ def main():
                     'Recorded as watched_by')
     ap.add_argument('--lock-view', action='store_true', help='with --watch: keep the person in the bot\'s own view, '
                     'and take them back into it when the bot dies, changes dimension or reconnects (for recording)')
+    ap.add_argument('--soft-limit-s', type=int, help='end each trial after this long already, unless a file named extend '
+                    'was put in its folder by then (it then goes on to the bench\'s limit). For long reference runs')
     args = ap.parse_args()
     if args.lock_view and not args.watch:
         ap.error('--lock-view needs --watch PLAYER')
@@ -350,7 +367,8 @@ def main():
     exp_dir.mkdir(parents=True)
     (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty,
                                                    'duration_override_s': args.duration_s,
-                                                   'watched_by': args.watch, 'lock_view': args.lock_view},
+                                                   'watched_by': args.watch, 'lock_view': args.lock_view,
+                                                   'soft_limit_s': args.soft_limit_s},
                                                   ensure_ascii=False, indent=2) + '\n')
     log(f'experiment dir: {exp_dir}')
 
@@ -361,7 +379,8 @@ def main():
         trial_dir.mkdir()
         log(f'trial {i}/{len(trials)}: bench={b} profile={p} repeat={r}')
         try:
-            m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch, lock_view=args.lock_view)
+            m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch, lock_view=args.lock_view,
+                          soft_limit_s=args.soft_limit_s)
             log(f'  done: deaths={m["deaths"]} milestones={m["milestones_reached"]}/{len(benches[b]["milestones"])} '
                 f'tokens={m["tokens"].get("total", 0)}')
         except Exception as e:  # keep going; the failure is recorded and shows up in the summary

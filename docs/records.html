@@ -78,6 +78,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" id="t4" data-p="r-cake">cake</button>
     <button role="tab" id="t6" data-p="r-portal">portal-build (検証用)</button>
     <button role="tab" id="t2" data-p="r-items">items-20min</button>
+    <button role="tab" id="t7" data-p="r-dragon">ender-dragon (撮影・参考)</button>
     <button role="tab" id="t3" data-p="r-survival">survival-basic (参考)</button>
     <button role="tab" id="t5" data-p="r-design">設計のための計測</button>
   </div>
@@ -518,6 +519,34 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
   </ul>
 </section>
 
+<section id="r-dragon" role="tabpanel" aria-labelledby="t7" hidden>
+  <h2>ender-dragon <span class="hint">撮影と参考記録 (比較には使わない) ／ <code>benches/ender-dragon.json</code></span></h2>
+  <p class="lead">素手から、12 時間でエンダードラゴンにどこまで近づけるかを記録します。</p>
+
+  <h3>参考記録 1: sol-luna を 12 時間 <span class="pill">参考</span> <span class="pill">10 段階中 6 段階</span></h3>
+  <ul class="facts">
+    <li>2026-12-23 00:37:21 から 12 時間。<code>scripts/run-experiment.sh experiments/ender-dragon-1.json --watch kawaminec02468 --lock-view</code>。コミット: 親 <code>5290d1e</code> ／ mindcraft <code>ea55a83</code> (未コミットの変更なし)。生データ: <code>runs/ender-dragon-1-20261223-003618/</code>、録画: 1 時間ごとに 12 本、23 GB (どちらもこのPCのみ)。介入なし。</li>
+    <li><b>条件の誤り: キープインベントリが地上でしか効いていなかった。</b>ボットには「死んでも持ち物は失わない」と伝えていたが、Paper はゲームルールをディメンションごとに持ち、実験の実行は地上にしか設定していなかった (試行後のワールドで、地上は true、ネザーとエンドは false)。上段の記録では、ネザーの溶岩で死んだ 2 回 (2.30 時間、5.24 時間) に持ち物をすべて失った。1 回目は 02:55 に死亡、03:33 に鉄の防具をそろえてネザーに戻った (約 40 分)。2 回目は 05:51 に、ブレイズパウダー 8 個も失い、装備と食料がそろったのは 07:25 (約 1 時間半)、パウダー 8 個分のロッド 4 本を取り戻したのは 10:31 (4 時間 40 分後。間に、上段の判断で新しいゲートを作った約 2 時間半を含む)。2 回目の直後には、装備のないまま地上でゾンビに 2 回倒された。この試行の後、全ディメンションに設定するよう直し、10 秒の試行 (<code>runs/adhoc-20261223-123856/</code>) のワールドで、3 つとも true になったことを確かめた。</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>段階</th><th>到達 (ボットが入ってからの時間)</th></tr></thead>
+    <tbody>
+      <tr><td>鉄のツルハシ</td><td>0:23:48</td></tr>
+      <tr><td>ネザーに入る</td><td>1:57:11</td></tr>
+      <tr><td>ネザー要塞を見つける</td><td>3:31:10</td></tr>
+      <tr><td>ブレイズロッド</td><td>3:34:13</td></tr>
+      <tr><td>エンダーパール、エンダーアイ</td><td>到達 (統計で判定するので時刻なし)</td></tr>
+      <tr><td>ダイヤモンド、要塞、エンド、ドラゴン</td><td>届かず</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li>死亡 18 回: 溺死 10、スケルトン 2、ゾンビ 2、溶岩 2 (うち 1 回はホグリンから逃げて)、クリーパー 1、窒息 1。倒したモブ 277 (ブレイズ 41、エンダーマン 10)。</li>
+    <li>トークン 4,697 万 (うち上段 Sol 695 万)。キャッシュを除いて数えると Luna 2,290 万、Sol 495 万。API 呼び出し 5,032、エラー 0、ボットの再起動 0、目標の与え直し 0。</li>
+    <li>確認付き操作 559 回 (実行 397、確認で止めた 92、試さなかった 64、外から止められた 5 など)。型抜きで 10 個の黒曜石を作ってゲートを完成させ、火をつけてネザーに入った。enter-nether の比較実験 (上限 2 時間) では届かなかった段階。難易度とキープインベントリが違うので、比べることはできない。</li>
+    <li>11:53 (11 時間 16 分) からエンダーアイを投げて要塞の方角を調べる段階まで進んだが、海で何度も溺れ、ボートもうまく使えず、エンダーアイを補充しようとしているところで時間切れになった。</li>
+  </ul>
+</section>
+
 <section id="r-survival" role="tabpanel" aria-labelledby="t3" hidden>
   <h2>survival-basic <span class="hint">参考用 ／ <code>benches/survival-basic.json</code></span></h2>
   <p class="lead">鉱石の段階 (原木 → … → ダイヤ) を目標に明示したベンチ。手順を明示しているうえ、Mindcraft が地中の鉱石を壁越しに見つけられるため考える余地が少なく、比較には使いません。基準条件でどれくらいの速さで進むかの参考として残します。</p>
@@ -918,11 +947,19 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
 
   <h3>計測 21: 観戦者の視点の固定と、画面の録画の動作確認 <span class="hint">2026-12-22</span></h3>
   <ul class="facts">
-    <li>視点の固定 (<code>--lock-view</code>): 確認用のサーバーで、LLM を使わないボットと観戦者 (どちらもプログラム) を動かした。死亡、ネザー・エンドへの移動、ボットの再起動、観戦者の入り直しのあと、どれも 0.3〜1.4 秒で視点に戻った。視点に入っている間の入れ直しでは、視点の切り替えは 0 回。</li>
+    <li>視点の固定 (<code>--lock-view</code>): 確認用のサーバーで、LLM を使わないボットと観戦者 (どちらもプログラム) を動かした。死亡、ネザー・エンドへの移動、ボットの再起動、観戦者の入り直しのあと、どれも 0.3〜1.4 秒で視点に戻った。視点に入っている間の入れ直しでは、視点の切り替えは 0 回。<b>この確認は不十分だった</b> (サーバーからの指示だけを数えていた。下の計測 22)。</li>
     <li>録画 (<code>scripts/record_screen.py</code>): 録画のプログラムをわざと落とすと、約 1 秒で始め直した。</li>
     <li>実際のゲーム画面での確認 (2026-12-22 23:56 から 15 分の予定、ender-dragon × baseline-luna、<code>--allow-dirty --duration-s 900 --watch kawaminec02468 --lock-view</code>。生データ: <code>runs/adhoc-20261222-234410/</code>、このPCのみ): 3 分の録画は 1920×1200、29.8 fps、187 MB (8.3 Mbps。24 時間で約 90 GB の計算)。抜き出した 4 場面とも、ボットの視点だった。0 時にサーバーのログが分割されたあとも、固定は続いた。</li>
     <li>音: 上の録画には音が入っていなかった (GNOME の画面録画に音を録る機能が無い) ので、PC の再生音を別に録るようにした。白く光る小さな窓と音を同時に出して測ると、合わせた動画では音が 0.10〜0.14 秒早かったので、0.12 秒遅らせて合わせる。録音のプログラムをわざと落とすと、自動で録り直しが始まった。実際のゲームの音は、4 分の試行 (2026-12-23 00:19 から、ender-dragon × baseline-luna、<code>--allow-dirty --duration-s 240 --watch kawaminec02468 --lock-view</code>。生データ: <code>runs/adhoc-20261223-001850/</code>、このPCのみ) の 2 分間で確かめ、録れていた (最大 -6.3 dB)。聴いた人の感想では、ずれは気になるほどではない。長時間でずれが広がらないかは確かめていない。</li>
     <li>到達後に続ける機能 (<code>linger_s</code>) と sol-luna の起動: 目標を「石を手に入れる」に変えた一時的なベンチ (リポジトリには無い) で sol-luna を動かした。109.8 秒で到達し、30 秒続けてから終わった。到達までの時間に、続けた分は入っていない。生データ: <code>runs/adhoc-20261223-001124/</code> (このPCのみ)。</li>
+  </ul>
+
+  <h3>計測 22: 視点の固定が外れる不具合の再現と修正 <span class="hint">2026-12-23 13:00 ごろ</span></h3>
+  <ul class="facts">
+    <li>きっかけ: ender-dragon の 1 本目の録画中、ボットの位置にテレポートし続けるのに視点に入れない、ボットから離れて視点がまったく動かない、ということが起きた (後者は Shift で直った)。録画の一部は、ボットの視点になっていない。</li>
+    <li>方法: ゲームの画面が実際にどの視点になるかを追うプログラム (知らない相手への視点の指示は無視し、相手が消えたら止まる) を観戦者にして、遠くへのテレポート、死亡、ネザーへの移動、再接続を 60 秒の間に起こした。</li>
+    <li>元の方式: 死亡のあと、次に大きな移動があるまで視点が外れたままだった。サーバーは相手がゲーム側に現れる前に視点の指示を送り、ゲームがそれを無視する。サーバーは「入っている」と思っているので、その後の入れ直しも無視していた。</li>
+    <li>直した方式 (いったん出してから入れる、2 秒ごと): 2 回試し、どの出来事のあとも 5 秒以内に戻った。視点に入っている間の出入りは 5 ミリ秒未満。</li>
   </ul>
 
   <h4>モデルが普段使いしないかの確認 (動作確認)</h4>

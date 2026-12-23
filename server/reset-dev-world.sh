@@ -25,7 +25,9 @@ props = dict(l.split('=', 1) for l in open('server.properties').read().splitline
 for key, want in (('level-seed', str(w['seed'])), ('difficulty', w['difficulty'])):
     if props.get(key) != want:
         print(f'WARNING: dev server has {key}={props.get(key)}, the bench asks for {want}')
-cmds = [f'gamerule {k} {str(v).lower()}' for k, v in w.get('gamerules', {}).items()]
+# Paper keeps the rules per dimension
+cmds = [f'execute in minecraft:{d} run gamerule {k} {str(v).lower()}' for k, v in w.get('gamerules', {}).items()
+        for d in ('overworld', 'the_nether', 'the_end')]
 cmds += [f'time set {w["time"]}', f'weather {w["weather"]}']
 for c in cmds:
     subprocess.run(['./cmd.sh', c], check=True)

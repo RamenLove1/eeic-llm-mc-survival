@@ -87,11 +87,13 @@ class ChatRelay:
             self.console(f'tp {self.player} {self.bot}')
 
     def keep_view(self, now):
-        """Ask for the bot's view again every VIEW_REFRESH_S. This takes the watcher back into it (and into the bot's
-        dimension) when it was dropped; while they are in it, it changes and shows nothing for them."""
+        """Take the watcher out of the bot's view and back into it every VIEW_REFRESH_S. Asking for the view alone is not
+        enough: after a death the server may send the view before the game client knows the new bot, the client ignores
+        it, and the server, which thinks the watcher is in, ignores every further request. Both commands go in one
+        write, so that the server runs them in the same tick and the picture does not show the step in between."""
         if now - self.last_view >= VIEW_REFRESH_S:
             self.last_view = now
-            self.console(f'spectate {self.bot} {self.player}')
+            self.console(f'execute as {self.player} run spectate\nspectate {self.bot} {self.player}')
 
     # ---- runner events ----
 
