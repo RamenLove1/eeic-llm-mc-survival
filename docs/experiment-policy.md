@@ -93,6 +93,8 @@
 
 2026-12-23 追記: 撮影と参考記録のためのベンチ ender-dragon (イージー、キープインベントリ、上限 12 時間) を足した。sol-luna と baseline-luna を 1 回ずつ回し、比較には使わない。観戦と録画のための機能 (`--lock-view`、`linger_s`、`scripts/record_screen.py`) は、付けたとき・ベンチに書いたときだけ働き、比較用の試行の動きは変わらない。mindcraft のコードは変えていないので、残りの `compare-cake-2`・`-3` は、済んだ `compare-cake-1` と同じ mindcraft のコミット (`ea55a83`) で回せる。
 
+2026-12-24 追記: 発表用の撮影のため、sol-luna から確認付き操作を抜いたプロファイル `sol-luna-nocheck` と、portal-build を 30 分ずつ撮る計画 (`film-portal-1`・`-2`) を足した。確認付き操作を全条件にそろえる方針 (2026-12-22) は変えず、比較実験にも使わない。portal-build には、ネザーに入ったあと 30 秒続ける `linger_s` を足した (時間の記録には入らない)。観戦者が自分で撮る場所を決めてから始める `--own-place` も足した (付けたときだけ働く)。mindcraft のコードと共通の設定は変えていない。
+
 基準条件の定義 (実験開始前、2026-12-15) の時点で本家と挙動が異なる点は、埋め込みモデルの無効化 (`"embedding": "none"`: 会話例・スキル文書の選択が埋め込み類似度ではなく単語の重なりになる) と、反射動作の基本設定 (`settings/common.json` の `base_profile` を本家の既定 assistant から survival に。aggression が ON になる) だった (2026-12-22 に確かめ直した。以前は埋め込みの無効化「のみ」と書いていたが、survival も定義の前から入っていた)。埋め込みは、講義の API キーがモデル専用で埋め込みモデルを使えないため、避けられない変更として基準条件の定義に含める。その後は、上の日付つきの追記にある全条件共通の変更 (hunting OFF、プロンプトの並び替え、開始時の自律モード、低いレベルの操作、コマンドの時間の上限、無効の newAction を見せない、`!throwEnderEye`、確認付き操作など) が、基準条件にも入っている。一覧は `docs/changes.html` の 1 ページ目。
 
 ## 2. 変更の分類
@@ -138,6 +140,7 @@
 | sol-luna | luna-luna の上段を Sol (gpt-6.1-sol、推論 high) にする。luna-luna との差は上段のモデルだけ | 実装済み (2026-12-16、比較に使用中) |
 | luna-luna-fine | luna-luna に繊細作業 (`fine_work`) を足す。正確な位置と周りの状況が大事な短い作業だけ、画面を見ながらマウスとキーの操作で行う。luna-luna との差は繊細作業だけ | 実装済み (2026-12-17、試し打ちで停止。luna-luna-checked に見直し) |
 | ~~luna-luna-checked~~ | (2026-12-22 に廃止: 確認付き操作を全条件共通にしたため luna-luna と同じになった) luna-luna に確認付き操作 (`checked_actions`) を足す。正確なマスが大事な瞬間だけ、ブロックと面を指定する `!rightClickAt`・`!breakAt` を使い、実行前に「今」と「予想した変化を描いた」画像を別の呼び出しが見て意図に合うか判断する。同じ確認を本家の `!useOn`・`!placeHere`・`!fillBlocks` にもかける (2026-12-21 から)。luna-luna との差は確認付き操作だけ | 廃止 (2026-12-22) |
+| sol-luna-nocheck | sol-luna から確認付き操作 (`checked_actions`) を抜く (`!rightClickAt`・`!breakAt` も無くなる)。発表用の撮影と参考のための構成で、比較には使わない | 実装済み (2026-12-24、portal-build の撮影用) |
 | sol-only | 行動決定も Sol で行う (baseline-luna のモデルだけを変える。上段なし)。高価だが強いモデルによる参照点 | 実装済み (2026-12-22、参考として items-20min だけを 3 回) |
 | luna-sol | 上段が Luna、下段が Sol (luna-luna の下段のモデルだけを変える)。Sol を上段と下段のどちらに置くと効くかの参考 | 実装済み (2026-12-22、参考として items-20min を 1 回) |
 | sol-sol | 上段も下段も Sol (sol-luna の下段のモデルだけを変える)。両方に置いたときの参考 | 実装済み (2026-12-22、参考として items-20min を 1 回) |

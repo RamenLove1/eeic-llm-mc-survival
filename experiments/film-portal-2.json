@@ -1,0 +1,11 @@
+{
+    "description": "撮影と参考記録: portal-build (上限 30 分) の 2 本目、sol-luna-nocheck を 1 回。確認付き操作なし。比較には使わない。発表用に、確認付き操作のある動きとない動きを film-portal-1・-2 の 2 本に分けて撮る。--watch PLAYER --own-place を付けて回し (観戦者が場面の全体が見える場所から撮る)、画面は scripts/record_screen.py で録画する。",
+    "benches": [
+        "portal-build"
+    ],
+    "profiles": [
+        "sol-luna-nocheck"
+    ],
+    "repeats": 1,
+    "require_clean": true
+}

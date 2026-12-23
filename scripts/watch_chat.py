@@ -45,7 +45,8 @@ def short(text, n=320):
 
 
 class ChatRelay:
-    def __init__(self, console, bot, player, console_log, usage_log, has_planner, lock_view=False):
+    def __init__(self, console, bot, player, console_log, usage_log, has_planner, lock_view=False,
+                 own_place=None):
         self.console = console          # sends one command to the server console
         self.bot = bot
         self.player = player
@@ -60,6 +61,7 @@ class ChatRelay:
         self.joins_seen = 0
         self.lock_view = lock_view
         self.last_view = 0.0
+        self.own_place = own_place     # --own-place: where the watcher first arrives (x, y, z); not moved after that
 
     def say(self, *parts):
         elapsed = ''
@@ -84,7 +86,15 @@ class ChatRelay:
             self.joins_seen = joins
             self.console(f'gamemode spectator {self.player}')
             self.console(f'effect give {self.player} minecraft:night_vision infinite 0 true')
-            self.console(f'tp {self.player} {self.bot}')
+            if not self.own_place:
+                self.console(f'tp {self.player} {self.bot}')
+            elif joins == 1:
+                x, y, z = self.own_place
+                self.console(f'tp {self.player} {x} {y + 12} {z - 12} 0 45')  # above the bot's start, looking down at it
+
+    def said_start(self, text):
+        """--own-place: the watcher wrote "start" in the chat. The bot is not on the server yet, so it never gets it."""
+        return re.search(rf'<{re.escape(self.player)}> start\s*$', text, re.M | re.I) is not None
 
     def keep_view(self, now):
         """Take the watcher out of the bot's view and back into it every VIEW_REFRESH_S. Asking for the view alone is not
@@ -99,7 +109,8 @@ class ChatRelay:
 
     def started(self, bench_name, profile_name, duration_s):
         self.join = datetime.now().astimezone()
-        self.console(f'tp {self.player} {self.bot}')
+        if not self.own_place:
+            self.console(f'tp {self.player} {self.bot}')
         self.say(part('[実験] ', 'light_purple', True),
                  part(f'試行開始: {bench_name} / {profile_name} / 上限 {duration_s // 60} 分', 'light_purple'))
 

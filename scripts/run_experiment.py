@@ -160,7 +160,8 @@ def keep_bot_files(trial_dir, since):
                 shutil.copy2(f, out / sub / f.name)
 
 
-def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lock_view=False, soft_limit_s=None):
+def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lock_view=False, soft_limit_s=None,
+              own_place=False):
     sdir = trial_dir / 'server'
     make_server(sdir, bench)
     # goal: start self-prompting toward it on spawn (mindcraft init_goal). init_message: optional extra first message.
@@ -202,7 +203,7 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
         relay = None
         if watch:  # --watch: show what happens in the in-game chat, for a person watching (the bot never gets it)
             relay = ChatRelay(console, BOT, watch, trial_dir / 'console.log', trial_dir / 'usage.jsonl', has_planner,
-                              lock_view)
+                              lock_view, bench.get('start_at') if own_place else None)
             relay.setup()
             # messages only reach players who are on the server, so the bot starts once the watcher is in
             log(f'  waiting for {watch} to join (localhost:{SERVER_PORT}) before starting the bot')
@@ -214,6 +215,16 @@ def run_trial(trial_dir, bench_name, bench, profile_path, common, watch=None, lo
                 # an unattended recording: rather lose the picture until they join than the whole trial
                 log(f'  {watch} did not join within 30 min, starting without them')
             relay.on_server_log((sdir / 'logs' / 'latest.log').read_text(errors='replace'))
+            if own_place:  # the watcher finds a place to film from first, and says when
+                log(f'  waiting for {watch} to write "start" in the chat')
+                time.sleep(2)
+                relay.say({'text': '撮る場所を決めて、チャットに start と書くとボットが始まる', 'color': 'yellow'})
+                give_up = time.time() + 1800
+                while not relay.said_start(text := (sdir / 'logs' / 'latest.log').read_text(errors='replace')):
+                    if time.time() > give_up or server.poll() is not None:
+                        raise TimeoutError(f'{watch} did not write "start" within 30 min')
+                    relay.on_server_log(text)
+                    time.sleep(0.5)
         # time and weather last, right before the bot starts, so waiting for a watcher does not shift them
         console(f'time set {w["time"]}')
         console(f'weather {w["weather"]}')
@@ -330,11 +341,16 @@ def main():
                     'Recorded as watched_by')
     ap.add_argument('--lock-view', action='store_true', help='with --watch: keep the person in the bot\'s own view, '
                     'and take them back into it when the bot dies, changes dimension or reconnects (for recording)')
+    ap.add_argument('--own-place', action='store_true', help='with --watch: the person films from a place of their own. '
+                    'They arrive near the bench\'s start_at, the bot starts when they write "start" in the chat, and '
+                    'nothing moves them after that')
     ap.add_argument('--soft-limit-s', type=int, help='end each trial after this long already, unless a file named extend '
                     'was put in its folder by then (it then goes on to the bench\'s limit). For long reference runs')
     args = ap.parse_args()
     if args.lock_view and not args.watch:
         ap.error('--lock-view needs --watch PLAYER')
+    if args.own_place and (not args.watch or args.lock_view):
+        ap.error('--own-place needs --watch PLAYER, and does not go with --lock-view')
 
     if args.plan:
         plan = load(args.plan)
@@ -362,12 +378,14 @@ def main():
     for p, path in profiles.items():
         if not path.exists():
             sys.exit(f'No such profile: {path}')
+    if args.own_place and not all(b.get('start_at') for b in benches.values()):
+        sys.exit('--own-place needs a bench with start_at (a place to film).')
 
     exp_dir = ROOT / 'runs' / f'{name}-{datetime.now():%Y%m%d-%H%M%S}'
     exp_dir.mkdir(parents=True)
     (exp_dir / 'plan.json').write_text(json.dumps({**plan, 'plan_file': args.plan, 'dirty_at_start': dirty,
                                                    'duration_override_s': args.duration_s,
-                                                   'watched_by': args.watch, 'lock_view': args.lock_view,
+                                                   'watched_by': args.watch, 'lock_view': args.lock_view, 'own_place': args.own_place,
                                                    'soft_limit_s': args.soft_limit_s},
                                                   ensure_ascii=False, indent=2) + '\n')
     log(f'experiment dir: {exp_dir}')
@@ -380,7 +398,7 @@ def main():
         log(f'trial {i}/{len(trials)}: bench={b} profile={p} repeat={r}')
         try:
             m = run_trial(trial_dir, b, benches[b], profiles[p], common, watch=args.watch, lock_view=args.lock_view,
-                          soft_limit_s=args.soft_limit_s)
+                          soft_limit_s=args.soft_limit_s, own_place=args.own_place)
             log(f'  done: deaths={m["deaths"]} milestones={m["milestones_reached"]}/{len(benches[b]["milestones"])} '
                 f'tokens={m["tokens"].get("total", 0)}')
         except Exception as e:  # keep going; the failure is recorded and shows up in the summary

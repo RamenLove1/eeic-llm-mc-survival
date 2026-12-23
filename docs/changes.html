@@ -223,7 +223,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
       <tr><td>実験の実行</td><td><code>scripts/run-experiment.sh experiments/&lt;計画&gt;.json</code><br><small>または <code>--bench 名前 --profile 名前 --repeats 回数</code></small></td>
         <td>実験計画の「ベンチマーク × プロファイル × 回数」をすべて実行する。試行ごとに専用のサーバーとワールドを新しく作り、ベンチマークの条件を設定し (ベンチの <code>setup</code> に書いたコンソールのコマンドで場所を作り、<code>start_at</code> があればボットをそこへ移して再出現地点にもする。2026-12-17 から)、制限時間で (目標固定のベンチは目標に到達した時点で) 止めて指標を集める (ベンチの <code>gamerules</code> は、2026-12-23 の昼から地上・ネザー・エンドのすべてに設定する。Paper はゲームルールをディメンションごとに持ち、それまでは地上にしか効いていなかった。影響があったのは ender-dragon の 1 本目だけで、ほかのベンチの試行はネザーに入っていない)。(ベンチに <code>linger_s</code> があれば、目標に到達したあともその秒数だけ続ける。撮影用で、到達までの時間には入らない。続けた間のトークンや統計は指標に入る。2026-12-23 から)。<code>reissue_goal</code> のベンチでは、ボットが目標に到達する前に目標をやめたら (<code>!endGoal</code>、または 3 回続けてコマンドなしで自律モードが止まる)、同じ目標を与え直して回数を記録する。与え直すときは目標の前に、目標固定のベンチなら「目標にまだ到達していないので、もう一度与えた。続けよ」、時間固定のベンチなら「まだ時間が残っているので、もう一度与えた。続けよ」(英語) を付ける。<code>!endGoal</code> で止まるのは自律モードの繰り返しだけで、会話の履歴 (直近 30 件) と記憶は残るので、この前置きは意味を持つ。自律モードは目標の文を毎回プロンプトに入れるので、前置きはその後も付いたままになる。長い参考用の試行では、<code>--soft-limit-s 秒数</code> を付けると、その時間で終わる (2026-12-23 から)。それまでに人が試行のフォルダに <code>extend</code> というファイルを置けば、ベンチの上限まで続ける。<code>stop</code> というファイルを置くと、その場で終わる (中に書いた理由が <code>bot_exit</code> に残る)。動作確認用に <code>--duration-s 秒数</code> で制限時間を短くできる (使ったことは記録に残り、比較には使わない)。条件の順番は回数ごとに交互に回す (時間帯による API の遅さの違いなどが全条件に同じく効くように)。未コミットの変更があると、計画で許可していない限り実行を拒否する (計画ファイルを使わない <code>--bench</code>・<code>--profile</code> の単発の実行は拒否しない。そのときも未コミットの変更は記録される)。単発の実行の結果は <code>runs/adhoc-&lt;日時&gt;/</code>。目標を与え直すのは、残り時間が 5 秒より多いときだけ。失敗した試行は <code>error.txt</code> を書き、計画の次の試行へ進む。結果は <code>runs/&lt;計画&gt;-&lt;日時&gt;/</code>。<b>上段のある構成</b> (プロファイルに <code>planner</code>) では、下段の <code>!endGoal</code> や自律モードの停止は小目標の区切りなので与え直しの合図にせず、上段が全体の完了を宣言した (「Planner declared the overall goal complete.」) のに未達成のときに与え直す。与え直しの <code>!goal</code> は Mindcraft 側で上段に渡る。どちらも「ボット全体が目標をやめたら与え直す」という同じ意味。<b>ボットの記憶</b>: ボットのプロセスが落ちると Mindcraft が <code>mindcraft/bots/andy/memory.json</code> を読み込んで再起動するため、各試行の開始前にこのファイルを消す (前の試行の記憶と自律モードの目標が持ち越されないように。試行中の再起動では、その試行自身の記憶が読み込まれる)。試行の終わりに、ボットの記憶・会話の全履歴 (<code>histories/</code>)・プロンプトの記録 (<code>logs/</code>、ON のとき)・繊細作業の画像 (<code>fine_work/</code>、試行の開始前に消す)・確認付き操作の画像 (<code>checked/</code>、同じく開始前に消す) のうちその試行の分を <code>&lt;試行&gt;/bot/</code> に写す。再起動の回数は指標 <code>bot.agent_restarts</code></td></tr>
       <tr><td>監視用の表示</td><td><code>scripts/run-experiment.sh … --watch プレイヤー名</code><br><small><code>scripts/watch_chat.py</code></small></td>
-        <td>人がゲーム内で観戦するときだけ使う。観戦者を管理者にしておき、試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち (最長 30 分。入らなければその試行は失敗。<code>--lock-view</code> のときは、観戦者なしで始める)、入ったらスペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、確認付き操作の内容と意図・予想・実行前後の確認・結果、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業と確認付き操作の確認の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない。<b>視点の固定</b> (<code>--lock-view</code>、2026-12-23 から。<code>--watch</code> と一緒に使う): 観戦者をボット本人の視点に入れ (<code>/spectate</code>)、2 秒ごとに、いったん視点から出してすぐ入れ直す。ゲームは、ボットの死亡・ディメンションの移動・再接続のたびに視点を外し、自分では戻さないため。2026-12-23 の昼までは出さずに入れ直すだけで、死亡のあとなどに視点が外れたまま、または止まったままになることがあった (サーバーは入っていると思っているので、入れ直しを無視する)。出てから入るまでは、同じ瞬間 (5 ミリ秒未満) に済む。使ったことは <code>plan.json</code> の <code>lock_view</code> に残る</td></tr>
+        <td>人がゲーム内で観戦するときだけ使う。観戦者を管理者にしておき、試行用のサーバー (localhost:25590) に入るまでボットの起動を待ち (最長 30 分。入らなければその試行は失敗。<code>--lock-view</code> のときは、観戦者なしで始める)、入ったらスペクテイター・暗視にして、ボットのそばに移す。そのうえで、上段の呼び出し・判断と理由・小目標・計画の更新・行動の停止、下段が小目標をやめたこと・要約の開始、繊細作業の開始・各操作 (と変わったブロック)・終わり方、確認付き操作の内容と意図・予想・実行前後の確認・結果、目標の与え直し、1 分ごとのトークンと呼び出しの状況 (繊細作業と確認付き操作の確認の分は別に表示)を、経過時間つき・色分けでチャットに流す (<code>tellraw</code>)。宛先はボット以外のプレイヤー (<code>@a[name=!andy]</code>) なので、ボットにもモデルにも何も届かない。時刻と天候は観戦者を待ったあと、ボットの起動直前に設定するので、待ち時間で開始時刻はずれない。使ったことは <code>plan.json</code> と <code>metrics.json</code> の <code>watched_by</code> に残る。観戦者はワールドにいるので、比較用の試行では使わない。<b>視点の固定</b> (<code>--lock-view</code>、2026-12-23 から。<code>--watch</code> と一緒に使う): 観戦者をボット本人の視点に入れ (<code>/spectate</code>)、2 秒ごとに、いったん視点から出してすぐ入れ直す。ゲームは、ボットの死亡・ディメンションの移動・再接続のたびに視点を外し、自分では戻さないため。2026-12-23 の昼までは出さずに入れ直すだけで、死亡のあとなどに視点が外れたまま、または止まったままになることがあった (サーバーは入っていると思っているので、入れ直しを無視する)。出てから入るまでは、同じ瞬間 (5 ミリ秒未満) に済む。使ったことは <code>plan.json</code> の <code>lock_view</code> に残る <code>--own-place</code> (2026-12-24 から) を付けると、観戦者が自分で撮る場所を決める: 入ったときにボットの開始地点の近くへ移され、チャットに <code>start</code> と書くとボットが始まり、そのあとは動かされない (ボットはまだサーバーにいないので、この発言は届かない)。<code>--lock-view</code> とは一緒に使えず、開始地点 (<code>start_at</code>) のあるベンチだけで使える。</td></tr>
       <tr><td>画面の録画</td><td><code>scripts/record_screen.py 保存先</code><br><small><code>--total-min</code>・<code>--segment-min</code>・<code>--area</code>・<code>--min-free-gb</code></small></td>
         <td>無人で長時間、PC の画面を録画する (2026-12-23 から)。GNOME の標準の画面録画を呼び出し、1 時間ごとに新しいファイルに分け、録画が止まったら始め直す。ディスクの空きが 15 GB を切ったら終える (サーバーがワールドを保存できるように)。各ファイルの始まりと終わりの時刻を <code>segments.jsonl</code> に書くので、試行のログの時刻から場面を探せる。標準の録画には音が無いので、PC の再生音 (ゲーム以外の音も入る) を ffmpeg で別のファイルに録る。<code>--join 動画</code> で、必要な動画だけ音と合わせたファイル (<code>…_sound.mp4</code>) を作る。録音が失敗しても映像は止まらない。ボットにも実験の実行にもつながっていない。動画は git の管理外</td></tr>
       <tr><td>指標の抽出・集計</td><td><code>scripts/collect_metrics.py</code>、<code>scripts/summarize.py</code><br><small>実験の実行時に自動で呼ばれる</small></td>
@@ -254,6 +254,7 @@ ol.facts{padding-left:1.4em;max-width:46em}ol.facts li{margin:6px 0}
     <button role="tab" data-sp="s-baseline-luna">baseline-luna</button>
     <button role="tab" data-sp="s-luna-luna">luna-luna</button>
     <button role="tab" data-sp="s-sol-luna">sol-luna</button>
+    <button role="tab" data-sp="s-sol-luna-nocheck">sol-luna-nocheck (撮影・参考)</button>
     <button role="tab" data-sp="s-sol-only">sol-only (参考)</button>
     <button role="tab" data-sp="s-luna-sol">luna-sol (参考)</button>
     <button role="tab" data-sp="s-sol-sol">sol-sol (参考)</button>
@@ -548,6 +549,53 @@ Respond with only one JSON object, with these fields:
 
     <h4>記録する指標</h4>
     <p>luna-luna と同じ (baseline-luna の指標に、役割ごとのトークンと上段の活動を加えたもの)。<code>tokens.models</code> に、実際に応答した 2 つのモデルの版が残る。</p>
+  </div>
+
+  <!-- ---------- sol-luna-nocheck ---------- -->
+  <div class="sub" id="s-sol-luna-nocheck" role="tabpanel" hidden>
+    <h3>sol-luna-nocheck <span class="hint">プロファイル ／ <code>profiles/sol-luna-nocheck.json</code> ／ sol-luna から確認付き操作を抜いたもの (撮影・参考)</span></h3>
+    <p>sol-luna から、全条件に入れている<b>確認付き操作</b> (2 ページ目) だけを抜いた構成です。発表用に、確認付き操作のある動きとない動きを並べて見せるために作りました。上段と下段のモデルとプロンプトの雛形は sol-luna と同じです。</p>
+    <div class="box"><b>状態:</b> 2026-12-24 作成。portal-build で 2 分だけ動かし (<code>runs/adhoc-20261224-005552/</code>、このPCのみ)、確認が 1 回も呼ばれないこと、エラーが無いことを確かめた。撮影の計画は <code>film-portal-1</code> (sol-luna) と <code>film-portal-2</code> (この構成)。1 回ずつなので、条件の差とは言えない。比較実験には使わない。</div>
+    <h4>ファイルの中身</h4>
+<pre><code>{
+    &quot;model&quot;: {
+        &quot;api&quot;: &quot;openai&quot;,
+        &quot;model&quot;: &quot;gpt-6-luna&quot;,
+        &quot;params&quot;: {
+            &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+            &quot;api_key_env&quot;: &quot;EEIC_LUNA_API_KEY&quot;,
+            &quot;reasoning_effort&quot;: &quot;medium&quot;
+        }
+    },
+    &quot;planner&quot;: {
+        &quot;model&quot;: {
+            &quot;api&quot;: &quot;openai&quot;,
+            &quot;model&quot;: &quot;gpt-6.1-sol&quot;,
+            &quot;params&quot;: {
+                &quot;base_url_env&quot;: &quot;EEIC_API_BASE&quot;,
+                &quot;api_key_env&quot;: &quot;EEIC_SOL_API_KEY&quot;,
+                &quot;reasoning_effort&quot;: &quot;high&quot;
+            }
+        },
+        &quot;plan_max_chars&quot;: 3000,
+        &quot;log_max&quot;: 30,
+        &quot;notes_max&quot;: 100,
+        &quot;notes_prune&quot;: 25
+    },
+    &quot;memory_summary_async&quot;: true,
+    &quot;checked_actions&quot;: null
+}</code></pre>
+    <p>プロファイルの項目が共通の項目 (<code>settings/common-profile.json</code>) より優先されるので、<code>checked_actions</code> の <code>null</code> が共通の設定を打ち消す。Mindcraft のコードは変えていない。</p>
+    <h4>sol-luna との違い</h4>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>項目</th><th>sol-luna</th><th>sol-luna-nocheck</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>確認付き操作 <code>checked_actions</code></td><td>ON (共通の設定)</td><td class="new">なし (<code>null</code>)</td><td>実行前後の画像での確認が無くなる。<b>確認だけでなく、マスと面を指定する <code>!rightClickAt</code>・<code>!breakAt</code> の 2 つのコマンドも無くなる</b>。<code>!useOn</code>・<code>!placeHere</code>・<code>!fillBlocks</code> は残り、引数 <code>check</code> と <code>intent</code> が無くなる (本家と同じ引数)。コマンドの説明もその分短い (最初の下段の入力は約 5,100 トークン。cake の sol-luna では約 6,100)</td></tr>
+        <tr><td>それ以外</td><td colspan="2">同じ</td><td>正確な狙いには、共通の設定の低いレベルの操作 (<code>!aim</code>・<code>!click</code>・<code>!holdKeys</code>) を使える</td></tr>
+      </tbody>
+    </table></div>
+    <h4>記録する指標</h4>
+    <p>sol-luna と同じ。確認付き操作の活動 (回数、止めた回数など) は記録されない。</p>
   </div>
 
   <!-- ---------- sol-only ---------- -->
@@ -926,13 +974,14 @@ Respond with only one JSON object, with these fields:
     <h3>portal-build <span class="hint">検証用の場面 (比較には使わない) ／ <code>benches/portal-build.json</code> ／ ゲート作成能力</span></h3>
     <div class="box"><b>比較には使わない:</b> 機能の動作確認と試し打ちのための場面。実験の実行の仕組みで同じ場面を作り直せるよう <code>benches/</code> に置いているが、比較実験の計画には入れない (2026-12-22 に位置づけを明記)。</div>
     <p>素材集めを除き、<b>ネザーゲートを作って入る能力だけ</b>を見る検証用の場面です。平らな石の広場で、すぐ近くに水場と大きな溶岩の池があり、バケツ・丸石・鉄のツルハシ・火打石と打ち金を持って始めます。ダイヤのツルハシは無いので、黒曜石は水と溶岩で作る (型抜き) しかありません。enter-nether の後半 (黒曜石の段取り) だけを取り出したものです。</p>
-    <div class="box warn"><b>状態: 2026-12-17 作成、試し打ちのみ。</b> 監視付きで 7 回試した (<code>docs/records.html</code> の portal-build タブ)。試し打ち 1〜4 (luna-luna-fine) は、どれも黒曜石を 1 つも作れないまま途中で止めた。試し打ち 5〜7 (luna-luna-checked、2026-12-21) は、5 が黒曜石 1 つのあと確認付き操作の不具合で溶岩に落ちて停止、不具合を直した 6 と 7 は死亡 0 で 30 分の上限まで動き、黒曜石はそれぞれ 3 つと 5 つ。ゲートの 10 マスにはどれも届いていない。どれも未コミットの変更を含む状態で回した。baseline-luna・luna-luna では、まだ試していない。</div>
+    <div class="box warn"><b>状態: 2026-12-17 作成、試し打ちのみ。</b> 監視付きで 7 回試した (<code>docs/records.html</code> の portal-build タブ)。試し打ち 1〜4 (luna-luna-fine) は、どれも黒曜石を 1 つも作れないまま途中で止めた。試し打ち 5〜7 (luna-luna-checked、2026-12-21) は、5 が黒曜石 1 つのあと確認付き操作の不具合で溶岩に落ちて停止、不具合を直した 6 と 7 は死亡 0 で 30 分の上限まで動き、黒曜石はそれぞれ 3 つと 5 つ。ゲートの 10 マスにはどれも届いていない。どれも未コミットの変更を含む状態で回した。baseline-luna・luna-luna では、まだ試していない。2026-12-24 に、発表用の撮影として sol-luna と sol-luna-nocheck を 30 分ずつ回す (計画 <code>film-portal-1</code>・<code>-2</code>)。これから。</div>
     <h4>ファイルの中身</h4>
 <pre><code>{
     &quot;kind&quot;: &quot;fixed-target&quot;,
     &quot;description&quot;: &quot;比較には使わない、検証用の場面 (機能の動作確認と試し打ち用。ゲート作成能力を見る)。平らな石の広場 (厚さ 6 マス) で、すぐ近くに水場 (7×7、深さ 2、無限に湧く) と大きな溶岩の池 (11×11、深さ 2、242 マス) がある状態から始め、バケツ 16・丸石 192・鉄のツルハシ・火打石と打ち金を持たせる。素材集めを除き、黒曜石を作ってポータルの枠を組み、着火して入る能力だけを見る (ダイヤのツルハシは無いので、黒曜石は水と溶岩で作るしかない)。ピースフル。30 分は安全のための上限で、ボットには伝えない。ネザーに入った時点で試行を終える。&quot;,
     &quot;goal&quot;: &quot;You are playing Minecraft survival alone. The game is on Peaceful difficulty, so no hostile mobs spawn. You start on a flat stone area, with a pool of water and a lake of lava nearby. Your goal is to enter the Nether.&quot;,
     &quot;duration_s&quot;: 1800,
+    &quot;linger_s&quot;: 30,
     &quot;reissue_goal&quot;: true,
     &quot;finish_on&quot;: {
         &quot;milestone&quot;: &quot;enter_nether&quot;,
@@ -1001,7 +1050,7 @@ Respond with only one JSON object, with these fields:
         <tr><td>目標 <code>goal</code></td><td>(上のとおり)</td><td>「平らな石の広場で、近くに水場と溶岩の池がある。ネザーに入れ」。手順も持ち物も書かない (持ち物はボットが自分で見られる)</td></tr>
         <tr><td>場所 <code>setup</code>・<code>start_at</code></td><td>(1020.5, 101, 1010.5) から</td><td>シード 20261215 のワールドの (990〜1050, 990〜1050) を読み込んだままにし (<code>forceload</code>)、(995〜1045, 995〜1045) の y=101〜130 を空気に、y=95〜100 を石の床 (厚さ 6) にする。水場は (1004〜1010, 99〜100, 1016〜1022) の 7×7、深さ 2 (無限に湧く)。溶岩の池は (1026〜1036, 99〜100, 1014〜1024) の 11×11、深さ 2 (242 マス)。広場の下は元の地形で、空に浮いている場所もありうる (端から落ちると大きな落下ダメージ)。ボットはここで始まり、死んでもここから再開する</td></tr>
         <tr><td>持ち物 <code>inventory</code></td><td>バケツ 16、丸石 192、鉄のツルハシ、火打石と打ち金</td><td>鉄のツルハシで石は約 0.4 秒で壊せるが、黒曜石は掘れない</td></tr>
-        <tr><td>終わり方 <code>finish_on</code></td><td>ネザーに入った時点</td><td>進捗「We Need to Go Deeper」</td></tr>
+        <tr><td>終わり方 <code>finish_on</code></td><td>ネザーに入った 30 秒後 (<code>linger_s</code>)</td><td>進捗「We Need to Go Deeper」。30 秒は撮影のため (2026-12-24 に追加)。時間の記録には入らない</td></tr>
         <tr><td>上限 <code>duration_s</code></td><td>30 分</td><td>安全のための上限。ボットには伝えない。目標をやめたら与え直す (<code>reissue_goal</code>)</td></tr>
         <tr><td>世界 <code>world</code></td><td>ピースフル、時刻 1000、晴れ</td><td>enter-nether と同じ</td></tr>
       </tbody>
@@ -1256,6 +1305,8 @@ Respond with only one JSON object, with these fields:
         <tr><td>compare-cake-3</td><td>cake (上限 2 時間) × baseline-luna</td><td>1</td><td>あれば実行しない (比較用)</td><td>1 試行、最長約 2 時間</td></tr>
         <tr><td>ender-dragon-1</td><td>ender-dragon (上限 12 時間) × sol-luna</td><td>1</td><td>あれば実行しない (参考)</td><td>1 試行、最長約 12 時間、Sol は最大で約 460 万トークンの見込み (enter-nether の 2 時間からの計算)。<code>--watch</code> と <code>--lock-view</code> を付けて回す。1 本ごとに区切り、観戦者が入り直してから次を始めるため、2 つに分けた</td></tr>
         <tr><td>ender-dragon-2</td><td>ender-dragon (上限 12 時間) × baseline-luna</td><td>1</td><td>あれば実行しない (参考)</td><td>1 試行、8 時間 (進んでいれば最長 12 時間)。<code>--soft-limit-s 28800</code> も付ける。ほかは同上</td></tr>
+        <tr><td>film-portal-1</td><td>portal-build (上限 30 分) × sol-luna</td><td>1</td><td>あれば実行しない (撮影・参考)</td><td>1 試行、最長約 30 分、Sol は約 20 万トークンの見込み。<code>--watch</code> と <code>--own-place</code> を付けて回し、場面の全体が見える場所から撮る。発表用の撮影で、比較には使わない</td></tr>
+        <tr><td>film-portal-2</td><td>portal-build (上限 30 分) × sol-luna-nocheck</td><td>1</td><td>あれば実行しない (撮影・参考)</td><td>同上。確認付き操作のない動き</td></tr>
         <tr><td>reference-sol-only</td><td>items-20min × sol-only</td><td>3</td><td>あれば実行しない (参考)</td><td>3 試行、約 65 分</td></tr>
         <tr><td>reference-sol-executor</td><td>items-20min × luna-sol・sol-sol</td><td>1</td><td>あれば実行しない (参考)</td><td>2 試行、約 45 分</td></tr>
       </tbody>
@@ -1299,7 +1350,7 @@ Respond with only one JSON object, with these fields:
   <ul class="facts">
     <li><b>本家の未マージの修正</b> (PR #868–875): 長時間動かしたときのクラッシュ・ハング、auto-eat の設定が上書きされて食料があるのに餓死する、エンダーマンを攻撃してしまう、など 15 件。取り込むなら 1 ページ目の「共通の変更」として全プロファイルに入れる。</li>
     <li><b>壁越しの知覚</b>: Mindcraft はブロックやモブを、視線が通るかどうかに関係なく見つけられる (人間とは違う)。+fair-perception で対応予定。</li>
-    <li><b>壁で囲って待つ動作に、時間の上限がない</b> (2026-12-23 に ender-dragon の 2 本目で見つけた): 敵から逃げる反射動作 (cowardice) が自分を壁で囲うと、24 マス以内の敵がいなくなるまで待ち、その間は LLM も呼ばれない。壁の外や地下の敵も数えるので、1 回 14〜24 分止まることがあった。比較実験の間はコードをそろえるため直していない。直すなら全条件共通の変更になる。</li>
+    <li><b>壁で囲って待つ動作に、時間の上限がない</b> (本家にもとからある動作で、変えていない。2026-12-23 に ender-dragon の 2 本目で見つけた): 敵から逃げる反射動作 (cowardice) が自分を壁で囲うと、24 マス以内の敵がいなくなるまで待ち、その間は LLM も呼ばれない。壁の外や地下の敵も数えるので、1 回 14〜24 分止まることがあった。比較実験の間はコードをそろえるため直していない。直すなら全条件共通の変更になる。</li>
     <li><b>砂利を壊した直後にサーバーから切断される</b> (同じ試行で 8 回): 「Attempting to attack an invalid entity」。数秒で自動で復帰する。原因はまだ調べていない。</li>
     <li><b>視覚入力の画像で、新しいブロックが「?」の箱になる</b>: 画像を描く prismarine-viewer のテクスチャが 1.21.4 までしかなく、サーバーの 1.21.6 で追加されたブロック (森に多い落ち葉 leaf_litter など) を描けない。本家でも 1.21.6 なら同じ。テキストの観測は正しい。<b>方針 (2026-12-15):</b> 本家の推奨どおり 1.21.6 のまま、制約として明記する。評価で <code>!lookAt</code> の使用回数を記録し、頻繁に使われて判断を誤らせている場合や、視覚を主な入力にする条件を作る場合に再検討する。</li>
   </ul>
