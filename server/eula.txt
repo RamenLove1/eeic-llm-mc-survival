@@ -1,2 +1,2 @@
-# Minecraft EULA (https://aka.ms/MinecraftEULA) - agreed by the user on 2026-12-15
+# Minecraft EULA (https://aka.ms/MinecraftEULA) - agreed by the author on 2026-12-15; if you clone this, read it and agree yourself before starting the server
 eula=true

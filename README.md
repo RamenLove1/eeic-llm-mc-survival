@@ -30,4 +30,18 @@ scripts/run-experiment.sh experiments/baseline.json          # 計画どおり�
 scripts/run-experiment.sh --bench smoke --profile baseline-luna --repeats 1 --allow-dirty   # 単発の動作確認
 ```
 
-結果は `runs/<計画>-<日時>/summary.md` (条件ごとの平均・標準偏差、各段階の到達率)。
+結果は `runs/<計画>-<日時>/summary.md` (条件ごとの平均・標準偏差、各段階の到達率)。`runs/` は git に入れない (ログに API のホスト名などが残ることがあるため)。
+
+## 注意: サーバーはローカル専用
+
+`server/` の設定は、同じ PC の中だけで使うためのもの。ボットを接続するためにオフライン認証 (`online-mode=false`) にし、ホワイトリストも使わない代わりに、`server-ip=127.0.0.1` で外からの接続を受け付けないようにしている。この設定のまま `server-ip` を変えて公開しないこと。`server/eula.txt` は作者が [Minecraft の EULA](https://aka.ms/MinecraftEULA) に同意した記録なので、使う人は自分で読んで同意してから起動する。
+
+## 出典とライセンス
+
+- `mindcraft/` は [mindcraft-bots/mindcraft](https://github.com/mindcraft-bots/mindcraft) (MIT License, Copyright (c) 2024 Kolby Nottingham) の改造版。ライセンスの全文は `mindcraft/LICENSE`。論文: [Collaborating Action by Action: A Multi-agent LLM Framework for Embodied Reasoning](https://arxiv.org/abs/2504.17950)
+- `settings/common-profile.json` のプロンプト (`conversing`) は、本家の `profiles/defaults/_default.json` の文を並べ替えて使っている (同じく MIT License)。
+- `server/` の `bukkit.yml`・`spigot.yml`・`config/` は、[Paper](https://papermc.io/) が生成した既定の設定ファイルをもとにしている。Paper の本体は含まず、公式の配布元から取得する。
+
+## AI の利用
+
+コードと文書の多くは、作者の指示のもとで Claude Code (Anthropic の AI) が書いた。課題の設定、方針の決定は作者が行った。AI が関わったコミットには `Co-Authored-By: Claude` を付けている。

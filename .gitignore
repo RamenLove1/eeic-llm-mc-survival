@@ -26,5 +26,6 @@ node_modules/
 __pycache__/
 .DS_Store
 
-# --- experiment runs (commit selected results explicitly) ---
+# --- experiment runs: never commit them. The logs (console.log) can hold the API host name, local paths and
+# player names; the results to keep are written up in docs/records.html ---
 runs/
